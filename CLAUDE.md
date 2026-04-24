@@ -52,26 +52,25 @@ src/
 └── middleware.ts
 ```
 
-## Roles (4, exact enum names)
+## Roles (3, exact enum names)
 ```
-SALES | PURCHASING_TEAM | PURCHASING_RESPONSIBLE | ADMIN
+SALES | PURCHASING_TEAM | ADMIN
 ```
 
 - **SALES:** create/edit/delete their own client orders, run stock check, fill proposals/proformas, generate PDFs
-- **PURCHASING_TEAM:** view missing-items requests, view suppliers, run ranking, confirm prices, notify Sales
-- **PURCHASING_RESPONSIBLE:** everything PURCHASING_TEAM can do + CRUD on suppliers and supplier products
+- **PURCHASING_TEAM:** view missing-items requests, CRUD on suppliers and supplier products, set supplier scoring inputs (paymentFlexibility, availability, customerService), run ranking, confirm prices, notify Sales
 - **ADMIN:** everything + user management (create, edit, deactivate users)
 
 **No self-registration exists.** Admin creates all user accounts.
 
 ## 4 Supplier Ranking Criteria (locked — this overrides the French cahier)
-The ranking algorithm uses a weighted sum of FOUR normalized criteria:
-1. Payment flexibility (supplier-level score, 0–10, set by Purchasing)
-2. Product availability (boolean per supplier-product → 0 or 1)
-3. Price (per supplier-product, normalized via min-max across competing offers)
-4. Customer service (supplier-level score, 0–10, set by Purchasing)
+Weighted sum of FOUR criteria, all on a 0-5 scale, in strict priority order w₁ > w₂ > w₃ > w₄:
+1. Payment flexibility (Supplier.paymentFlexibilityScore, Float 0-5, default 2.5, Purchasing-edited) — weight w₁=0.40
+2. Product availability (Supplier.availabilityScore, Float 0-5, default 2.5, Purchasing-edited) — weight w₂=0.30
+3. Price (SupplierProduct.unitPrice, Decimal DA, min-max normalized across competing offers and scaled to 0-5 at ranking time) — weight w₃=0.20
+4. Customer service (Supplier.customerServiceScore, Float 0-5, default 2.5, Purchasing-edited) — weight w₄=0.10
 
-Default weights: paymentFlexibility=0.35, availability=0.30, price=0.25, customerService=0.10 (sum = 1.0).
+Weights sum to 1.0 and respect strict priority ordering. Configurable later, hardcoded in the service for now.
 
 ## Files Claude Code MUST NOT MODIFY (the student writes these by hand)
 - `src/domain/services/SupplierRankingService.ts`
@@ -80,6 +79,13 @@ Default weights: paymentFlexibility=0.35, availability=0.30, price=0.25, custome
 - `src/lib/rbac.ts`
 
 If a task requires touching these, STOP and tell the student to write it manually.
+
+## Migration command policy
+The interactive `prisma migrate dev` command does NOT work in non-interactive AI-agent sessions when migrations require user prompts (e.g. enum value removal). When an AI agent needs to migrate:
+1. Generate SQL via `prisma migrate diff --from-url <DATABASE_URL> --to-schema-datamodel prisma/schema.prisma --script` and write it as `prisma/migrations/<timestamp>_<name>/migration.sql`
+2. Apply with `prisma migrate deploy`
+3. Verify with `prisma migrate status`
+Alternatively, ask the user to run `prisma migrate dev --name <name>` themselves in their own terminal.
 
 ## Style
 - TypeScript strict mode, no `any`
