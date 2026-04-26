@@ -91,14 +91,6 @@ async function main() {
     ],
   });
 
-  // ---- Stock snapshot (simulates a Djawahir CSV import) ----
-  await prisma.stockSnapshot.createMany({
-    data: [
-      { productCode: "HYD-001", productName: "Hydraulic Pump 5HP",     quantityInStock: 2  }, // partial
-      { productCode: "FIT-203", productName: "Brass Fitting 1/2\"",     quantityInStock: 50 }, // available
-      { productCode: "VLV-117", productName: "Pressure Valve 200bar",   quantityInStock: 0  }, // missing
-    ],
-  });
 
   console.log("✅ Seed complete.");
   console.log("");
