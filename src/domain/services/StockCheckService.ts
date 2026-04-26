@@ -3,27 +3,27 @@
  *
  * GRASP Controller for the stock check system operation. Classifies
  * each item of a ClientOrder against the current StockSnapshot,
- * persists the classification, and — if any item is not fully
- * available — creates a PurchaseRequest and notifies the Purchasing
- * Department.
+ * persists the classification, and captures previousStatus for
+ * change-detection on subsequent re-checks. Does NOT create
+ * PurchaseRequests; does NOT send notifications. Pushing items to
+ * Purchasing is a manual Sales action handled by PurchaseRequestService.
  *
  * This service is called from POST /api/orders (auto-check at order
- * creation) and from a future "Re-check stock" action on the order
- * detail page. It deliberately does NOT trigger the CSV sync itself
- * — that's StockSyncService's responsibility. Caller orchestrates:
+ * creation) and from the "Re-check stock" action on the order detail
+ * page. It deliberately does NOT trigger the CSV sync itself — that's
+ * StockSyncService's responsibility. Caller orchestrates:
  *   StockSyncService.syncFromDjawahir()  // refresh snapshot
  *   StockCheckService.checkOrder(id)     // classify against snapshot
  *
  * Larman / GRASP rationale:
  *   - Information Expert: owns classification because it has the data
  *     (order items + stock snapshot) needed to decide.
- *   - High Cohesion: one job — classify and react.
- *   - Low Coupling: depends on Prisma + NotificationService through
- *     named methods, not on HTTP, not on filesystem.
+ *   - High Cohesion: one job — classify items.
+ *   - Low Coupling: depends only on Prisma — no HTTP, no filesystem,
+ *     no notifications.
  */
 
 import { prisma } from "@/lib/prisma";
-import { NotificationService } from "./NotificationService";
 import type { ItemStatus, OrderStatus } from "@prisma/client";
 
 // ──────────────────────────────────────────────────────────────────────────
@@ -36,8 +36,6 @@ export type CheckResult = {
   itemsAvailable: number;
   itemsPartial: number;
   itemsMissing: number;
-  purchaseRequestCreated: boolean;
-  purchaseRequestId: string | null;
   newOrderStatus: OrderStatus;
 };
 
@@ -66,7 +64,7 @@ export const StockCheckService = {
    * Run a stock check against the current StockSnapshot for one order.
    * Idempotent: safe to call multiple times — re-running on an already
    * classified order will re-classify (e.g., after a Djawahir CSV
-   * update) and update the existing PurchaseRequest if one exists.
+   * update) and refresh each item's previousStatus + unitPrice.
    */
   async checkOrder(
     orderId: string,
@@ -97,36 +95,49 @@ export const StockCheckService = {
     );
 
     // ── 3. Classify each item and collect the updates ─────────────────
+    // Capture each item's existing status as `previousStatus` so the UI
+    // can flag changes after a re-check (e.g., MISSING → AVAILABLE).
+    // Capture unitPrice from the snapshot when present; otherwise keep
+    // whatever was already on the item.
     const classifications = order.items.map((item) => {
       const snapshot = snapshotByCode.get(item.productCode) ?? null;
       const { status, quantityAvailable } = classifyItem(
         item.quantityRequested,
         snapshot?.quantityInStock ?? null
       );
-      return { itemId: item.id, status, quantityAvailable };
+      return {
+        itemId: item.id,
+        status,
+        previousStatus: item.status,
+        quantityAvailable,
+        unitPrice: snapshot?.unitPrice ?? item.unitPrice ?? null,
+      };
     });
 
     const itemsAvailable = classifications.filter((c) => c.status === "AVAILABLE").length;
     const itemsPartial = classifications.filter((c) => c.status === "PARTIAL").length;
     const itemsMissing = classifications.filter((c) => c.status === "MISSING").length;
-    const allAvailable = itemsPartial === 0 && itemsMissing === 0;
-    const newOrderStatus: OrderStatus = allAvailable
-      ? "STOCK_CHECKED"
-      : "AWAITING_PURCHASING";
+    // Classification always lands in STOCK_CHECKED. Transition to
+    // AWAITING_PURCHASING happens later, only when Sales pushes items
+    // (PurchaseRequestService.pushItemsToPurchasing) — not here.
+    const newOrderStatus: OrderStatus = "STOCK_CHECKED";
 
     // ── 4. Persist everything in one transaction ──────────────────────
     // Atomic: either every item update + status change + audit log lands,
     // or none does. Prevents the order from ending up in an inconsistent
     // half-classified state if the DB connection drops mid-operation.
-    const { purchaseRequest } = await prisma.$transaction(async (tx) => {
-      // 4a. Update each OrderItem with its classification
+    await prisma.$transaction(async (tx) => {
+      // 4a. Update each OrderItem with its classification, capturing
+      //     previousStatus and the snapshot's unitPrice when available.
       await Promise.all(
         classifications.map((c) =>
           tx.orderItem.update({
             where: { id: c.itemId },
             data: {
               status: c.status,
+              previousStatus: c.previousStatus,
               quantityAvailable: c.quantityAvailable,
+              unitPrice: c.unitPrice,
             },
           })
         )
@@ -147,70 +158,7 @@ export const StockCheckService = {
           rowsProcessed: order.items.length,
         },
       });
-
-      // 4d. If anything is unavailable, ensure a PurchaseRequest exists
-      let pr = null;
-      if (!allAvailable) {
-        // Use upsert-by-find to handle re-runs: if a PR already exists
-        // for this order, replace its items rather than create a duplicate.
-        // Realistic scenario: Sales re-runs stock check after Djawahir
-        // updates the CSV; we don't want two PRs for the same order.
-        const existingPR = await tx.purchaseRequest.findFirst({
-          where: { orderId, status: { in: ["PENDING", "IN_PROGRESS"] } },
-        });
-
-        if (existingPR) {
-          // Wipe and replace the items list
-          await tx.purchaseRequestItem.deleteMany({
-            where: { purchaseRequestId: existingPR.id },
-          });
-          pr = existingPR;
-        } else {
-          pr = await tx.purchaseRequest.create({
-            data: {
-              orderId,
-              requestedById: triggeredByUserId,
-              status: "PENDING",
-            },
-          });
-        }
-
-        // Add an item per non-AVAILABLE OrderItem
-        const unavailableItems = order.items.filter((item) => {
-          const c = classifications.find((cl) => cl.itemId === item.id)!;
-          return c.status !== "AVAILABLE";
-        });
-
-        await tx.purchaseRequestItem.createMany({
-          data: unavailableItems.map((item) => {
-            const c = classifications.find((cl) => cl.itemId === item.id)!;
-            return {
-              purchaseRequestId: pr!.id,
-              productCode: item.productCode,
-              productName: item.productName,
-              // For PARTIAL items, only the shortfall needs to be procured.
-              quantityNeeded: item.quantityRequested - c.quantityAvailable,
-            };
-          }),
-        });
-      }
-
-      return { purchaseRequest: pr };
     });
-
-    // ── 5. Notify Purchasing if work was created for them ─────────────
-    // Outside the transaction on purpose: notification failure must NOT
-    // roll back the classification. Worst case: items are classified
-    // correctly but Purchasing didn't get a notification — recoverable.
-    if (purchaseRequest) {
-      await NotificationService.notifyRole("PURCHASING_TEAM", {
-        type: "MISSING_ITEMS",
-        message: `Order ${orderId.slice(0, 8)} has ${
-          itemsMissing + itemsPartial
-        } item(s) needing procurement.`,
-        linkUrl: `/dashboard/purchase-requests/${purchaseRequest.id}`,
-      });
-    }
 
     return {
       orderId,
@@ -218,8 +166,6 @@ export const StockCheckService = {
       itemsAvailable,
       itemsPartial,
       itemsMissing,
-      purchaseRequestCreated: purchaseRequest !== null,
-      purchaseRequestId: purchaseRequest?.id ?? null,
       newOrderStatus,
     };
   },
