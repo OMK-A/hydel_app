@@ -1,0 +1,81 @@
+import type { ItemStatus, OrderStatus } from "@prisma/client";
+
+type BadgeStyle = {
+  variant: "default" | "secondary" | "destructive" | "outline";
+  className: string;
+  label: string;
+};
+
+/**
+ * Maps each OrderStatus to a badge variant + tailwind classes.
+ * Pure: no IO, no React. Reused by the list and detail pages.
+ *
+ * shadcn's Badge only ships 6 generic variants, none of them semantically
+ * "in-progress" / "success" / "info" — so the visual distinction between
+ * statuses comes from className overrides, not from variant alone.
+ */
+export function statusBadgeVariant(status: OrderStatus): BadgeStyle {
+  switch (status) {
+    case "DRAFT":
+      return { variant: "outline", className: "", label: "Draft" };
+    case "STOCK_CHECKED":
+      return {
+        variant: "secondary",
+        className: "bg-blue-100 text-blue-800",
+        label: "Stock checked",
+      };
+    case "AWAITING_PURCHASING":
+      return {
+        variant: "secondary",
+        className: "bg-amber-100 text-amber-800",
+        label: "Awaiting purchasing",
+      };
+    case "PURCHASING_CONFIRMED":
+      return {
+        variant: "secondary",
+        className: "bg-violet-100 text-violet-800",
+        label: "Purchasing confirmed",
+      };
+    case "PROPOSAL_SENT":
+      return {
+        variant: "secondary",
+        className: "bg-indigo-100 text-indigo-800",
+        label: "Proposal sent",
+      };
+    case "PROFORMA_ISSUED":
+      return {
+        variant: "secondary",
+        className: "bg-teal-100 text-teal-800",
+        label: "Proforma issued",
+      };
+    case "CLOSED":
+      return {
+        variant: "secondary",
+        className: "bg-emerald-100 text-emerald-800",
+        label: "Closed",
+      };
+  }
+}
+
+export function itemStatusBadgeVariant(status: ItemStatus): BadgeStyle {
+  switch (status) {
+    case "AVAILABLE":
+      return {
+        variant: "secondary",
+        className: "bg-emerald-100 text-emerald-800",
+        label: "Available",
+      };
+    case "PARTIAL":
+      return {
+        variant: "secondary",
+        className: "bg-amber-100 text-amber-800",
+        label: "Partial",
+      };
+    case "MISSING":
+      return {
+        variant: "secondary",
+        className: "bg-red-100 text-red-800",
+        label: "Missing",
+      };
+  }
+}

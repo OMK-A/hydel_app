@@ -71,7 +71,21 @@ Weighted sum of FOUR criteria, all on a 0-5 scale, in strict priority order w₁
 4. Customer service (Supplier.customerServiceScore, Float 0-5, default 2.5, Purchasing-edited) — weight w₄=0.10
 
 Weights sum to 1.0 and respect strict priority ordering. Configurable later, hardcoded in the service for now.
+## Order Creation Flow (UPDATED)
+POST /api/orders coordinates the full insert + stock check workflow:
+  1. Validate input
+  2. Create ClientOrder + OrderItems (Prisma transaction)
+  3. StockSyncService.syncFromDjawahir() — try/catch; log failure, continue
+  4. StockCheckService.checkOrder(orderId) — classifies items,
+     creates PurchaseRequest if MISSING/PARTIAL exists,
+     calls NotificationService.notifyRole('PURCHASING_TEAM')
+  5. Return { id }
 
+Order detail page's "Re-check stock" button calls the same
+StockSyncService + StockCheckService — for refreshing status when
+Djawahir updates after the order was placed.
+
+Sync failure must NEVER fail order creation (graceful degradation).
 ## Files Claude Code MUST NOT MODIFY (the student writes these by hand)
 - `src/domain/services/SupplierRankingService.ts`
 - `src/domain/services/StockCheckService.ts`
