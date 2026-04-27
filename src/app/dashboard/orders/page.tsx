@@ -22,6 +22,7 @@ export default async function OrdersListPage() {
   const orders = await prisma.clientOrder.findMany({
     where: {
       deletedAt: null,
+      confirmationStatus: "WORKING",
       ...(user.role === "SALES" ? { createdById: user.id } : {}),
     },
     orderBy: { createdAt: "desc" },
