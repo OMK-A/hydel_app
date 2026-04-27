@@ -1,3 +1,11 @@
+# CLAUDE.md — HYDEL Hydraulique Thesis Project
+
+This file is the operational source of truth for Claude Code working on this codebase. It encodes the user roles, workflows, architectural decisions, and "do not modify" rules that govern the build.
+
+## Project at a Glance
+HYDEL Hydraulique currently coordinates Sales and Purchasing via phone calls and an unstructured Google Sheet of supplier prices. The existing Djawahir stock management system is the only source of stock data, and there is no centralized order tracking. This thesis project replaces the coordination gap with an automated, centralized web platform that integrates with Djawahir (read-only) and routes the workflow between Sales and Purchasing.
+
+## Roles (3, exact enum names)
 - **SALES:** create / edit / soft-delete their own client orders (only while WORKING and not pushed), fill internal notes, run stock check, push selected items to Purchasing, fill commercial proposals and proforma invoices after Purchasing returns results, generate PDFs, mark orders as CONFIRMED_BY_CLIENT or DISMISSED.
 - **PURCHASING_TEAM:** view PRs (one per order), CRUD on suppliers and supplier products, set supplier scoring inputs, run ranking (Day 4+), fill per-item investigation results (foundStatus, confirmedPrice, confirmedQuantity, notes), submit investigation back to Sales.
 - **ADMIN:** everything + user management (create, edit, deactivate users).
@@ -10,7 +18,9 @@ An order has THREE independent statuses tracked simultaneously:
 
 1. **`OrderStatus`** (workflow position): `DRAFT | STOCK_CHECKED | AWAITING_PURCHASING | PURCHASING_CONFIRMED | PROPOSAL_SENT | PROFORMA_ISSUED | CLOSED`
 2. **`OrderConfirmationStatus`** (deal lifecycle): `WORKING | CONFIRMED_BY_CLIENT | DISMISSED`
-3. **Per-item lifecycle**: classification (`AVAILABLE | PARTIAL | MISSING`) → optional push to Purchasing (frozen) → optional response from Purchasing (frozen)
+3. **Per-item lifecycle**: classification (`AVAILABLE | PARTIAL | MISSING | UNKNOWN`) → optional push to Purchasing (frozen) → optional response from Purchasing (frozen)
+
+`UNKNOWN` is distinct from `MISSING`. `MISSING` means "the product exists in Djawahir's catalog but there's currently zero stock." `UNKNOWN` means "the product code is not in Djawahir's catalog at all" — a signal to Purchasing that this might be a genuinely new product needing a new supplier relationship. Both flow through the same procurement workflow (pushable, notifiable), but they carry different domain meaning. Same process, different label.
 
 Once `confirmationStatus` is `CONFIRMED_BY_CLIENT` or `DISMISSED`, the order is IMMUTABLE — no edits, no deletes, no notes, no pushing items, no re-check, no further status transitions. Closed orders are filtered from the main orders list and shown only in `/dashboard/orders/history`.
 
@@ -19,7 +29,7 @@ POST /api/orders coordinates insert + stock check (CLASSIFICATION ONLY — no au
 1. Validate input
 2. Create ClientOrder + OrderItems in a Prisma transaction. Capture optional `salesInternalNote` per order and per item.
 3. `StockSyncService.syncFromDjawahir()` — try/catch; log failure, continue (bulkhead pattern)
-4. `StockCheckService.checkOrder(orderId)` — classifies each item as AVAILABLE / PARTIAL / MISSING, populates `quantityAvailable` and `unitPrice` from StockSnapshot, captures `previousStatus` for change detection. **DOES NOT create a PurchaseRequest. DOES NOT send any notification.**
+4. `StockCheckService.checkOrder(orderId)` — classifies each item as `AVAILABLE | PARTIAL | MISSING | UNKNOWN`, populates `quantityAvailable` and `unitPrice` from StockSnapshot, captures `previousStatus` for change detection. **DOES NOT create a PurchaseRequest. DOES NOT send any notification.**
 5. Return `{ id }`
 
 Sync failure must NEVER fail order creation (graceful degradation).
@@ -39,7 +49,32 @@ On submit:
 6. Order's `OrderStatus` transitions to `AWAITING_PURCHASING` (if not already).
 7. Send ONE `MISSING_ITEMS` notification to all PURCHASING_TEAM users per push event.
 
-Sales can do additional batched pushes later (e.g., after re-check exposes new MISSING items). Each batch sends one notification.
+Sales can do additional batched pushes later (e.g., after re-check exposes new MISSING/UNKNOWN items). Each batch sends one notification.
+
+## Purchase Request Statuses (5 values, each with domain meaning)
+
+`PurchaseRequestStatus` carries the closing reason in its name. Each terminal value answers "how was this PR closed?" without UI inference at render time.
+
+- `PENDING` — PR created via push; Purchasing has not started yet
+- `IN_PROGRESS` — Purchasing has claimed the PR (writer not yet implemented; reserved for future "Purchasing claimed" transition)
+- `RESOLVED` — terminal. Purchasing finished investigating naturally and submitted results
+- `CONFIRMED_BY_SALES` — terminal. PR was auto-closed because Sales confirmed the order (cascade)
+- `DISMISSED_BY_SALES` — terminal. PR was auto-closed because Sales dismissed the order (cascade)
+
+The three terminal states differ enough operationally (Purchasing-completed vs cascaded-from-confirm vs cascaded-from-dismiss) that collapsing them would lose information. Different histories, similar operational result, distinct labels.
+
+## Cascade Rule (order terminal events close their PR)
+
+When Sales confirms or dismisses an order, any open `PurchaseRequest` for that order is auto-closed in the same transaction:
+
+| Order action | Order new status | Open PR (PENDING or IN_PROGRESS) cascades to |
+|---|---|---|
+| Confirm | `CONFIRMED_BY_CLIENT` | `CONFIRMED_BY_SALES` |
+| Dismiss | `DISMISSED` | `DISMISSED_BY_SALES` |
+
+Both cascades wrap the order update + PR update in a single `prisma.$transaction`. Both set `investigationDoneAt` on the PR for consistent terminal-status timestamps. PRs already in a terminal state (RESOLVED, CONFIRMED_BY_SALES, DISMISSED_BY_SALES) are not touched.
+
+This keeps Purchasing's queue free of zombie PRs from cancelled deals and signals "stop sourcing this" when an order is dismissed.
 
 ## Purchasing Investigation Flow
 Purchasing's PR list is grouped by order. PR detail page shows:
@@ -55,7 +90,7 @@ Purchasing's PR list is grouped by order. PR detail page shows:
 
 On submit:
 1. All filled fields freeze (per-item and per-PR notes, statuses, prices, quantities)
-2. PR `status` transitions to `INVESTIGATION_DONE`. `investigationDoneAt` set.
+2. PR `status` transitions to `RESOLVED`. `investigationDoneAt` set.
 3. Order's `OrderStatus` transitions to `PURCHASING_CONFIRMED`.
 4. Send `STOCK_CONFIRMED` notification to the SALES user who created the original order.
 
@@ -72,7 +107,7 @@ Once submitted, Purchasing can view the PR but not edit it.
 
 | Type | Field name(s) | Who writes | When | Visible to | Editable after creation? |
 |------|---------------|------------|------|-----------|--------------------------|
-| Sales internal | `ClientOrder.salesInternalNote` + `OrderItem.salesInternalNote` | Sales | While creating/editing the order | Sales only (and Admin) | Yes, until the order is CONFIRMED_BY_CLIENT or DISMISSED |
+| Sales internal | `ClientOrder.salesInternalNote` + `OrderItem.salesInternalNote` | Sales | While creating/editing the order | Sales + Admin only (not Purchasing) | Yes, until the order is CONFIRMED_BY_CLIENT or DISMISSED |
 | Sales-to-Purchasing | `ClientOrder.salesToPurchasingNote` + `OrderItem.salesToPurchasingNote` | Sales | At the moment of pushing items | Everyone | NO — frozen at push time. Per-order note is one-shot (first push only). |
 | Purchasing-to-Sales | `PurchaseRequest.purchasingOrderNote` + `PurchaseRequestItem.purchasingNote` | Purchasing | While investigating | Everyone | NO — frozen when "Submit Investigation" is clicked |
 
@@ -94,6 +129,7 @@ Sales clicks "Confirm Order" or "Dismiss Order" button on the detail page. A con
 On OK:
 - `confirmationStatus` flips to `CONFIRMED_BY_CLIENT` or `DISMISSED`
 - `confirmedAt = now`, `confirmedById = user.id`
+- Any open PR for the order auto-closes (see Cascade Rule)
 - The order disappears from `/dashboard/orders` and appears in `/dashboard/orders/history`
 - All write paths block immediately
 
@@ -106,7 +142,7 @@ Weighted sum of FOUR criteria, all on a 0-5 scale, in strict priority order w₁
 3. Price (`SupplierProduct.unitPrice`, Decimal DA, min-max normalized across competing offers and scaled to 0-5 at ranking time) — weight w₃ = 0.20
 4. Customer service (`Supplier.customerServiceScore`, Float 0-5, default 2.5, Purchasing-edited) — weight w₄ = 0.10
 
-Weights sum to 1.0 and respect strict priority ordering. Configurable later, hardcoded in the service for now.
+Weights sum to 1.0 and respect strict priority ordering. Weights are hardcoded in `SupplierRankingService` (Day 4) for now; configurable later if Day 5 has time.
 
 Edge case: if only one supplier offers a product (min == max for that product's competing prices), priceScore = 1.0 (cannot meaningfully normalize a single value).
 
@@ -137,6 +173,7 @@ When a migration is needed:
 3. Apply with `prisma migrate deploy`.
 4. Run `prisma generate` to refresh the Prisma Client.
 5. Verify with `prisma migrate status`.
+6. Restart any running `next dev` and `prisma studio` processes — they hold the Prisma engine DLL open and will not see the new schema until restarted (encountered Day 3 with the PR-status rename).
 
 Migration `.sql` files are part of the source code. They get reviewed. Their job is to communicate intent to a future reader.
 
