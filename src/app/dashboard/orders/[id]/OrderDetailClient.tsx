@@ -349,6 +349,25 @@ export function OrderDetailClient({
           </CardContent>
         </Card>
 
+        {/* SECTION 2.5 — SALES-TO-PURCHASING NOTE (public, frozen) */}
+        {order.salesToPurchasingNote !== null && (
+          <Card className="border-l-4 border-l-indigo-500 bg-indigo-50/40">
+            <CardHeader>
+              <CardTitle>Note to Purchasing</CardTitle>
+              {order.pushFrozenAt && (
+                <p className="text-xs text-slate-500">
+                  Frozen on {new Date(order.pushFrozenAt).toLocaleString()}
+                </p>
+              )}
+            </CardHeader>
+            <CardContent>
+              <p className="whitespace-pre-wrap text-sm text-slate-800">
+                {order.salesToPurchasingNote}
+              </p>
+            </CardContent>
+          </Card>
+        )}
+
         {/* RE-CHECK STOCK BANNER (above items table) */}
         {changedItems.length > 0 && !bannerDismissed && (
           <div className="flex items-start justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
