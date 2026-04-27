@@ -1,4 +1,9 @@
-import type { ItemStatus, OrderStatus } from "@prisma/client";
+import type {
+  ItemFoundStatus,
+  ItemStatus,
+  OrderConfirmationStatus,
+  OrderStatus,
+} from "@prisma/client";
 
 type BadgeStyle = {
   variant: "default" | "secondary" | "destructive" | "outline";
@@ -76,6 +81,60 @@ export function itemStatusBadgeVariant(status: ItemStatus): BadgeStyle {
         variant: "secondary",
         className: "bg-red-100 text-red-800",
         label: "Missing",
+      };
+    case "UNKNOWN":
+      return {
+        variant: "secondary",
+        className: "bg-violet-100 text-violet-800",
+        label: "Unknown",
+      };
+  }
+}
+
+export function confirmationBadgeVariant(
+  status: OrderConfirmationStatus
+): BadgeStyle {
+  switch (status) {
+    case "WORKING":
+      return {
+        variant: "secondary",
+        className: "bg-blue-100 text-blue-800",
+        label: "Working",
+      };
+    case "CONFIRMED_BY_CLIENT":
+      return {
+        variant: "secondary",
+        className: "bg-emerald-100 text-emerald-800",
+        label: "Confirmed by client",
+      };
+    case "DISMISSED":
+      return {
+        variant: "secondary",
+        className: "bg-slate-200 text-slate-700",
+        label: "Dismissed",
+      };
+  }
+}
+
+export function foundStatusBadgeVariant(status: ItemFoundStatus): BadgeStyle {
+  switch (status) {
+    case "FOUND":
+      return {
+        variant: "secondary",
+        className: "bg-emerald-100 text-emerald-800",
+        label: "Found",
+      };
+    case "NOT_FOUND":
+      return {
+        variant: "secondary",
+        className: "bg-red-100 text-red-800",
+        label: "Not found",
+      };
+    case "PARTIAL":
+      return {
+        variant: "secondary",
+        className: "bg-amber-100 text-amber-800",
+        label: "Partial",
       };
   }
 }

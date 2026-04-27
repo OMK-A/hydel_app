@@ -83,7 +83,7 @@ export const PurchaseRequestService = {
       }
       if (item.status === "AVAILABLE") {
         throw new Error(
-          `Cannot push AVAILABLE item ${itemId}; only PARTIAL or MISSING items need procurement`
+          `Cannot push AVAILABLE item ${itemId}; only PARTIAL, MISSING, or UNKNOWN items need procurement`
         );
       }
     }

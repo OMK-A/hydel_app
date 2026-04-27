@@ -28,6 +28,16 @@ type DjawahirRow = {
   productCode: string;
   productName: string;
   quantityInStock: string;
+  unitPrice: string;
+};
+
+// Tolerates blank cells, French decimal commas, and non-numeric junk.
+// Returns a string because Prisma's Decimal accepts string input directly.
+const parseDecimal = (s: string | undefined | null): string | null => {
+  if (!s || s.trim() === "") return null;
+  const n = Number(s.replace(",", "."));
+  if (!isFinite(n)) return null;
+  return n.toFixed(2);
 };
 
 export type SyncResult = {
@@ -113,10 +123,12 @@ export const StockSyncService = {
           productCode: row.productCode,
           productName: row.productName,
           quantityInStock: parseInt(row.quantityInStock, 10) || 0,
+          unitPrice: parseDecimal(row.unitPrice),
         },
         update: {
           productName: row.productName,
           quantityInStock: parseInt(row.quantityInStock, 10) || 0,
+          unitPrice: parseDecimal(row.unitPrice),
           // lastUpdatedAt updates automatically via @updatedAt
         },
       })

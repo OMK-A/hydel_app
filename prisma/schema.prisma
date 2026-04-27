@@ -27,6 +27,7 @@ enum ItemStatus {
   AVAILABLE
   MISSING
   PARTIAL
+  UNKNOWN
 }
 
 enum PurchaseRequestStatus {

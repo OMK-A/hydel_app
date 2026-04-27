@@ -1,0 +1,696 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import type {
+  ItemFoundStatus,
+  ItemStatus,
+  OrderConfirmationStatus,
+  OrderStatus,
+  PurchaseRequestStatus,
+  Role,
+} from "@prisma/client";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
+  foundStatusBadgeVariant,
+  itemStatusBadgeVariant,
+} from "@/lib/order-status";
+import { cn } from "@/lib/utils";
+import { PushModal, type PushModalItem } from "./PushModal";
+import {
+  ConfirmDismissModal,
+  type ConfirmDismissAction,
+} from "./ConfirmDismissModal";
+
+export type DetailItem = {
+  id: string;
+  productCode: string;
+  productName: string;
+  quantityRequested: number;
+  quantityAvailable: number;
+  unitPrice: number | null;
+  status: ItemStatus;
+  previousStatus: ItemStatus | null;
+  salesInternalNote: string | null;
+  salesToPurchasingNote: string | null;
+  pushedToPurchasingAt: string | null;
+};
+
+export type DetailPRItem = {
+  id: string;
+  productCode: string;
+  productName: string;
+  quantityNeeded: number;
+  foundStatus: ItemFoundStatus | null;
+  confirmedPrice: number | null;
+  confirmedQuantity: number | null;
+  purchasingNote: string | null;
+};
+
+export type DetailPR = {
+  id: string;
+  status: PurchaseRequestStatus;
+  investigationDoneAt: string | null;
+  purchasingOrderNote: string | null;
+  items: DetailPRItem[];
+};
+
+export type DetailOrder = {
+  id: string;
+  clientName: string;
+  clientEmail: string | null;
+  clientPhone: string | null;
+  status: OrderStatus;
+  confirmationStatus: OrderConfirmationStatus;
+  confirmedAt: string | null;
+  confirmedByName: string | null;
+  createdById: string;
+  createdByName: string;
+  createdAt: string;
+  salesInternalNote: string | null;
+  salesToPurchasingNote: string | null;
+  pushFrozenAt: string | null;
+};
+
+type Props = {
+  order: DetailOrder;
+  items: DetailItem[];
+  purchaseRequests: DetailPR[];
+  currentUserId: string;
+  currentUserRole: Role;
+};
+
+const daFormatter = new Intl.NumberFormat("fr-DZ", {
+  style: "currency",
+  currency: "DZD",
+  maximumFractionDigits: 2,
+});
+
+function formatDA(value: number | null): string {
+  if (value === null) return "—";
+  return daFormatter.format(value);
+}
+
+function ComingNextSaveButton() {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <span
+            role="button"
+            aria-disabled="true"
+            tabIndex={0}
+            className={cn(
+              "inline-flex h-7 items-center justify-center rounded-md bg-primary px-2.5 text-xs font-medium text-primary-foreground opacity-50 cursor-not-allowed"
+            )}
+          />
+        }
+      >
+        Save
+      </TooltipTrigger>
+      <TooltipContent>Coming next</TooltipContent>
+    </Tooltip>
+  );
+}
+
+function InlineNoteEditor({
+  value,
+  editable,
+  placeholder,
+  ariaLabel,
+  rows = 3,
+}: {
+  value: string | null;
+  editable: boolean;
+  placeholder?: string;
+  ariaLabel: string;
+  rows?: number;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(value ?? "");
+
+  if (!editing) {
+    return (
+      <div className="flex items-start justify-between gap-2">
+        <p className="whitespace-pre-wrap text-sm text-slate-700">
+          {value && value.length > 0 ? (
+            value
+          ) : (
+            <span className="italic text-slate-400">No note</span>
+          )}
+        </p>
+        {editable && (
+          <Button
+            variant="outline"
+            size="xs"
+            onClick={() => {
+              setDraft(value ?? "");
+              setEditing(true);
+            }}
+          >
+            Edit
+          </Button>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-2">
+      <Textarea
+        aria-label={ariaLabel}
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        placeholder={placeholder}
+        rows={rows}
+      />
+      <div className="flex justify-end gap-2">
+        <Button
+          variant="outline"
+          size="xs"
+          onClick={() => {
+            setEditing(false);
+            setDraft(value ?? "");
+          }}
+        >
+          Cancel
+        </Button>
+        <ComingNextSaveButton />
+      </div>
+    </div>
+  );
+}
+
+export function OrderDetailClient({
+  order,
+  items,
+  purchaseRequests,
+  currentUserId,
+  currentUserRole,
+}: Props) {
+  const isWorking = order.confirmationStatus === "WORKING";
+  const isAdmin = currentUserRole === "ADMIN";
+  const isCreator = currentUserId === order.createdById;
+  const canMutate = isWorking && (isAdmin || isCreator);
+  const canSeeInternalNotes =
+    currentUserRole === "SALES" || currentUserRole === "ADMIN";
+
+  // Per-page-load banner dismissal (no persistence — comes back on refresh).
+  const [bannerDismissed, setBannerDismissed] = useState(false);
+  const changedItems = useMemo(
+    () =>
+      items.filter(
+        (i) => i.previousStatus !== null && i.previousStatus !== i.status
+      ),
+    [items]
+  );
+
+  // Selection state for the push UI. Keyed by item id.
+  const [selected, setSelected] = useState<Record<string, boolean>>({});
+  const selectedItems = useMemo(
+    () =>
+      items.filter(
+        (i) =>
+          selected[i.id] &&
+          i.pushedToPurchasingAt === null &&
+          i.status !== "AVAILABLE"
+      ),
+    [items, selected]
+  );
+  const selectedCount = selectedItems.length;
+
+  const isFirstPush =
+    order.salesToPurchasingNote === null && order.pushFrozenAt === null;
+  const [pushOpen, setPushOpen] = useState(false);
+
+  const [confirmModal, setConfirmModal] =
+    useState<ConfirmDismissAction | null>(null);
+
+  const stockNotChecked = order.status === "DRAFT";
+  const investigationDonePR = purchaseRequests.find(
+    (pr) => pr.investigationDoneAt !== null
+  );
+  const hasPushedItems = items.some((i) => i.pushedToPurchasingAt !== null);
+
+  const pushModalItems: PushModalItem[] = selectedItems.map((i) => ({
+    id: i.id,
+    productCode: i.productCode,
+    productName: i.productName,
+    quantityNeeded: i.quantityRequested - i.quantityAvailable,
+  }));
+
+  // Lookup helper for showing investigation results next to the right item.
+  const prItemByCode = useMemo(() => {
+    const map = new Map<string, DetailPRItem>();
+    for (const pr of purchaseRequests) {
+      if (pr.investigationDoneAt === null) continue;
+      for (const it of pr.items) {
+        if (it.foundStatus !== null) map.set(it.productCode, it);
+      }
+    }
+    return map;
+  }, [purchaseRequests]);
+
+  return (
+    <TooltipProvider>
+      <div className="space-y-6">
+        {/* IMMUTABILITY HEADER */}
+        {!isWorking && (
+          <div className="rounded-md border border-slate-300 bg-slate-50 px-4 py-2 text-sm text-slate-700">
+            This order has been{" "}
+            <b>{order.confirmationStatus}</b>
+            {order.confirmedAt && (
+              <> on {new Date(order.confirmedAt).toLocaleString()}</>
+            )}
+            {order.confirmedByName && <> by {order.confirmedByName}</>}.
+          </div>
+        )}
+
+        {/* SECTION 2 — CLIENT INFO CARD */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Client</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm md:grid-cols-2">
+              <div>
+                <dt className="text-xs uppercase tracking-wide text-slate-500">
+                  Name
+                </dt>
+                <dd className="mt-1 text-slate-900">{order.clientName}</dd>
+              </div>
+              {order.clientEmail && (
+                <div>
+                  <dt className="text-xs uppercase tracking-wide text-slate-500">
+                    Email
+                  </dt>
+                  <dd className="mt-1 text-slate-900">{order.clientEmail}</dd>
+                </div>
+              )}
+              {order.clientPhone && (
+                <div>
+                  <dt className="text-xs uppercase tracking-wide text-slate-500">
+                    Phone
+                  </dt>
+                  <dd className="mt-1 text-slate-900">{order.clientPhone}</dd>
+                </div>
+              )}
+              <div>
+                <dt className="text-xs uppercase tracking-wide text-slate-500">
+                  Created by
+                </dt>
+                <dd className="mt-1 text-slate-900">{order.createdByName}</dd>
+              </div>
+              <div>
+                <dt className="text-xs uppercase tracking-wide text-slate-500">
+                  Created at
+                </dt>
+                <dd className="mt-1 text-slate-900">
+                  {new Date(order.createdAt).toLocaleString()}
+                </dd>
+              </div>
+            </dl>
+
+            {canSeeInternalNotes && (
+              <div className="mt-6 space-y-2 border-t pt-4">
+                <Label>
+                  Internal note (Sales-only — not visible to Purchasing)
+                </Label>
+                <InlineNoteEditor
+                  value={order.salesInternalNote}
+                  editable={canMutate}
+                  ariaLabel="Order sales internal note"
+                />
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* RE-CHECK STOCK BANNER (above items table) */}
+        {changedItems.length > 0 && !bannerDismissed && (
+          <div className="flex items-start justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+            <div>
+              <b>Stock has changed since the last check:</b>{" "}
+              {changedItems.length} item(s) have new availability. Review the
+              items marked &quot;Changed&quot;.
+            </div>
+            <Button
+              variant="ghost"
+              size="xs"
+              onClick={() => setBannerDismissed(true)}
+            >
+              Dismiss
+            </Button>
+          </div>
+        )}
+
+        {/* SECTION 3 — ITEMS TABLE */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Items ({items.length})</CardTitle>
+          </CardHeader>
+          <CardContent className="px-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  {canMutate && <TableHead className="w-10 pl-4"></TableHead>}
+                  <TableHead className={canMutate ? "" : "pl-4"}>
+                    Code
+                  </TableHead>
+                  <TableHead>Name</TableHead>
+                  <TableHead className="text-right">Qty Req.</TableHead>
+                  <TableHead className="text-right">Qty Avail.</TableHead>
+                  <TableHead className="text-right">Unit Price</TableHead>
+                  <TableHead className="text-right">Line Total</TableHead>
+                  <TableHead>Status</TableHead>
+                  {canSeeInternalNotes && (
+                    <TableHead>Internal Note</TableHead>
+                  )}
+                  <TableHead></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {items.map((item) => {
+                  const itemStyle = itemStatusBadgeVariant(item.status);
+                  const isPushed = item.pushedToPurchasingAt !== null;
+                  const isSelectable =
+                    !isPushed &&
+                    item.status !== "AVAILABLE" &&
+                    !stockNotChecked;
+                  const lineTotal =
+                    item.unitPrice !== null && item.status === "AVAILABLE"
+                      ? item.unitPrice * item.quantityRequested
+                      : null;
+                  const showChanged =
+                    item.previousStatus !== null &&
+                    item.previousStatus !== item.status;
+
+                  return (
+                    <TableRow key={item.id}>
+                      {canMutate && (
+                        <TableCell className="pl-4">
+                          {isPushed ? (
+                            <Tooltip>
+                              <TooltipTrigger
+                                render={
+                                  <span className="inline-flex">
+                                    <Badge
+                                      variant="secondary"
+                                      className="bg-slate-100 text-slate-600"
+                                    >
+                                      Pushed
+                                    </Badge>
+                                  </span>
+                                }
+                              >
+                                Pushed
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                Pushed{" "}
+                                {new Date(
+                                  item.pushedToPurchasingAt!
+                                ).toLocaleString()}
+                              </TooltipContent>
+                            </Tooltip>
+                          ) : isSelectable ? (
+                            <Checkbox
+                              checked={selected[item.id] ?? false}
+                              onCheckedChange={(checked) =>
+                                setSelected((prev) => ({
+                                  ...prev,
+                                  [item.id]: checked,
+                                }))
+                              }
+                            />
+                          ) : (
+                            <span className="text-slate-300">—</span>
+                          )}
+                        </TableCell>
+                      )}
+                      <TableCell
+                        className={cn(
+                          "font-mono text-xs text-slate-700",
+                          !canMutate && "pl-4"
+                        )}
+                      >
+                        {item.productCode}
+                      </TableCell>
+                      <TableCell className="font-medium">
+                        {item.productName}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {item.quantityRequested}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {stockNotChecked ? "—" : item.quantityAvailable}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {formatDA(item.unitPrice)}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {lineTotal === null ? "" : formatDA(lineTotal)}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex flex-wrap items-center gap-1">
+                          {stockNotChecked ? (
+                            <Badge
+                              variant="secondary"
+                              className="bg-slate-100 text-slate-600"
+                            >
+                              Pending
+                            </Badge>
+                          ) : (
+                            <Badge
+                              variant={itemStyle.variant}
+                              className={itemStyle.className}
+                            >
+                              {itemStyle.label}
+                            </Badge>
+                          )}
+                          {showChanged && (
+                            <Badge
+                              variant="secondary"
+                              className="bg-yellow-100 text-yellow-800"
+                            >
+                              Changed from {item.previousStatus}
+                            </Badge>
+                          )}
+                        </div>
+                      </TableCell>
+                      {canSeeInternalNotes && (
+                        <TableCell className="max-w-xs">
+                          <InlineNoteEditor
+                            value={item.salesInternalNote}
+                            editable={canMutate}
+                            ariaLabel={`Internal note for ${item.productCode}`}
+                            rows={2}
+                          />
+                        </TableCell>
+                      )}
+                      <TableCell>
+                        {isPushed && item.salesToPurchasingNote && (
+                          <Tooltip>
+                            <TooltipTrigger
+                              render={
+                                <span
+                                  className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-700"
+                                  aria-label="View frozen Sales-to-Purchasing note"
+                                >
+                                  i
+                                </span>
+                              }
+                            />
+                            <TooltipContent>
+                              {item.salesToPurchasingNote}
+                            </TooltipContent>
+                          </Tooltip>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+
+        {/* SECTION 4 + 5 — PUSH UI + RE-CHECK BUTTON */}
+        {canMutate && (
+          <div className="flex flex-wrap items-center gap-3">
+            <Button
+              onClick={() => setPushOpen(true)}
+              disabled={selectedCount === 0}
+            >
+              Push Selected Items to Purchasing
+            </Button>
+            <span className="text-sm text-slate-600">
+              {selectedCount} item{selectedCount === 1 ? "" : "s"} selected
+            </span>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <span
+                    role="button"
+                    aria-disabled="true"
+                    tabIndex={0}
+                    className={cn(
+                      "inline-flex h-8 items-center justify-center rounded-lg border border-input bg-background px-2.5 text-sm font-medium opacity-50 cursor-not-allowed"
+                    )}
+                  />
+                }
+              >
+                Re-check Stock
+              </TooltipTrigger>
+              <TooltipContent>
+                Coming next — will land with R6.5
+              </TooltipContent>
+            </Tooltip>
+          </div>
+        )}
+
+        {/* SECTION 6 — CONFIRM / DISMISS */}
+        {canMutate && (
+          <div className="flex flex-wrap items-center gap-3 border-t pt-4">
+            <Button
+              className="bg-emerald-600 text-white hover:bg-emerald-700"
+              onClick={() => setConfirmModal("CONFIRM")}
+            >
+              Mark as Confirmed by Client
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => setConfirmModal("DISMISS")}
+            >
+              Dismiss Order
+            </Button>
+          </div>
+        )}
+
+        {/* SECTION 7 — INVESTIGATION RESULTS */}
+        {investigationDonePR && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Purchasing Investigation Results</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {investigationDonePR.purchasingOrderNote && (
+                <div className="rounded-md border bg-slate-50 p-3">
+                  <p className="text-xs uppercase tracking-wide text-slate-500">
+                    Note from Purchasing about the order
+                  </p>
+                  <p className="mt-1 whitespace-pre-wrap text-sm text-slate-800">
+                    {investigationDonePR.purchasingOrderNote}
+                  </p>
+                </div>
+              )}
+              <div className="space-y-3">
+                {items
+                  .filter((i) => prItemByCode.has(i.productCode))
+                  .map((i) => {
+                    const pr = prItemByCode.get(i.productCode)!;
+                    const fs = pr.foundStatus
+                      ? foundStatusBadgeVariant(pr.foundStatus)
+                      : null;
+                    return (
+                      <div
+                        key={pr.id}
+                        className="rounded-md border p-3 text-sm"
+                      >
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                          <div>
+                            <span className="font-mono text-xs text-slate-600">
+                              {i.productCode}
+                            </span>{" "}
+                            <span className="font-medium">{i.productName}</span>
+                          </div>
+                          {fs && (
+                            <Badge
+                              variant={fs.variant}
+                              className={fs.className}
+                            >
+                              {fs.label}
+                            </Badge>
+                          )}
+                        </div>
+                        <dl className="mt-2 grid grid-cols-1 gap-x-6 gap-y-1 text-sm md:grid-cols-3">
+                          {pr.confirmedQuantity !== null && (
+                            <div>
+                              <dt className="text-xs uppercase text-slate-500">
+                                Confirmed qty
+                              </dt>
+                              <dd>{pr.confirmedQuantity}</dd>
+                            </div>
+                          )}
+                          {pr.confirmedPrice !== null && (
+                            <div>
+                              <dt className="text-xs uppercase text-slate-500">
+                                Confirmed price
+                              </dt>
+                              <dd>{formatDA(pr.confirmedPrice)}</dd>
+                            </div>
+                          )}
+                        </dl>
+                        {pr.purchasingNote && (
+                          <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">
+                            {pr.purchasingNote}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {!investigationDonePR && hasPushedItems && (
+          <p className="text-sm text-slate-500">
+            Awaiting Purchasing investigation.
+          </p>
+        )}
+
+        {/* MODALS */}
+        <PushModal
+          open={pushOpen}
+          onOpenChange={setPushOpen}
+          orderId={order.id}
+          selectedItems={pushModalItems}
+          isFirstPush={isFirstPush}
+        />
+        {confirmModal !== null && (
+          <ConfirmDismissModal
+            open={confirmModal !== null}
+            onOpenChange={(open) => {
+              if (!open) setConfirmModal(null);
+            }}
+            action={confirmModal}
+          />
+        )}
+
+      </div>
+    </TooltipProvider>
+  );
+}

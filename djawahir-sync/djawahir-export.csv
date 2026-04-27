@@ -1,41 +1,41 @@
-productCode,productName,quantityInStock
-PMP-ENG-001,Pompe à engrenages 12cc 200bar,15
-PMP-ENG-002,Pompe à engrenages 25cc 250bar,8
-PMP-PIS-001,Pompe à pistons axiaux 45cc,3
-PMP-PIS-002,Pompe à pistons radiaux 80cc,0
-PMP-PAL-001,Pompe à palettes variable 32cc,12
-VLV-DST-2401,Distributeur 4/3 NG6 24V DC,42
-VLV-DST-2402,Distributeur 4/3 NG10 230V AC,1
-VLV-PRS-001,Limiteur de pression 350bar 1/2",25
-VLV-PRS-002,Réducteur de pression 100bar 3/4",18
-VLV-CLP-001,Clapet anti-retour piloté NG6,30
-VRN-DBL-001,Vérin double effet 50/30x200,7
-VRN-DBL-002,Vérin double effet 80/45x500,2
-VRN-DBL-003,Vérin double effet 100/56x800,0
-VRN-SMP-001,Vérin simple effet 40/22x150,11
-VRN-TLS-001,Vérin télescopique 5 étages 1500mm,4
-FLT-RTR-001,Filtre retour 60L/min 10µm,55
-FLT-RTR-002,Filtre retour 150L/min 10µm,9
-FLT-PRS-001,Filtre pression 100L/min 5µm,6
-FLT-ASP-001,Crépine d'aspiration 200L/min,28
-FLX-2SN-12,Flexible 2SN DN12 longueur 1m,120
-FLX-2SN-16,Flexible 2SN DN16 longueur 1.5m,75
-FLX-4SP-25,Flexible 4SP DN25 longueur 2m,5
-FLX-1SN-10,Flexible 1SN DN10 longueur 0.5m,200
-RCD-DRT-12,Raccord droit 1/2" BSP mâle,300
-RCD-CDE-16,Raccord coudé 90° 5/8" JIC,180
-RCD-TEE-12,Raccord en T 1/2" BSP,95
-MAN-GLY-100,Manomètre glycérine 0-100bar 63mm,40
-MAN-GLY-400,Manomètre glycérine 0-400bar 100mm,22
-MAN-NUM-001,Manomètre numérique 0-600bar,3
-JNT-ORG-001,Joint torique NBR 70Sh boîte 100u,150
-JNT-USIT-12,Joint Usit 1/2" BSP boîte 50u,80
-JNT-USIT-16,Joint Usit 5/8" BSP boîte 50u,1
-RSV-ACR-50,Réservoir hydraulique 50L acier,4
-RSV-ACR-100,Réservoir hydraulique 100L acier,2
-RSV-ACR-200,Réservoir hydraulique 200L acier,0
-ACC-VES-01,Accumulateur à vessie 1L 210bar,18
-ACC-VES-04,Accumulateur à vessie 4L 210bar,7
-ECH-AIR-001,Échangeur air-huile 60L/min,5
-HUI-HV46-20,Huile hydraulique HV46 bidon 20L,35
-HUI-HV68-20,Huile hydraulique HV68 bidon 20L,28
+productCode,productName,quantityInStock,unitPrice
+PMP-ENG-001,Pompe à engrenages 12cc 200bar,15,18500.00
+PMP-ENG-002,Pompe à engrenages 25cc 250bar,8,32000.00
+PMP-PIS-001,Pompe à pistons axiaux 45cc,3,145000.00
+PMP-PIS-002,Pompe à pistons radiaux 80cc,0,210000.00
+PMP-PAL-001,Pompe à palettes variable 32cc,12,68000.00
+VLV-DST-2401,Distributeur 4/3 NG6 24V DC,42,8500.00
+VLV-DST-2402,Distributeur 4/3 NG10 230V AC,1,14200.00
+VLV-PRS-001,Limiteur de pression 350bar 1/2",25,4200.00
+VLV-PRS-002,Réducteur de pression 100bar 3/4",18,5800.00
+VLV-CLP-001,Clapet anti-retour piloté NG6,30,2400.00
+VRN-DBL-001,Vérin double effet 50/30x200,7,22500.00
+VRN-DBL-002,Vérin double effet 80/45x500,2,48000.00
+VRN-DBL-003,Vérin double effet 100/56x800,0,72000.00
+VRN-SMP-001,Vérin simple effet 40/22x150,11,12800.00
+VRN-TLS-001,Vérin télescopique 5 étages 1500mm,4,95000.00
+FLT-RTR-001,Filtre retour 60L/min 10µm,55,1850.00
+FLT-RTR-002,Filtre retour 150L/min 10µm,9,3200.00
+FLT-PRS-001,Filtre pression 100L/min 5µm,6,4800.00
+FLT-ASP-001,Crépine d'aspiration 200L/min,28,1100.00
+FLX-2SN-12,Flexible 2SN DN12 longueur 1m,120,650.00
+FLX-2SN-16,Flexible 2SN DN16 longueur 1.5m,75,980.00
+FLX-4SP-25,Flexible 4SP DN25 longueur 2m,5,2400.00
+FLX-1SN-10,Flexible 1SN DN10 longueur 0.5m,200,320.00
+RCD-DRT-12,Raccord droit 1/2" BSP mâle,300,180.00
+RCD-CDE-16,Raccord coudé 90° 5/8" JIC,180,240.00
+RCD-TEE-12,Raccord en T 1/2" BSP,95,290.00
+MAN-GLY-100,Manomètre glycérine 0-100bar 63mm,40,1450.00
+MAN-GLY-400,Manomètre glycérine 0-400bar 100mm,22,2100.00
+MAN-NUM-001,Manomètre numérique 0-600bar,3,8500.00
+JNT-ORG-001,Joint torique NBR 70Sh boîte 100u,150,850.00
+JNT-USIT-12,Joint Usit 1/2" BSP boîte 50u,80,420.00
+JNT-USIT-16,Joint Usit 5/8" BSP boîte 50u,1,520.00
+RSV-ACR-50,Réservoir hydraulique 50L acier,4,18500.00
+RSV-ACR-100,Réservoir hydraulique 100L acier,2,32000.00
+RSV-ACR-200,Réservoir hydraulique 200L acier,0,52000.00
+ACC-VES-01,Accumulateur à vessie 1L 210bar,18,12500.00
+ACC-VES-04,Accumulateur à vessie 4L 210bar,7,28500.00
+ECH-AIR-001,Échangeur air-huile 60L/min,5,42000.00
+HUI-HV46-20,Huile hydraulique HV46 bidon 20L,35,4800.00
+HUI-HV68-20,Huile hydraulique HV68 bidon 20L,28,5200.00
