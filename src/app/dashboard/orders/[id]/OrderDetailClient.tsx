@@ -44,6 +44,11 @@ import {
   ConfirmDismissModal,
   type ConfirmDismissAction,
 } from "./ConfirmDismissModal";
+import {
+  EditOrderModal,
+  type EditableItem,
+  type PushedItemSummary,
+} from "./EditOrderModal";
 
 export type DetailItem = {
   id: string;
@@ -248,6 +253,36 @@ export function OrderDetailClient({
 
   const [confirmModal, setConfirmModal] =
     useState<ConfirmDismissAction | null>(null);
+
+  const [editOpen, setEditOpen] = useState(false);
+
+  const editableUnpushedItems: EditableItem[] = useMemo(
+    () =>
+      items
+        .filter((i) => i.pushedToPurchasingAt === null)
+        .map((i) => ({
+          id: i.id,
+          productCode: i.productCode,
+          productName: i.productName,
+          quantityRequested: String(i.quantityRequested),
+          salesInternalNote: i.salesInternalNote ?? "",
+        })),
+    [items]
+  );
+
+  const editPushedItems: PushedItemSummary[] = useMemo(
+    () =>
+      items
+        .filter((i) => i.pushedToPurchasingAt !== null)
+        .map((i) => ({
+          id: i.id,
+          productCode: i.productCode,
+          productName: i.productName,
+          quantityRequested: i.quantityRequested,
+          pushedToPurchasingAt: i.pushedToPurchasingAt!,
+        })),
+    [items]
+  );
 
   const stockNotChecked = order.status === "DRAFT";
   const investigationDonePR = purchaseRequests.find(
@@ -587,6 +622,9 @@ export function OrderDetailClient({
                 Coming next — will land with R6.5
               </TooltipContent>
             </Tooltip>
+            <Button variant="outline" onClick={() => setEditOpen(true)}>
+              Edit Order
+            </Button>
           </div>
         )}
 
@@ -705,10 +743,20 @@ export function OrderDetailClient({
             onOpenChange={(open) => {
               if (!open) setConfirmModal(null);
             }}
+            orderId={order.id}
             action={confirmModal}
           />
         )}
 
+        {canMutate && (
+          <EditOrderModal
+            open={editOpen}
+            onOpenChange={setEditOpen}
+            orderId={order.id}
+            initialUnpushedItems={editableUnpushedItems}
+            pushedItems={editPushedItems}
+          />
+        )}
       </div>
     </TooltipProvider>
   );

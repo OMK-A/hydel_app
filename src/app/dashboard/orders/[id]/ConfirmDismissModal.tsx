@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -9,29 +11,63 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
-import { buttonVariants } from "@/components/ui/button";
 
 export type ConfirmDismissAction = "CONFIRM" | "DISMISS";
 
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  orderId: string;
   action: ConfirmDismissAction;
 };
 
-export function ConfirmDismissModal({ open, onOpenChange, action }: Props) {
+export function ConfirmDismissModal({
+  open,
+  onOpenChange,
+  orderId,
+  action,
+}: Props) {
+  const router = useRouter();
   const isConfirm = action === "CONFIRM";
   const title = isConfirm ? "Confirm Order" : "Dismiss Order";
   const targetStatus = isConfirm ? "CONFIRMED_BY_CLIENT" : "DISMISSED";
-  // Visual styling matches the verb: green for confirm, red for dismiss.
   const okVariant = isConfirm ? "default" : "destructive";
+  const endpointPath = isConfirm
+    ? `/api/orders/${orderId}/confirm`
+    : `/api/orders/${orderId}/dismiss`;
+
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Reset transient state whenever the modal is reopened.
+  useEffect(() => {
+    if (open) {
+      setSubmitting(false);
+      setError(null);
+    }
+  }, [open]);
+
+  async function handleOk() {
+    setError(null);
+    setSubmitting(true);
+
+    const res = await fetch(endpointPath, { method: "POST" });
+    if (res.ok) {
+      onOpenChange(false);
+      router.refresh();
+      return;
+    }
+
+    let message = "Failed to update order.";
+    try {
+      const data = (await res.json()) as { error?: string };
+      if (data.error) message = data.error;
+    } catch {
+      // keep default
+    }
+    setError(message);
+    setSubmitting(false);
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -45,30 +81,27 @@ export function ConfirmDismissModal({ open, onOpenChange, action }: Props) {
           </DialogDescription>
         </DialogHeader>
 
+        {error && (
+          <p className="text-sm text-red-600" role="alert">
+            {error}
+          </p>
+        )}
+
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <Button
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            disabled={submitting}
+          >
             Cancel
           </Button>
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <span
-                    role="button"
-                    aria-disabled="true"
-                    tabIndex={0}
-                    className={cn(
-                      buttonVariants({ variant: okVariant }),
-                      "opacity-50 cursor-not-allowed"
-                    )}
-                  />
-                }
-              >
-                OK
-              </TooltipTrigger>
-              <TooltipContent>Coming next — R7</TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+          <Button
+            variant={okVariant}
+            onClick={handleOk}
+            disabled={submitting}
+          >
+            {submitting ? "Working…" : "OK"}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
