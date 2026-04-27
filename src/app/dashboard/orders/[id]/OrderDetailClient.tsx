@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import type {
   ItemFoundStatus,
   ItemStatus,
@@ -119,43 +120,53 @@ function formatDA(value: number | null): string {
   return daFormatter.format(value);
 }
 
-function ComingNextSaveButton() {
-  return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <span
-            role="button"
-            aria-disabled="true"
-            tabIndex={0}
-            className={cn(
-              "inline-flex h-7 items-center justify-center rounded-md bg-primary px-2.5 text-xs font-medium text-primary-foreground opacity-50 cursor-not-allowed"
-            )}
-          />
-        }
-      >
-        Save
-      </TooltipTrigger>
-      <TooltipContent>Coming next</TooltipContent>
-    </Tooltip>
-  );
-}
-
 function InlineNoteEditor({
   value,
   editable,
   placeholder,
   ariaLabel,
+  endpoint,
   rows = 3,
 }: {
   value: string | null;
   editable: boolean;
   placeholder?: string;
   ariaLabel: string;
+  endpoint: string;
   rows?: number;
 }) {
+  const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value ?? "");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSave() {
+    setError(null);
+    setSaving(true);
+    // Empty textarea persists as null — keeps the DB clean of "" rows.
+    const payload = { salesInternalNote: draft.trim() === "" ? null : draft };
+    const res = await fetch(endpoint, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) {
+      setEditing(false);
+      setSaving(false);
+      router.refresh();
+      return;
+    }
+    let message = "Failed to save note.";
+    try {
+      const data = (await res.json()) as { error?: string };
+      if (data.error) message = data.error;
+    } catch {
+      // keep default
+    }
+    setError(message);
+    setSaving(false);
+  }
 
   if (!editing) {
     return (
@@ -173,6 +184,7 @@ function InlineNoteEditor({
             size="xs"
             onClick={() => {
               setDraft(value ?? "");
+              setError(null);
               setEditing(true);
             }}
           >
@@ -191,7 +203,13 @@ function InlineNoteEditor({
         onChange={(e) => setDraft(e.target.value)}
         placeholder={placeholder}
         rows={rows}
+        disabled={saving}
       />
+      {error && (
+        <p className="text-xs text-red-600" role="alert">
+          {error}
+        </p>
+      )}
       <div className="flex justify-end gap-2">
         <Button
           variant="outline"
@@ -199,11 +217,15 @@ function InlineNoteEditor({
           onClick={() => {
             setEditing(false);
             setDraft(value ?? "");
+            setError(null);
           }}
+          disabled={saving}
         >
           Cancel
         </Button>
-        <ComingNextSaveButton />
+        <Button size="xs" onClick={handleSave} disabled={saving}>
+          {saving ? "Saving…" : "Save"}
+        </Button>
       </div>
     </div>
   );
@@ -382,6 +404,7 @@ export function OrderDetailClient({
                   value={order.salesInternalNote}
                   editable={canMutate}
                   ariaLabel="Order sales internal note"
+                  endpoint={`/api/orders/${order.id}/sales-note`}
                 />
               </div>
             )}
@@ -564,6 +587,7 @@ export function OrderDetailClient({
                             value={item.salesInternalNote}
                             editable={canMutate}
                             ariaLabel={`Internal note for ${item.productCode}`}
+                            endpoint={`/api/orders/${order.id}/items/${item.id}/sales-note`}
                             rows={2}
                           />
                         </TableCell>
