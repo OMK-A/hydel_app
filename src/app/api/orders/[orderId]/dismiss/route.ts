@@ -60,8 +60,8 @@ export async function POST(
         await tx.purchaseRequest.update({
           where: { id: openPR.id },
           data: {
-            status: "REJECTED",
-            // REJECTED orders set investigationDoneAt for consistent
+            status: "DISMISSED_BY_SALES",
+            // Cascade-closed PRs set investigationDoneAt for consistent
             // terminal-status timestamps; the semantic is "PR closed at
             // this time" regardless of how it closed.
             investigationDoneAt: new Date(),

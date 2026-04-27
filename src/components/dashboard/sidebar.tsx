@@ -11,6 +11,7 @@ const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   SALES: [
     { label: "Dashboard", href: "/dashboard" },
     { label: "Orders", href: "/dashboard/orders" },
+    { label: "Order History", href: "/dashboard/orders/history" },
     { label: "Notifications", href: "/dashboard/notifications" },
   ],
   PURCHASING_TEAM: [
@@ -22,6 +23,7 @@ const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   ADMIN: [
     { label: "Dashboard", href: "/dashboard" },
     { label: "Orders", href: "/dashboard/orders" },
+    { label: "Order History", href: "/dashboard/orders/history" },
     { label: "Purchase Requests", href: "/dashboard/purchase-requests" },
     { label: "Suppliers", href: "/dashboard/suppliers" },
     { label: "Notifications", href: "/dashboard/notifications" },

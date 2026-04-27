@@ -14,11 +14,23 @@ import {
   type DetailPR,
 } from "./OrderDetailClient";
 
-// Next.js 15: dynamic route params arrive as a Promise and must be awaited.
-type PageProps = { params: Promise<{ id: string }> };
+// Next.js 15: dynamic route params and search params arrive as Promises.
+type PageProps = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ from?: string }>;
+};
 
-export default async function OrderDetailPage({ params }: PageProps) {
+export default async function OrderDetailPage({
+  params,
+  searchParams,
+}: PageProps) {
   const { id } = await params;
+  const { from } = await searchParams;
+  const isFromHistory = from === "history";
+  const backHref = isFromHistory
+    ? "/dashboard/orders/history"
+    : "/dashboard/orders";
+  const backLabel = isFromHistory ? "← Back to History" : "← Back to Orders";
   const user = await requireAuth();
 
   const order = await prisma.clientOrder.findFirst({
@@ -99,10 +111,10 @@ export default async function OrderDetailPage({ params }: PageProps) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <Link
-            href="/dashboard/orders"
+            href={backHref}
             className="text-sm text-slate-500 hover:underline"
           >
-            ← Back to orders
+            {backLabel}
           </Link>
           <h1 className="text-2xl font-bold text-slate-900">
             Order #{order.id.slice(0, 8)}

@@ -1,0 +1,114 @@
+import Link from "next/link";
+import { requireAuth } from "@/lib/rbac";
+import { prisma } from "@/lib/prisma";
+import {
+  confirmationBadgeVariant,
+  statusBadgeVariant,
+} from "@/lib/order-status";
+import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+
+export default async function OrdersHistoryPage() {
+  const user = await requireAuth();
+
+  // Closed orders only — CONFIRMED_BY_CLIENT or DISMISSED. SALES sees their
+  // own; ADMIN sees all. PURCHASING_TEAM is allowed by middleware but the
+  // sidebar doesn't show this link to them.
+  const orders = await prisma.clientOrder.findMany({
+    where: {
+      deletedAt: null,
+      confirmationStatus: { in: ["CONFIRMED_BY_CLIENT", "DISMISSED"] },
+      ...(user.role === "SALES" ? { createdById: user.id } : {}),
+    },
+    // confirmedAt is what the user actually cares about for closed orders;
+    // createdAt acts as a stable tiebreaker for any rare null/duplicate cases.
+    orderBy: [{ confirmedAt: "desc" }, { createdAt: "desc" }],
+    take: 50,
+  });
+
+  return (
+    <div className="space-y-6">
+      <div className="space-y-1">
+        <h1 className="text-2xl font-bold text-slate-900">Order History</h1>
+        <p className="text-sm text-slate-500">
+          Confirmed and dismissed orders. Read-only.
+        </p>
+      </div>
+
+      {orders.length === 0 ? (
+        <div className="rounded-lg border border-dashed bg-white p-12 text-center">
+          <p className="text-slate-600">No closed orders yet.</p>
+        </div>
+      ) : (
+        <div className="rounded-lg border bg-white">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Client</TableHead>
+                <TableHead>Workflow Status</TableHead>
+                <TableHead>Confirmation Status</TableHead>
+                <TableHead>Confirmed At</TableHead>
+                <TableHead>Created At</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {orders.map((order) => {
+                const workflow = statusBadgeVariant(order.status);
+                const confirmation = confirmationBadgeVariant(
+                  order.confirmationStatus
+                );
+                return (
+                  <TableRow key={order.id}>
+                    <TableCell className="font-medium">
+                      {order.clientName}
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant={workflow.variant}
+                        className={workflow.className}
+                      >
+                        {workflow.label}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant={confirmation.variant}
+                        className={confirmation.className}
+                      >
+                        {confirmation.label}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-slate-600">
+                      {order.confirmedAt
+                        ? order.confirmedAt.toLocaleDateString()
+                        : "—"}
+                    </TableCell>
+                    <TableCell className="text-slate-600">
+                      {order.createdAt.toLocaleDateString()}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Link
+                        href={`/dashboard/orders/${order.id}?from=history`}
+                        className="text-sm font-medium text-indigo-600 hover:underline"
+                      >
+                        View
+                      </Link>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+    </div>
+  );
+}

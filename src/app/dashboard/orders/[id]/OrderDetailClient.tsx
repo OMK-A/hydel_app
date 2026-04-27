@@ -285,8 +285,12 @@ export function OrderDetailClient({
   );
 
   const stockNotChecked = order.status === "DRAFT";
+  // Only RESOLVED PRs carry actual investigation output. Cascade-closed PRs
+  // (CONFIRMED_BY_SALES / DISMISSED_BY_SALES) also have investigationDoneAt
+  // set as a generic "PR closed at" timestamp — those would render an empty
+  // results card, so filter them out here.
   const investigationDonePR = purchaseRequests.find(
-    (pr) => pr.investigationDoneAt !== null
+    (pr) => pr.status === "RESOLVED"
   );
   const hasPushedItems = items.some((i) => i.pushedToPurchasingAt !== null);
 
@@ -301,7 +305,7 @@ export function OrderDetailClient({
   const prItemByCode = useMemo(() => {
     const map = new Map<string, DetailPRItem>();
     for (const pr of purchaseRequests) {
-      if (pr.investigationDoneAt === null) continue;
+      if (pr.status !== "RESOLVED") continue;
       for (const it of pr.items) {
         if (it.foundStatus !== null) map.set(it.productCode, it);
       }

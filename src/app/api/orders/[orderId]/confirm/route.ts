@@ -61,7 +61,7 @@ export async function POST(
         await tx.purchaseRequest.update({
           where: { id: openPR.id },
           data: {
-            status: "INVESTIGATION_DONE",
+            status: "CONFIRMED_BY_SALES",
             investigationDoneAt: new Date(),
           },
         });

@@ -33,8 +33,9 @@ enum ItemStatus {
 enum PurchaseRequestStatus {
   PENDING
   IN_PROGRESS
-  INVESTIGATION_DONE
-  REJECTED
+  RESOLVED              // was INVESTIGATION_DONE — Purchasing submitted investigation
+  CONFIRMED_BY_SALES    // cascade from order confirmation
+  DISMISSED_BY_SALES    // was REJECTED — cascade from order dismissal
 }
 
 enum NotificationType {
