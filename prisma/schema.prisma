@@ -154,6 +154,7 @@ model Supplier {
   createdById              String
   createdBy                User     @relation(fields: [createdById], references: [id])
   createdAt                DateTime @default(now())
+  deletedAt                DateTime?
 
   products             SupplierProduct[]
   purchaseRequestItems PurchaseRequestItem[]
