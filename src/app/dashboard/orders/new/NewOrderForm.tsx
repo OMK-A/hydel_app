@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ProductCombobox } from "@/components/orders/ProductCombobox";
 
 type LineItem = {
   productCode: string;
@@ -146,81 +147,72 @@ export function NewOrderForm() {
           <p className="text-sm text-red-600">{errors["items"]}</p>
         )}
 
-        <div className="overflow-x-auto rounded-md border">
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left text-slate-600">
-              <tr>
-                <th className="px-3 py-2 font-medium">Product code</th>
-                <th className="px-3 py-2 font-medium">Product name</th>
-                <th className="px-3 py-2 font-medium">Qty</th>
-                <th className="px-3 py-2"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((item, index) => (
-                <tr key={index} className="border-t">
-                  <td className="px-3 py-2 align-top">
-                    <Input
-                      value={item.productCode}
-                      onChange={(e) =>
-                        updateItem(index, { productCode: e.target.value })
-                      }
-                      required
-                    />
-                    {errors[`items.${index}.productCode`] && (
-                      <p className="mt-1 text-xs text-red-600">
-                        {errors[`items.${index}.productCode`]}
-                      </p>
-                    )}
-                  </td>
-                  <td className="px-3 py-2 align-top">
-                    <Input
-                      value={item.productName}
-                      onChange={(e) =>
-                        updateItem(index, { productName: e.target.value })
-                      }
-                      required
-                    />
-                    {errors[`items.${index}.productName`] && (
-                      <p className="mt-1 text-xs text-red-600">
-                        {errors[`items.${index}.productName`]}
-                      </p>
-                    )}
-                  </td>
-                  <td className="px-3 py-2 align-top">
-                    <Input
-                      type="number"
-                      min={1}
-                      step={1}
-                      value={item.quantityRequested}
-                      onChange={(e) =>
-                        updateItem(index, { quantityRequested: e.target.value })
-                      }
-                      required
-                      className="w-24"
-                    />
-                    {errors[`items.${index}.quantityRequested`] && (
-                      <p className="mt-1 text-xs text-red-600">
-                        {errors[`items.${index}.quantityRequested`]}
-                      </p>
-                    )}
-                  </td>
-                  <td className="px-3 py-2 align-top">
-                    {items.length > 1 && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => removeLine(index)}
-                      >
-                        Remove
-                      </Button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="space-y-3">
+          {items.map((item, index) => (
+            <div
+              key={index}
+              className="grid grid-cols-12 gap-2 rounded-md border p-3"
+            >
+              <div className="col-span-12 md:col-span-8">
+                <Label className="mb-1 text-xs uppercase tracking-wide text-slate-500">
+                  Product
+                </Label>
+                <ProductCombobox
+                  value={{
+                    productCode: item.productCode,
+                    productName: item.productName,
+                  }}
+                  onChange={(next) => updateItem(index, next)}
+                />
+                {errors[`items.${index}.productCode`] && (
+                  <p className="mt-1 text-xs text-red-600">
+                    {errors[`items.${index}.productCode`]}
+                  </p>
+                )}
+                {errors[`items.${index}.productName`] && (
+                  <p className="mt-1 text-xs text-red-600">
+                    {errors[`items.${index}.productName`]}
+                  </p>
+                )}
+              </div>
+              <div className="col-span-6 md:col-span-2">
+                <Label
+                  htmlFor={`qty-${index}`}
+                  className="mb-1 text-xs uppercase tracking-wide text-slate-500"
+                >
+                  Qty
+                </Label>
+                <Input
+                  id={`qty-${index}`}
+                  type="number"
+                  min={1}
+                  step={1}
+                  value={item.quantityRequested}
+                  onChange={(e) =>
+                    updateItem(index, { quantityRequested: e.target.value })
+                  }
+                  required
+                />
+                {errors[`items.${index}.quantityRequested`] && (
+                  <p className="mt-1 text-xs text-red-600">
+                    {errors[`items.${index}.quantityRequested`]}
+                  </p>
+                )}
+              </div>
+              <div className="col-span-6 flex items-end justify-end md:col-span-2">
+                {items.length > 1 && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => removeLine(index)}
+                  >
+                    Remove
+                  </Button>
+                )}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 

@@ -14,6 +14,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { ProductCombobox } from "@/components/orders/ProductCombobox";
 
 export type EditableItem = {
   id?: string;
@@ -176,24 +177,14 @@ export function EditOrderModal({
                 key={item.id ?? `new-${i}`}
                 className="grid grid-cols-12 gap-2 rounded-md border p-3"
               >
-                <div className="col-span-3 space-y-1">
-                  <Label htmlFor={`code-${i}`}>Product code</Label>
-                  <Input
-                    id={`code-${i}`}
-                    value={item.productCode}
-                    onChange={(e) =>
-                      updateItem(i, { productCode: e.target.value })
-                    }
-                  />
-                </div>
-                <div className="col-span-5 space-y-1">
-                  <Label htmlFor={`name-${i}`}>Product name</Label>
-                  <Input
-                    id={`name-${i}`}
-                    value={item.productName}
-                    onChange={(e) =>
-                      updateItem(i, { productName: e.target.value })
-                    }
+                <div className="col-span-8 space-y-1">
+                  <Label>Product</Label>
+                  <ProductCombobox
+                    value={{
+                      productCode: item.productCode,
+                      productName: item.productName,
+                    }}
+                    onChange={(next) => updateItem(i, next)}
                   />
                 </div>
                 <div className="col-span-2 space-y-1">
