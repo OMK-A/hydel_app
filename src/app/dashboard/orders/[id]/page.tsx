@@ -40,7 +40,18 @@ export default async function OrderDetailPage({
       createdBy: { select: { id: true, name: true } },
       confirmedBy: { select: { id: true, name: true } },
       purchaseRequests: {
-        include: { items: true },
+        include: {
+          items: {
+            include: {
+              suppliers: {
+                include: {
+                  supplier: { select: { id: true, name: true } },
+                },
+                orderBy: { createdAt: "asc" },
+              },
+            },
+          },
+        },
         orderBy: { createdAt: "desc" },
       },
     },
@@ -99,10 +110,16 @@ export default async function OrderDetailPage({
       productName: it.productName,
       quantityNeeded: it.quantityNeeded,
       foundStatus: it.foundStatus,
-      confirmedPrice:
-        it.confirmedPrice === null ? null : Number(it.confirmedPrice),
-      confirmedQuantity: it.confirmedQuantity,
       purchasingNote: it.purchasingNote,
+      suppliers: it.suppliers.map((s) => ({
+        id: s.id,
+        supplierId: s.supplierId,
+        supplierName: s.supplier.name,
+        confirmedPrice: Number(s.confirmedPrice),
+        confirmedQuantity: s.confirmedQuantity,
+        confirmedDeliveryDays: s.confirmedDeliveryDays,
+        supplierNote: s.supplierNote,
+      })),
     })),
   }));
 

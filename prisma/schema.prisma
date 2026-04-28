@@ -156,8 +156,8 @@ model Supplier {
   createdAt                DateTime @default(now())
   deletedAt                DateTime?
 
-  products             SupplierProduct[]
-  purchaseRequestItems PurchaseRequestItem[]
+  products                     SupplierProduct[]
+  purchaseRequestItemSuppliers PurchaseRequestItemSupplier[]
 }
 
 model SupplierProduct {
@@ -192,20 +192,33 @@ model PurchaseRequest {
 }
 
 model PurchaseRequestItem {
-  id                    String          @id @default(cuid())
-  purchaseRequestId     String
-  purchaseRequest       PurchaseRequest @relation(fields: [purchaseRequestId], references: [id], onDelete: Cascade)
-  productCode           String
-  productName           String
-  quantityNeeded        Int
-  selectedSupplierId    String?
-  selectedSupplier      Supplier?       @relation(fields: [selectedSupplierId], references: [id])
-  confirmedPrice        Decimal?        @db.Decimal(12, 2)
-  confirmedDeliveryDays Int?
+  id                String          @id @default(cuid())
+  purchaseRequestId String
+  purchaseRequest   PurchaseRequest @relation(fields: [purchaseRequestId], references: [id], onDelete: Cascade)
+  productCode       String
+  productName       String
+  quantityNeeded    Int
 
-  foundStatus           ItemFoundStatus?
-  confirmedQuantity     Int?
-  purchasingNote        String?
+  foundStatus    ItemFoundStatus?
+  purchasingNote String?
+
+  suppliers PurchaseRequestItemSupplier[]
+}
+
+model PurchaseRequestItemSupplier {
+  id                       String              @id @default(cuid())
+  purchaseRequestItemId    String
+  purchaseRequestItem      PurchaseRequestItem @relation(fields: [purchaseRequestItemId], references: [id], onDelete: Cascade)
+  supplierId               String
+  supplier                 Supplier            @relation(fields: [supplierId], references: [id])
+  confirmedPrice           Decimal             @db.Decimal(12, 2)
+  confirmedQuantity        Int
+  confirmedDeliveryDays    Int?
+  supplierNote             String?
+  createdAt                DateTime            @default(now())
+
+  @@index([purchaseRequestItemId])
+  @@index([supplierId])
 }
 
 model Notification {

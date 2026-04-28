@@ -65,15 +65,24 @@ export type DetailItem = {
   pushedToPurchasingAt: string | null;
 };
 
+export type DetailPRItemSupplier = {
+  id: string;
+  supplierId: string;
+  supplierName: string;
+  confirmedPrice: number;
+  confirmedQuantity: number;
+  confirmedDeliveryDays: number | null;
+  supplierNote: string | null;
+};
+
 export type DetailPRItem = {
   id: string;
   productCode: string;
   productName: string;
   quantityNeeded: number;
   foundStatus: ItemFoundStatus | null;
-  confirmedPrice: number | null;
-  confirmedQuantity: number | null;
   purchasingNote: string | null;
+  suppliers: DetailPRItemSupplier[];
 };
 
 export type DetailPR = {
@@ -356,12 +365,17 @@ export function OrderDetailClient({
   }));
 
   // Lookup helper for showing investigation results next to the right item.
+  // Include items that either have a foundStatus or any supplier entries —
+  // covers both "investigated, found nothing" and "investigated, found N
+  // suppliers" cases.
   const prItemByCode = useMemo(() => {
     const map = new Map<string, DetailPRItem>();
     for (const pr of purchaseRequests) {
       if (pr.status !== "RESOLVED") continue;
       for (const it of pr.items) {
-        if (it.foundStatus !== null) map.set(it.productCode, it);
+        if (it.foundStatus !== null || it.suppliers.length > 0) {
+          map.set(it.productCode, it);
+        }
       }
     }
     return map;
@@ -745,24 +759,36 @@ export function OrderDetailClient({
                             </Badge>
                           )}
                         </div>
-                        <dl className="mt-2 grid grid-cols-1 gap-x-6 gap-y-1 text-sm md:grid-cols-3">
-                          {pr.confirmedQuantity !== null && (
-                            <div>
-                              <dt className="text-xs uppercase text-slate-500">
-                                Confirmed qty
-                              </dt>
-                              <dd>{pr.confirmedQuantity}</dd>
-                            </div>
-                          )}
-                          {pr.confirmedPrice !== null && (
-                            <div>
-                              <dt className="text-xs uppercase text-slate-500">
-                                Confirmed price
-                              </dt>
-                              <dd>{formatDA(pr.confirmedPrice)}</dd>
-                            </div>
-                          )}
-                        </dl>
+                        {pr.suppliers.length > 0 && (
+                          <ul className="mt-3 space-y-2">
+                            {pr.suppliers.map((s) => (
+                              <li
+                                key={s.id}
+                                className="rounded-md border border-slate-200 bg-slate-50 p-2"
+                              >
+                                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                  <span className="font-medium text-slate-800">
+                                    {s.supplierName}
+                                  </span>
+                                  <span className="text-xs text-slate-500">
+                                    {formatDA(s.confirmedPrice)} ·{" "}
+                                    qty {s.confirmedQuantity}
+                                    {s.confirmedDeliveryDays !== null && (
+                                      <>
+                                        {" "}· {s.confirmedDeliveryDays}d
+                                      </>
+                                    )}
+                                  </span>
+                                </div>
+                                {s.supplierNote && (
+                                  <p className="mt-1 whitespace-pre-wrap text-xs text-slate-600">
+                                    {s.supplierNote}
+                                  </p>
+                                )}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                         {pr.purchasingNote && (
                           <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">
                             {pr.purchasingNote}
