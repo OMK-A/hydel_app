@@ -6,6 +6,7 @@ import {
   confirmationBadgeVariant,
   statusBadgeVariant,
 } from "@/lib/order-status";
+import { resolveUnitPricesForOrder } from "@/domain/services/OrderPricingService";
 import { Badge } from "@/components/ui/badge";
 import {
   OrderDetailClient,
@@ -13,6 +14,7 @@ import {
   type DetailOrder,
   type DetailPR,
 } from "./OrderDetailClient";
+import type { DocumentInitialLine } from "./CommercialDocumentDialog";
 
 // Next.js 15: dynamic route params and search params arrive as Promises.
 type PageProps = {
@@ -99,6 +101,15 @@ export default async function OrderDetailPage({
     pushedToPurchasingAt: item.pushedToPurchasingAt?.toISOString() ?? null,
   }));
 
+  // 3-layer resolved unit prices: Djawahir stock → weighted-avg supplier
+  // offers → null. Used to pre-fill the commercial-document form.
+  const priceMap = await resolveUnitPricesForOrder(order.id);
+  const documentLines: DocumentInitialLine[] = order.items.map((item) => ({
+    designation: `${item.productCode} — ${item.productName}`,
+    quantite: item.quantityRequested,
+    unitPrice: priceMap.get(item.id) ?? null,
+  }));
+
   const detailPRs: DetailPR[] = order.purchaseRequests.map((pr) => ({
     id: pr.id,
     status: pr.status,
@@ -155,6 +166,7 @@ export default async function OrderDetailPage({
         order={detailOrder}
         items={detailItems}
         purchaseRequests={detailPRs}
+        documentLines={documentLines}
         currentUserId={user.id}
         currentUserRole={user.role}
       />

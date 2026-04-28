@@ -1,0 +1,36 @@
+/**
+ * Currency formatting helpers — DZD (Algerian Dinar).
+ *
+ * Renamed from earlier `formatDA` after HYDEL's reference proforma
+ * confirmed DZD as the displayed suffix.
+ */
+
+const dzdFormatter = new Intl.NumberFormat("fr-DZ", {
+  style: "currency",
+  currency: "DZD",
+  maximumFractionDigits: 2,
+});
+
+const dzdNumberFormatter = new Intl.NumberFormat("fr-DZ", {
+  style: "decimal",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+/**
+ * Format a value with the "DZD" currency suffix. Returns "—" for null.
+ * Use this when the surrounding UI does NOT already say "DZD" / "HT".
+ */
+export function formatDZD(value: number | null): string {
+  if (value === null) return "—";
+  return dzdFormatter.format(value);
+}
+
+/**
+ * Format a value as a number with no currency suffix. Returns "—" for null.
+ * Use this in PDF cells whose column header already says "HT" or "DZD".
+ */
+export function formatDZDNumber(value: number | null): string {
+  if (value === null) return "—";
+  return dzdNumberFormatter.format(value);
+}

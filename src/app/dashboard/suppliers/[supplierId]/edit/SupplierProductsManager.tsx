@@ -22,6 +22,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { formatDZD } from "@/lib/format";
+
 export type SupplierProductRow = {
   id: string;
   productCode: string;
@@ -40,12 +42,6 @@ const emptyDraft = (): DraftRow => ({
   productCode: "",
   productName: "",
   unitPrice: "",
-});
-
-const daFormatter = new Intl.NumberFormat("fr-DZ", {
-  style: "currency",
-  currency: "DZD",
-  maximumFractionDigits: 2,
 });
 
 type Props = {
@@ -224,7 +220,7 @@ export function SupplierProductsManager({ supplierId, initialProducts }: Props) 
             <TableRow>
               <TableHead>Product Code</TableHead>
               <TableHead>Product Name</TableHead>
-              <TableHead className="text-right">Unit Price (DA)</TableHead>
+              <TableHead className="text-right">Unit Price (DZD)</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -253,7 +249,7 @@ export function SupplierProductsManager({ supplierId, initialProducts }: Props) 
                       {row.productName}
                     </TableCell>
                     <TableCell className="text-right">
-                      {daFormatter.format(row.unitPrice)}
+                      {formatDZD(row.unitPrice)}
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-2">
@@ -400,7 +396,7 @@ function DraftFields({
         />
       </div>
       <div className="space-y-1 md:col-span-3">
-        <Label htmlFor={`${idPrefix}-price`}>Unit price (DA)</Label>
+        <Label htmlFor={`${idPrefix}-price`}>Unit price (DZD)</Label>
         <Input
           id={`${idPrefix}-price`}
           type="number"

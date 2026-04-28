@@ -39,6 +39,7 @@ import {
   foundStatusBadgeVariant,
   itemStatusBadgeVariant,
 } from "@/lib/order-status";
+import { formatDZD } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { PushModal, type PushModalItem } from "./PushModal";
 import {
@@ -50,6 +51,11 @@ import {
   type EditableItem,
   type PushedItemSummary,
 } from "./EditOrderModal";
+import {
+  CommercialDocumentDialog,
+  type DocumentInitialLine,
+} from "./CommercialDocumentDialog";
+import { HYDEL_COMPANY } from "@/lib/hydel-company";
 
 export type DetailItem = {
   id: string;
@@ -114,20 +120,10 @@ type Props = {
   order: DetailOrder;
   items: DetailItem[];
   purchaseRequests: DetailPR[];
+  documentLines: DocumentInitialLine[];
   currentUserId: string;
   currentUserRole: Role;
 };
-
-const daFormatter = new Intl.NumberFormat("fr-DZ", {
-  style: "currency",
-  currency: "DZD",
-  maximumFractionDigits: 2,
-});
-
-function formatDA(value: number | null): string {
-  if (value === null) return "—";
-  return daFormatter.format(value);
-}
 
 function InlineNoteEditor({
   value,
@@ -244,6 +240,7 @@ export function OrderDetailClient({
   order,
   items,
   purchaseRequests,
+  documentLines,
   currentUserId,
   currentUserRole,
 }: Props) {
@@ -297,6 +294,19 @@ export function OrderDetailClient({
     useState<ConfirmDismissAction | null>(null);
 
   const [editOpen, setEditOpen] = useState(false);
+  const [documentDialog, setDocumentDialog] =
+    useState<"proposal" | "proforma" | null>(null);
+
+  // Document generation gate is intentionally broader than canMutate.
+  // It stays open through CONFIRMED_BY_CLIENT (so Sales can still print
+  // the Bon d'Achat or Pro-forma after the deal is signed) but closes
+  // on DISMISSED. The order's other write paths (edit, push, recheck,
+  // notes) remain locked by canMutate / isInvestigationLocked — only
+  // the two generation buttons get this widened gate.
+  const canGenerateDocuments =
+    (order.confirmationStatus === "WORKING" ||
+      order.confirmationStatus === "CONFIRMED_BY_CLIENT") &&
+    (isAdmin || isCreator);
 
   const router = useRouter();
   const [rechecking, setRechecking] = useState(false);
@@ -613,10 +623,10 @@ export function OrderDetailClient({
                         {stockNotChecked ? "—" : item.quantityAvailable}
                       </TableCell>
                       <TableCell className="text-right">
-                        {formatDA(item.unitPrice)}
+                        {formatDZD(item.unitPrice)}
                       </TableCell>
                       <TableCell className="text-right">
-                        {lineTotal === null ? "" : formatDA(lineTotal)}
+                        {lineTotal === null ? "" : formatDZD(lineTotal)}
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-wrap items-center gap-1">
@@ -713,6 +723,24 @@ export function OrderDetailClient({
           </div>
         )}
 
+        {/* SECTION 5.5 — DOCUMENT GENERATION */}
+        {canGenerateDocuments && (
+          <div className="flex flex-wrap items-center gap-3 border-t pt-4">
+            <Button
+              variant="outline"
+              onClick={() => setDocumentDialog("proposal")}
+            >
+              Générer Bon d&apos;Achat
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => setDocumentDialog("proforma")}
+            >
+              Générer Facture Pro-forma
+            </Button>
+          </div>
+        )}
+
         {/* SECTION 6 — CONFIRM / DISMISS */}
         {canConfirmOrDismiss && (
           <div className="flex flex-wrap items-center gap-3 border-t pt-4">
@@ -789,7 +817,7 @@ export function OrderDetailClient({
                                     {s.supplierName}
                                   </span>
                                   <span className="text-xs text-slate-500">
-                                    {formatDA(s.confirmedPrice)} ·{" "}
+                                    {formatDZD(s.confirmedPrice)} ·{" "}
                                     qty {s.confirmedQuantity}
                                     {s.confirmedDeliveryDays !== null && (
                                       <>
@@ -852,6 +880,24 @@ export function OrderDetailClient({
             orderId={order.id}
             initialUnpushedItems={editableUnpushedItems}
             pushedItems={editPushedItems}
+          />
+        )}
+
+        {documentDialog !== null && (
+          <CommercialDocumentDialog
+            open={documentDialog !== null}
+            onOpenChange={(open) => {
+              if (!open) setDocumentDialog(null);
+            }}
+            orderId={order.id}
+            documentType={documentDialog}
+            initialClient={{
+              name: order.clientName,
+              phone: order.clientPhone,
+              email: order.clientEmail,
+            }}
+            initialLines={documentLines}
+            initialCompany={HYDEL_COMPANY}
           />
         )}
       </div>

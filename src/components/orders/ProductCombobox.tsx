@@ -14,6 +14,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { formatDZD } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export type ProductComboboxValue = {
@@ -35,11 +36,6 @@ type Props = {
 };
 
 const DEBOUNCE_MS = 250;
-const daFormatter = new Intl.NumberFormat("fr-DZ", {
-  style: "currency",
-  currency: "DZD",
-  maximumFractionDigits: 2,
-});
 
 function triggerLabel(value: ProductComboboxValue): {
   text: string;
@@ -181,7 +177,7 @@ export function ProductCombobox({ value, onChange, autoFocus }: Props) {
                 <span className="shrink-0 text-xs text-muted-foreground">
                   qty: {r.quantityInStock}
                   {r.unitPrice !== null && (
-                    <> · {daFormatter.format(r.unitPrice)}</>
+                    <> · {formatDZD(r.unitPrice)}</>
                   )}
                 </span>
               </CommandItem>

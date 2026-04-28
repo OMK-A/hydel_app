@@ -50,6 +50,7 @@ import {
   foundStatusBadgeVariant,
   itemStatusBadgeVariant,
 } from "@/lib/order-status";
+import { formatDZD } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 // ──────────────────────────────────────────────────────────────────────────
@@ -152,12 +153,6 @@ type ItemDraft = {
   purchasingNote: string;
   suppliers: SupplierDraft[];
 };
-
-const daFormatter = new Intl.NumberFormat("fr-DZ", {
-  style: "currency",
-  currency: "DZD",
-  maximumFractionDigits: 2,
-});
 
 function makeDraftKey() {
   return `s_${Math.random().toString(36).slice(2, 10)}_${Date.now()}`;
@@ -771,9 +766,9 @@ function ItemCard({
                     <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-sm md:grid-cols-4">
                       <div>
                         <dt className="text-xs uppercase text-slate-500">
-                          Unit price (DA)
+                          Unit price (DZD)
                         </dt>
-                        <dd>{daFormatter.format(Number(s.confirmedPrice))}</dd>
+                        <dd>{formatDZD(Number(s.confirmedPrice))}</dd>
                       </div>
                       <div>
                         <dt className="text-xs uppercase text-slate-500">
@@ -789,10 +784,10 @@ function ItemCard({
                       </div>
                       <div>
                         <dt className="text-xs uppercase text-slate-500">
-                          Total (DA)
+                          Total (DZD)
                         </dt>
                         <dd className="font-semibold">
-                          {daFormatter.format(rowTotal)}
+                          {formatDZD(rowTotal)}
                         </dd>
                       </div>
                     </dl>
@@ -800,7 +795,7 @@ function ItemCard({
                     <div className="mt-2 grid grid-cols-1 gap-3 md:grid-cols-12">
                       <div className="space-y-1 md:col-span-3">
                         <Label htmlFor={`p-${s.draftKey}`}>
-                          Unit price (DA)
+                          Unit price (DZD)
                         </Label>
                         <Input
                           id={`p-${s.draftKey}`}
@@ -851,9 +846,9 @@ function ItemCard({
                         />
                       </div>
                       <div className="space-y-1 md:col-span-3">
-                        <Label>Total (DA)</Label>
+                        <Label>Total (DZD)</Label>
                         <div className="flex h-8 items-center rounded-lg border border-input bg-slate-100 px-2.5 text-sm font-semibold text-slate-800">
-                          {daFormatter.format(rowTotal)}
+                          {formatDZD(rowTotal)}
                         </div>
                       </div>
                     </div>
@@ -891,7 +886,7 @@ function ItemCard({
                   Item subtotal:
                 </span>
                 <span className="text-base font-semibold text-slate-900">
-                  {daFormatter.format(itemSubtotal)}
+                  {formatDZD(itemSubtotal)}
                 </span>
               </div>
             </div>
@@ -1112,7 +1107,7 @@ function SupplierPicker({
                   — <span>{r.supplierName}</span>
                 </span>
                 <span className="shrink-0 text-xs text-muted-foreground">
-                  {daFormatter.format(r.unitPrice)} · score{" "}
+                  {formatDZD(r.unitPrice)} · score{" "}
                   {r.rawScore.toFixed(2)}
                 </span>
               </CommandItem>
