@@ -22,8 +22,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { ProductCombobox } from "@/components/orders/ProductCombobox";
-
 export type SupplierProductRow = {
   id: string;
   productCode: string;
@@ -36,14 +34,12 @@ type DraftRow = {
   productCode: string;
   productName: string;
   unitPrice: string;
-  deliveryTimeDays: string;
 };
 
 const emptyDraft = (): DraftRow => ({
   productCode: "",
   productName: "",
   unitPrice: "",
-  deliveryTimeDays: "7",
 });
 
 const daFormatter = new Intl.NumberFormat("fr-DZ", {
@@ -65,19 +61,27 @@ function validateDraft(d: DraftRow): string | null {
   if (!Number.isFinite(price) || price <= 0) {
     return "Unit price must be a positive number.";
   }
-  const days = Number(d.deliveryTimeDays);
-  if (!Number.isInteger(days) || days <= 0) {
-    return "Delivery days must be a positive integer.";
-  }
   return null;
 }
 
-function toPayload(d: DraftRow) {
+function createPayload(d: DraftRow) {
+  // deliveryTimeDays omitted on create — the API applies its default (7).
   return {
     productCode: d.productCode.trim(),
     productName: d.productName.trim(),
     unitPrice: Number(d.unitPrice),
-    deliveryTimeDays: Number(d.deliveryTimeDays),
+  };
+}
+
+function updatePayload(d: DraftRow, existingDeliveryTimeDays: number) {
+  // deliveryTimeDays not editable in the UI, but the PATCH schema still
+  // requires it. Echo the row's current value so the column is preserved
+  // verbatim on every save.
+  return {
+    productCode: d.productCode.trim(),
+    productName: d.productName.trim(),
+    unitPrice: Number(d.unitPrice),
+    deliveryTimeDays: existingDeliveryTimeDays,
   };
 }
 
@@ -104,7 +108,6 @@ export function SupplierProductsManager({ supplierId, initialProducts }: Props) 
       productCode: row.productCode,
       productName: row.productName,
       unitPrice: String(row.unitPrice),
-      deliveryTimeDays: String(row.deliveryTimeDays),
     });
     setEditError(null);
   }
@@ -115,7 +118,7 @@ export function SupplierProductsManager({ supplierId, initialProducts }: Props) 
     setEditError(null);
   }
 
-  async function saveEdit(productId: string) {
+  async function saveEdit(row: SupplierProductRow) {
     const validation = validateDraft(editDraft);
     if (validation) {
       setEditError(validation);
@@ -125,18 +128,18 @@ export function SupplierProductsManager({ supplierId, initialProducts }: Props) 
     setEditBusy(true);
 
     const res = await fetch(
-      `/api/suppliers/${supplierId}/products/${productId}`,
+      `/api/suppliers/${supplierId}/products/${row.id}`,
       {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(toPayload(editDraft)),
+        body: JSON.stringify(updatePayload(editDraft, row.deliveryTimeDays)),
       }
     );
 
     if (res.ok) {
       const updated = (await res.json()) as SupplierProductRow;
       setProducts((prev) =>
-        prev.map((p) => (p.id === productId ? updated : p))
+        prev.map((p) => (p.id === row.id ? updated : p))
       );
       setEditingId(null);
       setEditBusy(false);
@@ -167,7 +170,7 @@ export function SupplierProductsManager({ supplierId, initialProducts }: Props) 
     const res = await fetch(`/api/suppliers/${supplierId}/products`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(toPayload(addDraft)),
+      body: JSON.stringify(createPayload(addDraft)),
     });
 
     if (res.ok) {
@@ -209,7 +212,8 @@ export function SupplierProductsManager({ supplierId, initialProducts }: Props) 
             Products this supplier offers
           </h2>
           <p className="text-sm text-slate-500">
-            Used by the ranking algorithm (price criterion).
+            These are products the supplier sells — independent of HYDEL&apos;s
+            current stock catalog.
           </p>
         </div>
       </div>
@@ -221,7 +225,6 @@ export function SupplierProductsManager({ supplierId, initialProducts }: Props) 
               <TableHead>Product Code</TableHead>
               <TableHead>Product Name</TableHead>
               <TableHead className="text-right">Unit Price (DA)</TableHead>
-              <TableHead className="text-right">Delivery (days)</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -229,7 +232,7 @@ export function SupplierProductsManager({ supplierId, initialProducts }: Props) 
             {products.length === 0 && !adding && (
               <TableRow>
                 <TableCell
-                  colSpan={5}
+                  colSpan={4}
                   className="py-6 text-center italic text-slate-500"
                 >
                   No products yet.
@@ -251,9 +254,6 @@ export function SupplierProductsManager({ supplierId, initialProducts }: Props) 
                     </TableCell>
                     <TableCell className="text-right">
                       {daFormatter.format(row.unitPrice)}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      {row.deliveryTimeDays}
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-2">
@@ -285,7 +285,7 @@ export function SupplierProductsManager({ supplierId, initialProducts }: Props) 
 
               return (
                 <TableRow key={row.id} className="bg-slate-50">
-                  <TableCell colSpan={5} className="py-3">
+                  <TableCell colSpan={4} className="py-3">
                     <DraftFields
                       draft={editDraft}
                       onChange={setEditDraft}
@@ -310,7 +310,7 @@ export function SupplierProductsManager({ supplierId, initialProducts }: Props) 
                       </Button>
                       <Button
                         size="sm"
-                        onClick={() => saveEdit(row.id)}
+                        onClick={() => saveEdit(row)}
                         disabled={editBusy}
                       >
                         {editBusy ? "Saving…" : "Save"}
@@ -323,7 +323,7 @@ export function SupplierProductsManager({ supplierId, initialProducts }: Props) 
 
             {adding && (
               <TableRow className="bg-slate-50">
-                <TableCell colSpan={5} className="py-3">
+                <TableCell colSpan={4} className="py-3">
                   <DraftFields
                     draft={addDraft}
                     onChange={setAddDraft}
@@ -383,20 +383,20 @@ function DraftFields({
 }) {
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
-      <div className="space-y-1 md:col-span-7">
-        <Label>Product</Label>
-        <ProductCombobox
-          value={{
-            productCode: draft.productCode,
-            productName: draft.productName,
-          }}
-          onChange={(next) =>
-            onChange({
-              ...draft,
-              productCode: next.productCode,
-              productName: next.productName,
-            })
-          }
+      <div className="space-y-1 md:col-span-4">
+        <Label htmlFor={`${idPrefix}-code`}>Product code</Label>
+        <Input
+          id={`${idPrefix}-code`}
+          value={draft.productCode}
+          onChange={(e) => onChange({ ...draft, productCode: e.target.value })}
+        />
+      </div>
+      <div className="space-y-1 md:col-span-5">
+        <Label htmlFor={`${idPrefix}-name`}>Product name</Label>
+        <Input
+          id={`${idPrefix}-name`}
+          value={draft.productName}
+          onChange={(e) => onChange({ ...draft, productName: e.target.value })}
         />
       </div>
       <div className="space-y-1 md:col-span-3">
@@ -408,19 +408,6 @@ function DraftFields({
           min={0}
           value={draft.unitPrice}
           onChange={(e) => onChange({ ...draft, unitPrice: e.target.value })}
-        />
-      </div>
-      <div className="space-y-1 md:col-span-2">
-        <Label htmlFor={`${idPrefix}-days`}>Delivery (days)</Label>
-        <Input
-          id={`${idPrefix}-days`}
-          type="number"
-          step={1}
-          min={1}
-          value={draft.deliveryTimeDays}
-          onChange={(e) =>
-            onChange({ ...draft, deliveryTimeDays: e.target.value })
-          }
         />
       </div>
     </div>
