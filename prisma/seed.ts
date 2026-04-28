@@ -23,7 +23,7 @@ async function main() {
   const passwordHash = await bcrypt.hash("password123", 10);
 
   // ---- Users (one per role — 3 total per spec) ----
-  await prisma.user.create({
+  const admin = await prisma.user.create({
     data: {
       email: "admin@hydel.local",
       name: "Admin User",
@@ -41,7 +41,7 @@ async function main() {
     },
   });
 
-  const purchasing = await prisma.user.create({
+  await prisma.user.create({
     data: {
       email: "purchasing@hydel.local",
       name: "Purchasing User",
@@ -50,49 +50,162 @@ async function main() {
     },
   });
 
-  // ---- Suppliers (all neutral 2.5 defaults — Purchasing edits later) ----
-  const supplierA = await prisma.supplier.create({
-    data: {
-      name: "Hydraulique Algérie SARL",
-      contactEmail: "contact@hydraulique-dz.com",
-      contactPhone: "+213 21 555 0101",
-      createdById: purchasing.id,
-      // Scores explicitly omitted to use schema defaults (2.5 each).
-    },
-  });
+  // ---- Suppliers + their product catalogues (D1 ranking demo) ----
+  // Idempotency guard: if any supplier already exists (e.g., the wipe
+  // block above was edited or a partial seed already ran), don't try to
+  // re-insert. The deleteMany at the top normally clears this on a fresh
+  // run; this check is defense-in-depth for non-fresh runs.
+  const existingSuppliers = await prisma.supplier.count();
+  let supplierCount = 0;
+  let productCount = 0;
+  if (existingSuppliers > 0) {
+    console.log(
+      `ℹ️  Skipping supplier seed — ${existingSuppliers} supplier(s) already in DB.`
+    );
+  } else {
+    // Five suppliers with deliberately varied scores. Combined with the
+    // overlapping price tables below, this produces a non-trivial ranking
+    // for each productCode.
+    const suppliersToSeed = [
+      {
+        name: "Hydraulique Pro Algérie",
+        contactEmail: "contact@hydraupro.dz",
+        paymentFlexibilityScore: 4.5,
+        availabilityScore: 4.0,
+        customerServiceScore: 4.5,
+        products: [
+          {
+            productCode: "MAN-GLY-100",
+            productName: "Manomètre glycérine 0-100bar 63mm",
+            unitPrice: "1500.00",
+          },
+          {
+            productCode: "VRN-DBL-002",
+            productName: "Vérin double effet 80/45x500",
+            unitPrice: "49500.00",
+          },
+          {
+            productCode: "PMP-PIS-002",
+            productName: "Pompe à pistons radiaux 80cc",
+            unitPrice: "215000.00",
+          },
+        ],
+      },
+      {
+        name: "Sarl ProMécanique",
+        contactEmail: "ventes@promecanique.dz",
+        paymentFlexibilityScore: 3.0,
+        availabilityScore: 4.5,
+        customerServiceScore: 3.5,
+        products: [
+          {
+            productCode: "MAN-GLY-100",
+            productName: "Manomètre glycérine 0-100bar 63mm",
+            unitPrice: "1380.00",
+          },
+          {
+            productCode: "VRN-DBL-002",
+            productName: "Vérin double effet 80/45x500",
+            unitPrice: "47800.00",
+          },
+          {
+            productCode: "ZZZ-CUSTOM-01",
+            productName: "Joint personnalisé carbone 50mm",
+            unitPrice: "8500.00",
+          },
+        ],
+      },
+      {
+        name: "Industries Boumerdès",
+        contactEmail: "commercial@indus-bdes.dz",
+        paymentFlexibilityScore: 5.0,
+        availabilityScore: 3.5,
+        customerServiceScore: 4.0,
+        products: [
+          {
+            productCode: "MAN-GLY-100",
+            productName: "Manomètre glycérine 0-100bar 63mm",
+            unitPrice: "1620.00",
+          },
+          {
+            productCode: "VRN-DBL-002",
+            productName: "Vérin double effet 80/45x500",
+            unitPrice: "51000.00",
+          },
+          {
+            productCode: "PMP-PIS-002",
+            productName: "Pompe à pistons radiaux 80cc",
+            unitPrice: "208000.00",
+          },
+        ],
+      },
+      {
+        name: "Comptoir Hydraulique Oran",
+        contactEmail: "info@compt-oran.dz",
+        paymentFlexibilityScore: 2.5,
+        availabilityScore: 4.0,
+        customerServiceScore: 4.0,
+        products: [
+          {
+            productCode: "MAN-GLY-100",
+            productName: "Manomètre glycérine 0-100bar 63mm",
+            unitPrice: "1450.00",
+          },
+        ],
+      },
+      {
+        name: "EuroParts DZ",
+        contactEmail: "orders@europarts.dz",
+        paymentFlexibilityScore: 3.5,
+        availabilityScore: 5.0,
+        customerServiceScore: 2.5,
+        products: [
+          {
+            productCode: "VRN-DBL-002",
+            productName: "Vérin double effet 80/45x500",
+            unitPrice: "46500.00",
+          },
+          {
+            productCode: "PMP-PIS-002",
+            productName: "Pompe à pistons radiaux 80cc",
+            unitPrice: "222000.00",
+          },
+          {
+            productCode: "ZZZ-CUSTOM-01",
+            productName: "Joint personnalisé carbone 50mm",
+            unitPrice: "9200.00",
+          },
+        ],
+      },
+    ];
 
-  const supplierB = await prisma.supplier.create({
-    data: {
-      name: "Industrial Components Co.",
-      contactEmail: "sales@indcomp.com",
-      contactPhone: "+213 21 555 0202",
-      createdById: purchasing.id,
-    },
-  });
-
-  const supplierC = await prisma.supplier.create({
-    data: {
-      name: "QuickParts Distribution",
-      contactEmail: "info@quickparts.dz",
-      contactPhone: "+213 21 555 0303",
-      createdById: purchasing.id,
-    },
-  });
-
-  // ---- Supplier products (price differentiation drives the ranking demo) ----
-  await prisma.supplierProduct.createMany({
-    data: [
-      { supplierId: supplierA.id, productCode: "HYD-001", productName: "Hydraulic Pump 5HP",     unitPrice: 45000.00, deliveryTimeDays: 7  },
-      { supplierId: supplierB.id, productCode: "HYD-001", productName: "Hydraulic Pump 5HP",     unitPrice: 38000.00, deliveryTimeDays: 14 },
-      { supplierId: supplierC.id, productCode: "HYD-001", productName: "Hydraulic Pump 5HP",     unitPrice: 35000.00, deliveryTimeDays: 21 },
-      { supplierId: supplierA.id, productCode: "FIT-203", productName: "Brass Fitting 1/2\"",     unitPrice: 1200.00,  deliveryTimeDays: 3  },
-      { supplierId: supplierB.id, productCode: "FIT-203", productName: "Brass Fitting 1/2\"",     unitPrice: 1100.00,  deliveryTimeDays: 5  },
-      { supplierId: supplierA.id, productCode: "VLV-117", productName: "Pressure Valve 200bar",   unitPrice: 8500.00,  deliveryTimeDays: 10 },
-    ],
-  });
+    for (const s of suppliersToSeed) {
+      await prisma.supplier.create({
+        data: {
+          name: s.name,
+          contactEmail: s.contactEmail,
+          paymentFlexibilityScore: s.paymentFlexibilityScore,
+          availabilityScore: s.availabilityScore,
+          customerServiceScore: s.customerServiceScore,
+          createdById: admin.id,
+          products: {
+            create: s.products.map((p) => ({
+              productCode: p.productCode,
+              productName: p.productName,
+              unitPrice: p.unitPrice,
+              // deliveryTimeDays defaults to 7 in the schema.
+            })),
+          },
+        },
+      });
+      supplierCount += 1;
+      productCount += s.products.length;
+    }
+  }
 
 
   console.log("✅ Seed complete.");
+  console.log(`   Seeded ${supplierCount} suppliers with ${productCount} products.`);
   console.log("");
   console.log("Test accounts (password: password123):");
   console.log("  admin@hydel.local       → ADMIN");
