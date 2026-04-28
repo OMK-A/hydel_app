@@ -278,6 +278,38 @@ export function OrderDetailClient({
 
   const [editOpen, setEditOpen] = useState(false);
 
+  const router = useRouter();
+  const [rechecking, setRechecking] = useState(false);
+  const [recheckError, setRecheckError] = useState<string | null>(null);
+
+  async function handleRecheck() {
+    setRecheckError(null);
+    setRechecking(true);
+    try {
+      const res = await fetch(`/api/orders/${order.id}/recheck-stock`, {
+        method: "POST",
+      });
+      if (!res.ok) {
+        let message = "Re-check failed.";
+        try {
+          const data = (await res.json()) as { error?: string };
+          if (data.error) message = data.error;
+        } catch {
+          // keep default
+        }
+        setRecheckError(message);
+        setRechecking(false);
+        return;
+      }
+      router.refresh();
+      setRechecking(false);
+    } catch (err) {
+      console.error("Re-check failed:", err);
+      setRecheckError("Network error. Try again.");
+      setRechecking(false);
+    }
+  }
+
   const editableUnpushedItems: EditableItem[] = useMemo(
     () =>
       items
@@ -631,25 +663,18 @@ export function OrderDetailClient({
             <span className="text-sm text-slate-600">
               {selectedCount} item{selectedCount === 1 ? "" : "s"} selected
             </span>
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <span
-                    role="button"
-                    aria-disabled="true"
-                    tabIndex={0}
-                    className={cn(
-                      "inline-flex h-8 items-center justify-center rounded-lg border border-input bg-background px-2.5 text-sm font-medium opacity-50 cursor-not-allowed"
-                    )}
-                  />
-                }
-              >
-                Re-check Stock
-              </TooltipTrigger>
-              <TooltipContent>
-                Coming next — will land with R6.5
-              </TooltipContent>
-            </Tooltip>
+            <Button
+              variant="outline"
+              onClick={handleRecheck}
+              disabled={rechecking}
+            >
+              {rechecking ? "Rechecking…" : "Re-check Stock"}
+            </Button>
+            {recheckError && (
+              <p className="text-xs text-red-600" role="alert">
+                {recheckError}
+              </p>
+            )}
             <Button variant="outline" onClick={() => setEditOpen(true)}>
               Edit Order
             </Button>

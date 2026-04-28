@@ -83,10 +83,21 @@ export const StockCheckService = {
       throw new Error(`Cannot check stock for a soft-deleted order: ${orderId}`);
     }
 
+    // ── 1b. Filter to un-pushed items only ────────────────────────────
+    // Re-check rule per CLAUDE.md: items already pushed to Purchasing are
+    // frozen at push-time classification — Purchasing has read those values
+    // and made decisions against them. Re-classifying would silently
+    // rewrite a record someone else is actively using.
+    // (On a fresh order no items are pushed yet, so this filter is a
+    // no-op for the auto-check at order creation.)
+    const itemsToClassify = order.items.filter(
+      (item) => item.pushedToPurchasingAt === null
+    );
+
     // ── 2. Look up snapshots for all referenced product codes in ONE query ─
     // Collecting the codes first and using `IN` is O(1) DB round-trips
     // regardless of item count — much better than findUnique per item.
-    const productCodes = order.items.map((i) => i.productCode);
+    const productCodes = itemsToClassify.map((i) => i.productCode);
     const snapshots = await prisma.stockSnapshot.findMany({
       where: { productCode: { in: productCodes } },
     });
@@ -99,7 +110,7 @@ export const StockCheckService = {
     // can flag changes after a re-check (e.g., MISSING → AVAILABLE).
     // Capture unitPrice from the snapshot when present; otherwise keep
     // whatever was already on the item.
-    const classifications = order.items.map((item) => {
+    const classifications = itemsToClassify.map((item) => {
       const snapshot = snapshotByCode.get(item.productCode) ?? null;
       const { status, quantityAvailable } = classifyItem(
         item.quantityRequested,
@@ -155,7 +166,7 @@ export const StockCheckService = {
           csvFileName: process.env.DJAWAHIR_CSV_PATH ?? "(unknown)",
           uploadedById: triggeredByUserId,
           orderId,
-          rowsProcessed: order.items.length,
+          rowsProcessed: classifications.length,
         },
       });
     });
