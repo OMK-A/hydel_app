@@ -94,6 +94,8 @@ export const DEFAULT_CRITERIA: RankingCriteria = {
 export type RankedSupplier = {
   supplierId: string;
   supplierName: string;
+  supplierContactEmail: string | null;
+  supplierContactPhone: string | null;
   supplierProductId: string;
   productCode: string;
   productName: string;
@@ -186,6 +188,8 @@ export const SupplierRankingService = {
       return {
         supplierId: offer.supplier.id,
         supplierName: offer.supplier.name,
+        supplierContactEmail: offer.supplier.contactEmail,
+        supplierContactPhone: offer.supplier.contactPhone,
         supplierProductId: offer.id,
         productCode: offer.productCode,
         productName: offer.productName,

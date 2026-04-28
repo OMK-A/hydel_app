@@ -250,7 +250,18 @@ export function OrderDetailClient({
   const isWorking = order.confirmationStatus === "WORKING";
   const isAdmin = currentUserRole === "ADMIN";
   const isCreator = currentUserId === order.createdById;
-  const canMutate = isWorking && (isAdmin || isCreator);
+  // Investigation-complete lock: once Purchasing submits (or the order
+  // has progressed even further), Sales can no longer edit/push/recheck
+  // — the only remaining moves are Confirm or Dismiss. Confirm/Dismiss
+  // are gated separately on `isWorking` only.
+  const isInvestigationLocked =
+    order.status === "PURCHASING_CONFIRMED" ||
+    order.status === "PROPOSAL_SENT" ||
+    order.status === "PROFORMA_ISSUED" ||
+    order.status === "CLOSED";
+  const canMutate = isWorking && !isInvestigationLocked && (isAdmin || isCreator);
+  const canConfirmOrDismiss = isWorking && (isAdmin || isCreator);
+  const showInvestigationCompleteBanner = isWorking && isInvestigationLocked;
   const canSeeInternalNotes =
     currentUserRole === "SALES" || currentUserRole === "ADMIN";
 
@@ -393,6 +404,13 @@ export function OrderDetailClient({
               <> on {new Date(order.confirmedAt).toLocaleString()}</>
             )}
             {order.confirmedByName && <> by {order.confirmedByName}</>}.
+          </div>
+        )}
+
+        {/* INVESTIGATION-COMPLETE BANNER */}
+        {showInvestigationCompleteBanner && (
+          <div className="rounded-md border border-violet-300 bg-violet-50 px-4 py-2 text-sm text-violet-900">
+            Investigation complete. Confirm the order or Dismiss it to proceed.
           </div>
         )}
 
@@ -696,7 +714,7 @@ export function OrderDetailClient({
         )}
 
         {/* SECTION 6 — CONFIRM / DISMISS */}
-        {canMutate && (
+        {canConfirmOrDismiss && (
           <div className="flex flex-wrap items-center gap-3 border-t pt-4">
             <Button
               className="bg-emerald-600 text-white hover:bg-emerald-700"

@@ -39,6 +39,7 @@ export async function PATCH(
       createdById: true,
       deletedAt: true,
       confirmationStatus: true,
+      status: true,
     },
   });
   if (!order || order.deletedAt !== null) {
@@ -54,6 +55,20 @@ export async function PATCH(
     return NextResponse.json(
       {
         error: `Cannot edit a non-WORKING order (status: ${order.confirmationStatus})`,
+      },
+      { status: 400 }
+    );
+  }
+  if (
+    order.status === "PURCHASING_CONFIRMED" ||
+    order.status === "PROPOSAL_SENT" ||
+    order.status === "PROFORMA_ISSUED" ||
+    order.status === "CLOSED"
+  ) {
+    return NextResponse.json(
+      {
+        error:
+          "This order's investigation has been completed. Confirm or dismiss the order to proceed.",
       },
       { status: 400 }
     );

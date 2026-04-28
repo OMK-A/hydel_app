@@ -62,13 +62,27 @@ export async function POST(
   // Creator-restriction: SALES can only push their own orders. ADMIN bypasses.
   const order = await prisma.clientOrder.findUnique({
     where: { id: orderId },
-    select: { createdById: true },
+    select: { createdById: true, status: true },
   });
   if (!order) {
     return NextResponse.json({ error: "Order not found" }, { status: 404 });
   }
   if (user.role === "SALES" && order.createdById !== user.id) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+  if (
+    order.status === "PURCHASING_CONFIRMED" ||
+    order.status === "PROPOSAL_SENT" ||
+    order.status === "PROFORMA_ISSUED" ||
+    order.status === "CLOSED"
+  ) {
+    return NextResponse.json(
+      {
+        error:
+          "This order's investigation has been completed. Confirm or dismiss the order to proceed.",
+      },
+      { status: 400 }
+    );
   }
 
   try {

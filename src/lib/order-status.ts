@@ -3,6 +3,7 @@ import type {
   ItemStatus,
   OrderConfirmationStatus,
   OrderStatus,
+  PurchaseRequestStatus,
 } from "@prisma/client";
 
 type BadgeStyle = {
@@ -112,6 +113,43 @@ export function confirmationBadgeVariant(
         variant: "secondary",
         className: "bg-slate-200 text-slate-700",
         label: "Dismissed",
+      };
+  }
+}
+
+export function prStatusBadgeVariant(
+  status: PurchaseRequestStatus
+): BadgeStyle {
+  switch (status) {
+    case "PENDING":
+      return {
+        variant: "secondary",
+        className: "bg-amber-100 text-amber-800",
+        label: "Pending",
+      };
+    case "IN_PROGRESS":
+      return {
+        variant: "secondary",
+        className: "bg-blue-100 text-blue-800",
+        label: "In progress",
+      };
+    case "RESOLVED":
+      return {
+        variant: "secondary",
+        className: "bg-emerald-100 text-emerald-800",
+        label: "Resolved",
+      };
+    case "CONFIRMED_BY_SALES":
+      return {
+        variant: "secondary",
+        className: "bg-emerald-100 text-emerald-800",
+        label: "Confirmed by Sales",
+      };
+    case "DISMISSED_BY_SALES":
+      return {
+        variant: "secondary",
+        className: "bg-slate-200 text-slate-700",
+        label: "Dismissed by Sales",
       };
   }
 }
