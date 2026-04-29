@@ -155,10 +155,25 @@ export const SupplierRankingService = {
     // 1. Fetch every SupplierProduct row for this productCode, joined
     //    with its supplier, excluding soft-deleted suppliers at the
     //    query level so they can't pollute the price normalization range.
+    //
+    //    The match is `productCode === key OR productName === key`
+    //    (case-insensitive on the name). Reason: when Sales' product
+    //    picker doesn't find a Djawahir StockSnapshot match, its
+    //    "free-text fallback" stores the typed string as BOTH the
+    //    OrderItem.productCode AND productName. That string then
+    //    becomes the PurchaseRequestItem.productCode at push time. Many
+    //    V2 imported supplier products live only in SupplierProduct
+    //    (not StockSnapshot), so Sales tends to paste the human-readable
+    //    name. A name fallback lets ranking still surface their real
+    //    suppliers for those items. Real productCode matches still win
+    //    when present — they're picked up by the same query.
     const offers = await prisma.supplierProduct.findMany({
       where: {
-        productCode,
         supplier: { deletedAt: null },
+        OR: [
+          { productCode },
+          { productName: { equals: productCode, mode: "insensitive" } },
+        ],
       },
       include: { supplier: true },
     });
