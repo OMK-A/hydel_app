@@ -34,6 +34,11 @@ export const authOptions: NextAuthOptions = {
         // Reject if no user, deactivated, or wrong password.
         // Same generic null return for all failures so attackers can't
         // distinguish "no such email" from "wrong password".
+        //
+        // Known v1 limitation: this check runs at sign-in only. A user
+        // deactivated mid-session keeps a valid JWT until expiry. A
+        // stricter cut-off would require either DB sessions or a
+        // per-request DB lookup in the jwt() callback — both deferred.
         if (!user || !user.isActive) return null;
 
         const passwordMatches = await bcrypt.compare(

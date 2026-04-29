@@ -167,6 +167,7 @@ export async function PATCH(
       let status: ItemStatus;
       let quantityAvailable: number;
       if (snapshot === undefined) {
+        // No snapshot row at all → product not in Djawahir's catalog.
         status = "UNKNOWN";
         quantityAvailable = 0;
       } else if (snapshot.quantityInStock === 0) {
@@ -179,13 +180,20 @@ export async function PATCH(
         status = "AVAILABLE";
         quantityAvailable = snapshot.quantityInStock;
       }
+      // UNKNOWN means we have no authoritative price; clear any stale
+      // unitPrice from a previous classification so the data layer
+      // matches the status enum.
+      const unitPrice =
+        status === "UNKNOWN"
+          ? null
+          : (snapshot?.unitPrice ?? item.unitPrice ?? null);
       await tx.orderItem.update({
         where: { id: item.id },
         data: {
           status,
           previousStatus: item.status,
           quantityAvailable,
-          unitPrice: snapshot?.unitPrice ?? item.unitPrice ?? null,
+          unitPrice,
         },
       });
     }

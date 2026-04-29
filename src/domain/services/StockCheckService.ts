@@ -42,11 +42,24 @@ export type CheckResult = {
 // Pure classification helper. Extracted so the rule is unit-testable
 // in isolation without a database — Larman's "high cohesion" applied
 // at function granularity, not just at service granularity.
+//
+// Spec mapping (CLAUDE.md):
+//   no snapshot row at all (null/undefined) → UNKNOWN
+//   snapshot exists, qty === 0              → MISSING
+//   snapshot exists, 0 < qty < requested    → PARTIAL
+//   snapshot exists, qty >= requested       → AVAILABLE
+//
+// quantityAvailable is non-nullable in the schema (Int @default(0)),
+// so UNKNOWN reports 0 here. The status enum is the source of truth
+// for "does this product exist in Djawahir's catalog?".
 function classifyItem(
   quantityRequested: number,
-  quantityInStock: number | null
+  quantityInStock: number | null | undefined
 ): { status: ItemStatus; quantityAvailable: number } {
-  if (quantityInStock === null || quantityInStock === 0) {
+  if (quantityInStock === null || quantityInStock === undefined) {
+    return { status: "UNKNOWN", quantityAvailable: 0 };
+  }
+  if (quantityInStock === 0) {
     return { status: "MISSING", quantityAvailable: 0 };
   }
   if (quantityInStock < quantityRequested) {
@@ -111,17 +124,27 @@ export const StockCheckService = {
     // Capture unitPrice from the snapshot when present; otherwise keep
     // whatever was already on the item.
     const classifications = itemsToClassify.map((item) => {
-      const snapshot = snapshotByCode.get(item.productCode) ?? null;
+      // Pass undefined when no snapshot row exists — classifyItem
+      // distinguishes "no row" (UNKNOWN) from "row with qty 0" (MISSING).
+      // DO NOT collapse with `?? 0`; that's the bug we just fixed.
+      const snapshot = snapshotByCode.get(item.productCode);
       const { status, quantityAvailable } = classifyItem(
         item.quantityRequested,
-        snapshot?.quantityInStock ?? null
+        snapshot?.quantityInStock
       );
+      // UNKNOWN means the productCode isn't in Djawahir's catalog, so
+      // there's no authoritative price either — clear it so a stale
+      // unitPrice from a prior classification doesn't linger.
+      const unitPrice =
+        status === "UNKNOWN"
+          ? null
+          : (snapshot?.unitPrice ?? item.unitPrice ?? null);
       return {
         itemId: item.id,
         status,
         previousStatus: item.status,
         quantityAvailable,
-        unitPrice: snapshot?.unitPrice ?? item.unitPrice ?? null,
+        unitPrice,
       };
     });
 
