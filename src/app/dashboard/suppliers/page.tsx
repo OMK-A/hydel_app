@@ -157,7 +157,7 @@ export default async function SuppliersListPage({ searchParams }: PageProps) {
 
         <div className="flex flex-col gap-1">
           <label htmlFor="f-worked" className="text-xs text-slate-600">
-            Worked before
+            Worked with
           </label>
           <select
             id="f-worked"
@@ -175,7 +175,7 @@ export default async function SuppliersListPage({ searchParams }: PageProps) {
 
         <div className="flex flex-col gap-1">
           <label htmlFor="f-statut" className="text-xs text-slate-600">
-            Statut
+            Status
           </label>
           <select
             id="f-statut"
@@ -232,7 +232,7 @@ export default async function SuppliersListPage({ searchParams }: PageProps) {
                 <TableHead>Name</TableHead>
                 <TableHead>Wilaya</TableHead>
                 <TableHead>Types</TableHead>
-                <TableHead>Statuts</TableHead>
+                <TableHead>Status</TableHead>
                 <TableHead className="text-right">Scores (P / A / C)</TableHead>
                 <TableHead>Worked?</TableHead>
                 <TableHead className="text-right">Actions</TableHead>

@@ -397,10 +397,10 @@ export function SupplierForm(props: Props) {
         </CardContent>
       </Card>
 
-      {/* ── Localisation ─────────────────────────────────────────── */}
+      {/* ── Location ─────────────────────────────────────────────── */}
       <Card>
         <CardHeader>
-          <CardTitle>Localisation</CardTitle>
+          <CardTitle>Location</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="space-y-2">
@@ -420,7 +420,7 @@ export function SupplierForm(props: Props) {
             </select>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="responsable">Responsable</Label>
+            <Label htmlFor="responsable">Contact person</Label>
             <Input
               id="responsable"
               value={values.responsable}
@@ -442,7 +442,7 @@ export function SupplierForm(props: Props) {
       {/* ── Types ──────────────────────────────────────────────── */}
       <Card>
         <CardHeader>
-          <CardTitle>Supplier type</CardTitle>
+          <CardTitle>Supplier types</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex flex-wrap gap-4">
@@ -465,10 +465,10 @@ export function SupplierForm(props: Props) {
         </CardContent>
       </Card>
 
-      {/* ── Coordonnées étendues ─────────────────────────────────── */}
+      {/* ── Extended contact info ────────────────────────────────── */}
       <Card>
         <CardHeader>
-          <CardTitle>Extended contact</CardTitle>
+          <CardTitle>Extended contact info</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -527,7 +527,7 @@ export function SupplierForm(props: Props) {
                       onChange={(e) =>
                         updatePhone(idx, { label: e.target.value })
                       }
-                      placeholder="Mob-1, Tél fixe…"
+                      placeholder="Mob-1, Landline…"
                     />
                   </div>
                   <div className="col-span-7">
@@ -566,15 +566,15 @@ export function SupplierForm(props: Props) {
         </CardContent>
       </Card>
 
-      {/* ── Suivi commercial ─────────────────────────────────────── */}
+      {/* ── Commercial tracking ──────────────────────────────────── */}
       <Card>
         <CardHeader>
-          <CardTitle>Commercial follow-up</CardTitle>
+          <CardTitle>Commercial tracking</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="dateAppel">Call date</Label>
+              <Label htmlFor="dateAppel">Date of call</Label>
               <Input
                 id="dateAppel"
                 type="date"
@@ -583,7 +583,7 @@ export function SupplierForm(props: Props) {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="dateMission">Mission date</Label>
+              <Label htmlFor="dateMission">Date of meeting</Label>
               <Input
                 id="dateMission"
                 type="date"
@@ -594,7 +594,7 @@ export function SupplierForm(props: Props) {
           </div>
 
           <div className="space-y-2">
-            <Label>Statut</Label>
+            <Label>Status flags</Label>
             <div className="flex flex-wrap gap-4">
               {SUPPLIER_STATUT_OPTIONS.map((opt) => {
                 const checked = values.statuts.includes(opt.value);
