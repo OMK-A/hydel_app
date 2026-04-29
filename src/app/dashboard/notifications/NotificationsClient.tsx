@@ -3,9 +3,16 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { NotificationType } from "@prisma/client";
+import type { NotificationType, Role } from "@prisma/client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+
+export type NotificationRecipient = {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+};
 
 export type NotificationView = {
   id: string;
@@ -14,10 +21,25 @@ export type NotificationView = {
   linkUrl: string | null;
   isRead: boolean;
   createdAt: string;
+  /** Populated only for the admin view. Null otherwise. */
+  recipient: NotificationRecipient | null;
+};
+
+export type RecipientFilterUser = {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
 };
 
 type Props = {
   notifications: NotificationView[];
+  currentUserRole: Role;
+  currentUserId: string;
+  /** Admin-only: full list of users for the filter dropdown. */
+  users?: RecipientFilterUser[];
+  /** Admin-only: currently selected recipient filter (from ?recipientId). */
+  selectedRecipientId?: string | null;
 };
 
 type BadgeStyle = {
@@ -67,7 +89,12 @@ function withFromNotifications(url: string): string {
   return `${url}${sep}from=notifications`;
 }
 
-export function NotificationsClient({ notifications }: Props) {
+export function NotificationsClient({
+  notifications,
+  currentUserRole,
+  users,
+  selectedRecipientId,
+}: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -75,8 +102,23 @@ export function NotificationsClient({ notifications }: Props) {
   // for the bulk button.
   const [busyId, setBusyId] = useState<string | "ALL" | null>(null);
 
+  const isAdmin = currentUserRole === "ADMIN";
+  // Admin views are read-only across the org — admins act on their own
+  // notifications by virtue of being a recipient (which would route
+  // them through the same UI as any other user, but their own count is
+  // typically 0). When viewing system-wide, hide the write controls.
+  const canMarkAsRead = !isAdmin;
+
   const unread = notifications.filter((n) => !n.isRead);
   const read = notifications.filter((n) => n.isRead);
+
+  function handleRecipientFilterChange(value: string) {
+    if (value === "") {
+      router.push("/dashboard/notifications");
+    } else {
+      router.push(`/dashboard/notifications?recipientId=${value}`);
+    }
+  }
 
   async function markOne(id: string) {
     setError(null);
@@ -134,26 +176,56 @@ export function NotificationsClient({ notifications }: Props) {
     }
   }
 
+  const filterControl = isAdmin && users && (
+    <div className="flex flex-wrap items-center gap-2">
+      <label
+        htmlFor="recipient-filter"
+        className="text-sm text-slate-600"
+      >
+        Filter by recipient:
+      </label>
+      <select
+        id="recipient-filter"
+        value={selectedRecipientId ?? ""}
+        onChange={(e) => handleRecipientFilterChange(e.target.value)}
+        className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        <option value="">All users</option>
+        {users.map((u) => (
+          <option key={u.id} value={u.id}>
+            {u.name} ({u.email}) — {u.role}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+
   if (notifications.length === 0) {
     return (
-      <div className="rounded-lg border border-dashed bg-white p-12 text-center">
-        <p className="text-slate-600">No notifications.</p>
+      <div className="space-y-6">
+        {filterControl}
+        <div className="rounded-lg border border-dashed bg-white p-12 text-center">
+          <p className="text-slate-600">No notifications.</p>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      {unread.length > 0 && (
-        <div className="flex items-center justify-end">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={markAll}
-            disabled={busyId !== null || pending}
-          >
-            {busyId === "ALL" ? "Marking…" : "Mark all as read"}
-          </Button>
+      {(filterControl || (canMarkAsRead && unread.length > 0)) && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {filterControl ?? <span />}
+          {canMarkAsRead && unread.length > 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={markAll}
+              disabled={busyId !== null || pending}
+            >
+              {busyId === "ALL" ? "Marking…" : "Mark all as read"}
+            </Button>
+          )}
         </div>
       )}
 
@@ -176,6 +248,8 @@ export function NotificationsClient({ notifications }: Props) {
                 onMarkRead={() => markOne(n.id)}
                 busy={busyId === n.id}
                 disabled={busyId !== null || pending}
+                canMarkAsRead={canMarkAsRead}
+                showRecipient={isAdmin}
               />
             ))}
           </div>
@@ -195,6 +269,8 @@ export function NotificationsClient({ notifications }: Props) {
                 onMarkRead={() => markOne(n.id)}
                 busy={false}
                 disabled={busyId !== null || pending}
+                canMarkAsRead={canMarkAsRead}
+                showRecipient={isAdmin}
               />
             ))}
           </div>
@@ -209,11 +285,15 @@ function NotificationCard({
   onMarkRead,
   busy,
   disabled,
+  canMarkAsRead,
+  showRecipient,
 }: {
   n: NotificationView;
   onMarkRead: () => void;
   busy: boolean;
   disabled: boolean;
+  canMarkAsRead: boolean;
+  showRecipient: boolean;
 }) {
   const style = typeBadgeStyle(n.type);
   return (
@@ -224,6 +304,13 @@ function NotificationCard({
           : "rounded-lg border border-l-4 border-l-indigo-500 bg-white p-3 text-slate-900"
       }
     >
+      {showRecipient && n.recipient && (
+        <p className="mb-1 text-xs text-slate-500">
+          To: <span className="font-medium">{n.recipient.name}</span>{" "}
+          ({n.recipient.email}) —{" "}
+          <span className="uppercase">{n.recipient.role}</span>
+        </p>
+      )}
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant={style.variant} className={style.className}>
@@ -242,7 +329,7 @@ function NotificationCard({
               View
             </Link>
           )}
-          {!n.isRead && (
+          {canMarkAsRead && !n.isRead && (
             <Button
               variant="outline"
               size="xs"
