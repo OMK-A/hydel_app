@@ -57,6 +57,21 @@ enum ItemFoundStatus {
   PARTIAL
 }
 
+// V2 supplier directory enums (added by supplier_directory_v2 migration)
+enum SupplierTypeKind {
+  IMPORTATEUR
+  FABRICANT
+  DISTRIBUTEUR
+  REVENDEUR
+}
+
+enum SupplierStatut {
+  INTERESSANT
+  A_RAPPELER
+  A_VISITER
+  DEJA_AVANCE
+}
+
 model User {
   id             String   @id @default(cuid())
   email          String   @unique
@@ -156,8 +171,29 @@ model Supplier {
   createdAt                DateTime @default(now())
   deletedAt                DateTime?
 
+  // V2 fields (added by supplier_directory_v2 migration)
+  wilaya             String?
+  address            String?
+  responsable        String?
+  website            String?
+  facebook           String?
+  ouedkniss          String?
+  fax                String?
+  dateAppel          DateTime?
+  dateMission        DateTime?
+  lastComment        String?
+  commentHistory     String?
+  workedWithBefore   Boolean   @default(false)
+
   products                     SupplierProduct[]
   purchaseRequestItemSuppliers PurchaseRequestItemSupplier[]
+
+  // V2 back-relations
+  phones             SupplierPhone[]
+  types              SupplierTypeAssignment[]
+  statuts            SupplierStatutAssignment[]
+  brandCoverage      SupplierBrandCoverage[]
+  categoryCoverage   SupplierCategoryCoverage[]
 }
 
 model SupplierProduct {
@@ -258,4 +294,59 @@ model ProformaInvoice {
   totalTTC      Decimal     @db.Decimal(12, 2)
   pdfPath       String?
   createdAt     DateTime    @default(now())
+}
+
+// V2 supplier directory child models — many-to-one relations off Supplier.
+
+model SupplierPhone {
+  id          String   @id @default(cuid())
+  supplierId  String
+  supplier    Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  label       String   // "Mob-1", "Mob-2", "Tél fixe", etc.
+  number      String
+
+  @@index([supplierId])
+}
+
+model SupplierTypeAssignment {
+  id         String           @id @default(cuid())
+  supplierId String
+  supplier   Supplier         @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  type       SupplierTypeKind
+
+  @@unique([supplierId, type])
+  @@index([supplierId])
+}
+
+model SupplierStatutAssignment {
+  id         String         @id @default(cuid())
+  supplierId String
+  supplier   Supplier       @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  statut     SupplierStatut
+
+  @@unique([supplierId, statut])
+  @@index([supplierId])
+}
+
+model SupplierBrandCoverage {
+  id          String   @id @default(cuid())
+  supplierId  String
+  supplier    Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  family      String   // one of the 12 brand families (Pompes, Chaudières, etc.)
+  brandNames  String   // free text: "GRUNDFOS, WILO" etc.
+
+  @@unique([supplierId, family])
+  @@index([supplierId])
+}
+
+model SupplierCategoryCoverage {
+  id          String   @id @default(cuid())
+  supplierId  String
+  supplier    Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  category    String   // one of 33 top-level categories
+  subCategory String   // one of ~140 sub-categories
+
+  @@unique([supplierId, category, subCategory])
+  @@index([supplierId])
+  @@index([category, subCategory])
 }
