@@ -3,6 +3,7 @@ import { requireRole } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
 import { prStatusBadgeVariant } from "@/lib/order-status";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -55,11 +56,22 @@ export default async function PurchaseRequestsListPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Purchase Requests</h1>
-        <p className="text-sm text-slate-500">
-          Open PRs to investigate (top), plus recently submitted PRs (read-only).
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">
+            Purchase Requests
+          </h1>
+          <p className="text-sm text-slate-500">
+            Open PRs to investigate (top), plus recently submitted PRs
+            (read-only).
+          </p>
+        </div>
+        <Link
+          href="/dashboard/purchase-requests/history"
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+        >
+          Voir l&apos;historique →
+        </Link>
       </div>
 
       {sortedPRs.length === 0 ? (

@@ -13,7 +13,10 @@ import {
   type DetailOrderItem,
 } from "./PRInvestigationClient";
 
-type PageProps = { params: Promise<{ prId: string }> };
+type PageProps = {
+  params: Promise<{ prId: string }>;
+  searchParams: Promise<{ from?: string }>;
+};
 
 const TERMINAL_STATUSES = new Set([
   "RESOLVED",
@@ -21,9 +24,20 @@ const TERMINAL_STATUSES = new Set([
   "DISMISSED_BY_SALES",
 ]);
 
-export default async function PurchaseRequestDetailPage({ params }: PageProps) {
+export default async function PurchaseRequestDetailPage({
+  params,
+  searchParams,
+}: PageProps) {
   await requireRole(["PURCHASING_TEAM", "ADMIN"]);
   const { prId } = await params;
+  const { from } = await searchParams;
+  const isFromHistory = from === "history";
+  const backHref = isFromHistory
+    ? "/dashboard/purchase-requests/history"
+    : "/dashboard/purchase-requests";
+  const backLabel = isFromHistory
+    ? "← Back to PR History"
+    : "← Back to Purchase Requests";
 
   const pr = await prisma.purchaseRequest.findUnique({
     where: { id: prId },
@@ -145,10 +159,10 @@ export default async function PurchaseRequestDetailPage({ params }: PageProps) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <Link
-            href="/dashboard/purchase-requests"
+            href={backHref}
             className="text-sm text-slate-500 hover:underline"
           >
-            ← Back to Purchase Requests
+            {backLabel}
           </Link>
           <h1 className="text-2xl font-bold text-slate-900">
             PR #{pr.id.slice(0, 8)}
