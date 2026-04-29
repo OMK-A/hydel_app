@@ -1,3 +1,7 @@
+// POST /api/admin/users/[userId]/toggle-active — flip isActive.
+// DEFENSE: self-deactivation is rejected — would otherwise leave the
+// org without an active admin if this is the only ADMIN. Reactivating
+// self is harmless and allowed.
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/rbac";

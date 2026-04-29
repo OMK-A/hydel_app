@@ -1,3 +1,13 @@
+// SupplierForm — used for both create and edit. Six sections, each in
+// a Card: Identity & scoring · Location · Supplier types · Extended
+// contact (with multi-phone editor) · Commercial tracking (date pickers
+// + status checkboxes + workedWithBefore) · Brand coverage (12 family
+// inputs) · Category coverage (cascading category → sub-category
+// picker, displayed as removable chip groups).
+//
+// On submit: POST /api/suppliers (create) or PATCH /api/suppliers/[id]
+// (edit). Array fields use replace-strategy server-side so the form
+// just sends the desired state.
 "use client";
 
 import { useMemo, useState } from "react";

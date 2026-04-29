@@ -1,3 +1,6 @@
+// /dashboard/admin/users — ADMIN-only user management list. The "(you)"
+// label flags the current admin's row; ToggleActiveButton hides the
+// deactivate option on that row to enforce no-self-deactivation.
 import Link from "next/link";
 import { requireRole } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";

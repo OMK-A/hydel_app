@@ -1,3 +1,7 @@
+// /api/suppliers/[supplierId]/products — per-supplier product CRUD,
+// driven by SupplierProductsManager.tsx on the supplier edit page.
+// One row per (supplier, productCode). Used by the ranking algorithm:
+// the same productCode legitimately appears across many suppliers.
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";

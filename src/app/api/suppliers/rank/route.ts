@@ -1,3 +1,6 @@
+// GET /api/suppliers/rank?productCode=X — thin Controller over
+// SupplierRankingService. Used by the PR Investigation supplier
+// picker. Read-only. PURCHASING_TEAM and ADMIN only.
 import { NextResponse, type NextRequest } from "next/server";
 import { requireRole } from "@/lib/rbac";
 import { SupplierRankingService } from "@/domain/services/SupplierRankingService";

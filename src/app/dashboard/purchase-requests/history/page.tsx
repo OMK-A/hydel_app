@@ -1,3 +1,6 @@
+// /dashboard/purchase-requests/history — terminal-status PRs. Read-
+// only; the existing PR detail page renders read-only mode for these
+// statuses via TERMINAL_STATUSES guard.
 import Link from "next/link";
 import { requireRole } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";

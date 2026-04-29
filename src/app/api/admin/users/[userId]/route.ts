@@ -1,3 +1,6 @@
+// PATCH /api/admin/users/[userId] — name + email only. Role and
+// password are deliberately NOT editable through this endpoint (per
+// CLAUDE.md: roles set at creation; password reset is a future task).
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";

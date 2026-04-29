@@ -1,3 +1,6 @@
+// ConfirmDismissModal — irreversible confirmation dialog for "Mark as
+// Confirmed by Client" or "Dismiss Order". Calls the matching API
+// endpoint which cascades to close any open PR.
 "use client";
 
 import { useEffect, useState } from "react";

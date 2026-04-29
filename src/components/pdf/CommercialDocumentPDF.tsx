@@ -6,6 +6,11 @@
  * block differ. The "proposal" discriminant is kept as the internal
  * name to avoid renaming through the codebase.
  *
+ * DEFENSE: HT-only is a deliberate spec choice matching HYDEL's
+ * actual reference proforma. Algerian B2B practice in this segment
+ * commonly omits the IVA breakdown on a Pro-forma; the actual
+ * tax-bearing invoice ("facture définitive") is issued separately.
+ *
  * This file is server-only. Do not add "use client".
  */
 

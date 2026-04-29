@@ -1,3 +1,8 @@
+// /dashboard layout — wraps every page under /dashboard. Defense in
+// depth: middleware blocks unauthenticated users at the network edge,
+// requireAuth() here is the second check that also yields the user
+// object for the sidebar/header. Also fetches the unread notification
+// count once per page load to drive the sidebar badge.
 import { requireAuth } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
 import { Sidebar } from "@/components/dashboard/sidebar";

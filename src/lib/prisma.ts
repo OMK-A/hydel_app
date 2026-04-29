@@ -1,3 +1,7 @@
+// Façade-singleton over Prisma. Every server-side caller imports the
+// same client instance. A globalThis cache survives the dev-mode HMR
+// reloads that would otherwise spawn a fresh client on every code edit
+// and exhaust Postgres' connection pool within minutes.
 import { PrismaClient } from "@prisma/client";
 
 // Singleton pattern: prevents Next.js dev-mode hot-reload from creating

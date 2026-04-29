@@ -1,3 +1,7 @@
+// Header — top bar shown above every dashboard page. Sign-out via
+// next-auth's signOut(). The user name/email/role is passed in from
+// the layout; client component because the sign-out call must run
+// in the browser.
 "use client";
 
 import { signOut } from "next-auth/react";

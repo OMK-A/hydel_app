@@ -1,3 +1,6 @@
+// /dashboard/suppliers — Supplier directory list with V2 filters
+// (Wilaya, Type, Worked, Statut). Plain GET form for filters — no
+// client state, no JS needed; the URL is the state.
 import Link from "next/link";
 import type {
   Prisma,

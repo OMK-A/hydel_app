@@ -1,3 +1,15 @@
+// PRInvestigationClient — Purchasing's investigation form. The bulk
+// of feature 3 (Procurement Investigation) lives here. Big file,
+// roughly four sections:
+//   - Header + per-order salesToPurchasingNote (read-only)
+//   - Per-item form: foundStatus + per-item note + N suppliers, each
+//     with confirmedPrice/Qty/DeliveryDays + per-supplier note
+//   - "+ Add supplier" picker (SupplierPicker — calls
+//     /api/suppliers/rank, renders top-N ranked suppliers)
+//   - Submit confirmation modal → POST /api/purchase-requests/[id]/submit
+// readOnly is true for terminal PR statuses or non-WORKING orders.
+//
+// STUDY-LATER: 1100+ lines deserves a split. Defer post-defense.
 "use client";
 
 import { useEffect, useMemo, useState } from "react";

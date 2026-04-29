@@ -1,4 +1,11 @@
 /**
+ * OrderPricingService — used by the commercial-document generator
+ * (Bon d'Achat / Pro-forma) to pre-fill line prices.
+ *
+ * DEFENSE: the three-layer fallback is the cleanest expression of
+ * "three universes of product data" from CLAUDE.md. Memorize this
+ * sequence — it's the easiest defense question to nail.
+ *
  * OrderPricingService — resolve "best available" unit price per OrderItem.
  *
  * Three-layer fallback that mirrors the three universes of product data:

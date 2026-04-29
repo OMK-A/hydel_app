@@ -1,4 +1,10 @@
 /**
+ * Pure data — Supplier Directory V2 taxonomies. Imported by the
+ * SupplierForm, the suppliers-list filter, the Catalog page, and the
+ * spreadsheet importer. The DB columns store free strings; these
+ * arrays exist to drive the UI dropdowns + validate inputs at the
+ * boundary.
+ *
  * Supplier Directory V2 taxonomy constants.
  *
  * Source: HYDEL's Annuaire Fournisseurs spreadsheet. These lists are

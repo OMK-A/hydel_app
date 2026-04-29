@@ -1,3 +1,7 @@
+// PushModal — Sales' "push items to Purchasing" dialog. Collects
+// per-item notes + (on first push only) a per-order note. Submit
+// hits POST /api/orders/[id]/push-to-purchasing → service freezes the
+// notes, creates/updates the PR, and notifies Purchasing.
 "use client";
 
 import { useState } from "react";

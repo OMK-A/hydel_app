@@ -1,3 +1,11 @@
+// CommercialDocumentDialog — single dialog for both Bon d'Achat and
+// Pro-forma generation. The same form, the same line editor, the same
+// company/client sections. The only differences:
+//   - title text ("Bon d'Achat" vs "Facture Pro-forma")
+//   - Validity section is hidden for Bon d'Achat (purchase commitment
+//     has no expiry); shown for Pro-forma
+// On submit: POST /api/orders/[id]/commercial-document → server returns
+// a PDF blob → we trigger an a.click() download.
 "use client";
 
 import { useMemo, useState } from "react";

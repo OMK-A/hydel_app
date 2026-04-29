@@ -1,3 +1,8 @@
+// /dashboard/notifications — role-aware view.
+//   - SALES / PURCHASING_TEAM see their own (own recipientId only).
+//   - ADMIN gets a god-mode view of every notification, with a
+//     per-user filter dropdown. Admin cannot mark others' read
+//     (the endpoints reject it; the UI hides the buttons).
 import { requireAuth } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
 import {

@@ -1,0 +1,10 @@
+[33mb922b1c[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmaster[m[33m, [m[1;33mtag: [m[1;33mpre-study-comments[m[33m)[m checkpoint: pre-study-comments, defense-ready state
+[33m5ae309b[m fix: translate Supplier V2 UI strings to English (domain values stay French — Wilayas, categories, brand families, type/status labels)
+[33m0b62272[m Supplier V2 Step 2: UI + endpoints — list filters, edit form (5 new sections incl. multi-phone, brand coverage, category coverage with cascading picker), constants for 58 Wilayas/12 brand families/33 categories. Ranking + 5 D1 suppliers unaffected.
+[33mb72babf[m Supplier V2 Step 1: schema migration only — added Wilaya/CRM/coverage models, 12 new Supplier columns, 5 new tables. Existing 5 D1 suppliers unaffected.
+[33m9a7701c[m[33m ([m[1;33mtag: [m[1;33mpre-supplier-v2[m[33m)[m feat: admin sees system-wide notifications with per-user filter (view-only; mark-as-read still endpoint-guarded for own only)
+[33m951474d[m fix(StockCheckService): items absent from CSV correctly classify as UNKNOWN (not MISSING) — classifyItem split null/undefined branch from qty=0 branch, call sites pass undefined for missing snapshot, UNKNOWN clears unitPrice; backfilled 5 existing rows
+[33mdc670f4[m fix: sidebar shows unread notification count badge (red pill, 99+ cap, refreshes on nav)
+[33m100b513[m fix: PR detail page back-link is context-aware (?from=history routes to history page)
+[33m72045ec[m F1.2: Bon d'Achat — single client-only signature box, no expiration date (kept on Proforma)
+[33mb39ef17[m fix: replace unreadable supplier-info tooltip with readable Popover

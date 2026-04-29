@@ -13,6 +13,10 @@ import type { Role } from "@prisma/client";
  *
  * Authentication is credentials-based (email + password). No self-registration:
  * accounts are created exclusively by the admin via the user management page.
+ *
+ * DEFENSE: a generic null return for "no user", "deactivated user", and
+ * "wrong password" makes it impossible for an attacker to distinguish
+ * "no such email" from "wrong password" via timing or message.
  */
 export const authOptions: NextAuthOptions = {
   session: { strategy: "jwt" },

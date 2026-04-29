@@ -1,3 +1,10 @@
+// /dashboard/suppliers/products — Product Catalog browse. Picking a
+// productCode in the combobox naturally surfaces every supplier
+// offering it (sorted by unitPrice asc), with a per-row inline rank
+// score using the same weights as SupplierRankingService. The
+// duplicated formula is intentional — keeps this page decoupled from
+// the service so it can compute scores across MANY products in one
+// query without N round-trips.
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { requireRole } from "@/lib/rbac";

@@ -1,3 +1,11 @@
+// POST /api/orders/[orderId]/commercial-document — generates a PDF
+// (Bon d'Achat OR Pro-forma) and persists the matching DB row.
+//
+// DEFENSE: HT-only policy. Per HYDEL's reference proforma there is no
+// IVA breakdown and no TTC line. taxRate stored as 0; totalTTC =
+// totalHT. Generation is allowed while WORKING and CONFIRMED_BY_CLIENT
+// (Sales may need to reprint after the deal closes); blocked when
+// DISMISSED. OrderStatus is nudged forward as audit-only.
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import React from "react";

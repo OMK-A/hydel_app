@@ -1,3 +1,6 @@
+// PATCH/DELETE single SupplierProduct row. Mutated from the supplier
+// edit page's products manager. DELETE is hard-delete here (the parent
+// supplier carries the soft-delete flag instead).
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";

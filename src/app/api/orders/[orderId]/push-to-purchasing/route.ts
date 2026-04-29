@@ -1,3 +1,7 @@
+// POST /api/orders/[orderId]/push-to-purchasing — manual push trigger.
+// Thin Controller: zod-validates, enforces SALES-owns-this-order, then
+// delegates to PurchaseRequestService. Freezing rules live in the
+// service so this file stays a transport-layer concern.
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireRole } from "@/lib/rbac";

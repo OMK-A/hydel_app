@@ -1,3 +1,6 @@
+// /dashboard/admin/users/[id]/edit — Admin updates name/email only.
+// Role is shown read-only; password reset is not in scope (deferred —
+// admin would need to re-create the user to change password).
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/rbac";

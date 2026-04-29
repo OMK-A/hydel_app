@@ -1,3 +1,6 @@
+// Root layout — wraps every page (login, dashboard, etc.). The
+// suppressHydrationWarning on <body> silences a known false-positive
+// from Grammarly attaching its own attributes to body after hydration.
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";

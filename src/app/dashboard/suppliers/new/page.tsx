@@ -1,3 +1,5 @@
+// /dashboard/suppliers/new — supplier creation. Hosts SupplierForm
+// in "create" mode; same form file is reused for edit.
 import { requireRole } from "@/lib/rbac";
 import { SupplierForm } from "../SupplierForm";
 

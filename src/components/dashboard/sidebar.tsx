@@ -1,3 +1,6 @@
+// Sidebar — role-conditional nav. Each role sees only its own item
+// list (NAV_BY_ROLE). Renders a small red unread-count badge next to
+// the Notifications link when unreadNotificationCount > 0.
 import Link from "next/link";
 import type { Role } from "@prisma/client";
 

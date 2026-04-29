@@ -1,3 +1,7 @@
+// GET /api/products/search?q=… — Sales' product autocomplete. Searches
+// StockSnapshot (Djawahir cache) accent-insensitively via Postgres
+// unaccent + ILIKE. requireAuth (any logged-in user) — Sales needs
+// this on the order-create flow.
 import { NextResponse, type NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/rbac";

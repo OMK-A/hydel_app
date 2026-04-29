@@ -1,4 +1,8 @@
 /**
+ * DEFENSE: RBAC layer 2. Middleware (layer 1) only checks "logged in?";
+ * this file checks "allowed HERE?". Every privileged page or API
+ * mutation calls requireRole(...) which redirects/throws on mismatch.
+ *
  * RBAC (Role-Based Access Control) helpers.
  *
  * This file is the single source of truth for "is the user allowed to do X?"

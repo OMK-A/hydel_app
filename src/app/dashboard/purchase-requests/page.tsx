@@ -1,3 +1,7 @@
+// /dashboard/purchase-requests — Purchasing's working board. Open
+// PRs (PENDING/IN_PROGRESS) on top, recently RESOLVED PRs below for
+// short-term reference. Cascade-closed PRs (CONFIRMED_BY_SALES /
+// DISMISSED_BY_SALES) live on the History page instead.
 import Link from "next/link";
 import { requireRole } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";

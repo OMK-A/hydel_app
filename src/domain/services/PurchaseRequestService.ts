@@ -1,5 +1,12 @@
 /**
- * PurchaseRequestService
+ * PurchaseRequestService — implements spec feature 2 (push to Purchasing).
+ *
+ * DEFENSE: notice the split from StockCheckService. Classification is
+ * automatic at order create; the push is a manual Sales action with
+ * its own service. This split came from a use-case diagram correction
+ * — the original draft treated "inform purchasing" as a side effect
+ * of stock-check, but Sales must still review classifications before
+ * notifying anyone.
  *
  * Handles Sales' explicit "push items to Purchasing" action: persists the
  * push, freezes the relevant notes/timestamps, and fans out one

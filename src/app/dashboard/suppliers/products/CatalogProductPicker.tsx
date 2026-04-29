@@ -1,3 +1,8 @@
+// CatalogProductPicker — the Catalog page's combobox + Clear button.
+// Distinct from the Sales-side ProductCombobox: this one searches
+// SupplierProduct, deduped by productCode, so V2 imported codes are
+// reachable. Preserves all other URL params on pick/clear (so e.g.
+// active category filter survives a product change).
 "use client";
 
 // Searches SupplierProduct via /api/supplier-products/search.

@@ -1,3 +1,20 @@
+// OrderDetailClient — the workhorse Sales-side detail page. ~900
+// lines, intentionally one big file for now (see
+// CLAUDE.md "study-later: split into smaller components").
+//
+// Sections rendered:
+//   1. Immutability/Investigation banners
+//   2. Client info card (with InlineNoteEditor for the Sales note)
+//   3. Sales-to-Purchasing note card (frozen after first push)
+//   4. Items table (per-row checkbox, status badges, change banner)
+//   5. Push UI + Re-check + Edit Order buttons
+//   5.5 Commercial-document buttons (Bon d'Achat + Pro-forma)
+//   6. Confirm / Dismiss buttons
+//   7. Investigation Results card (frozen, read-only)
+//
+// STUDY-LATER: at 900+ lines this file deserves a split — InlineNote,
+// ItemsTable, InvestigationResults sections are each big enough to be
+// their own files. Deferred post-defense.
 "use client";
 
 import { useMemo, useState } from "react";

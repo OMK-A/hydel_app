@@ -1,5 +1,9 @@
 /**
- * SupplierRankingService
+ * SupplierRankingService — DEFENSE-CRITICAL.
+ *
+ * Implements spec feature 4 (Supplier Selection Algorithm). Read this
+ * file end-to-end during defense prep — the juror will ask about the
+ * weighted formula, the price normalization, and the Strategy hook.
  *
  * GRASP Controller for the "rank suppliers offering this product" system
  * operation. Given a productCode, returns every supplier currently offering
@@ -156,6 +160,7 @@ export const SupplierRankingService = {
     //    with its supplier, excluding soft-deleted suppliers at the
     //    query level so they can't pollute the price normalization range.
     //
+    //    DEFENSE: name fallback for free-text product items.
     //    The match is `productCode === key OR productName === key`
     //    (case-insensitive on the name). Reason: when Sales' product
     //    picker doesn't find a Djawahir StockSnapshot match, its

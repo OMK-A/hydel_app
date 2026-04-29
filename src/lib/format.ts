@@ -1,4 +1,8 @@
 /**
+ * Pure Fabrication (GRASP) — pure formatting helpers, no domain
+ * knowledge. Centralized so changing the locale (or adding a Euro
+ * formatter for export reports) is a one-file edit.
+ *
  * Currency formatting helpers — DZD (Algerian Dinar).
  *
  * Renamed from earlier `formatDA` after HYDEL's reference proforma

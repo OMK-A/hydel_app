@@ -7,6 +7,10 @@
  *
  * This is layer 1 of the defense-in-depth RBAC strategy.
  *
+ * DEFENSE: defense-in-depth has two layers — middleware here, plus
+ * requireRole() in every page/route that mutates data. A bug in either
+ * layer alone won't expose privileged actions.
+ *
  * Implementation: NextAuth provides a `withAuth` helper that wraps middleware
  * and automatically redirects unauthenticated requests to the login page
  * configured in authOptions.pages.signIn (which is "/login" in our case).

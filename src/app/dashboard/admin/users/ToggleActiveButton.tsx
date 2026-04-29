@@ -1,3 +1,5 @@
+// ToggleActiveButton — small client toggle on each user row.
+// Hidden when isSelf && isActive (server enforces this too via 400).
 "use client";
 
 import { useState } from "react";

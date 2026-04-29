@@ -1,3 +1,6 @@
+// PATCH /api/orders/[orderId]/items/[itemId]/sales-note — per-item
+// internal Sales note. Editable even on pushed items because
+// Purchasing never sees this field.
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireRole } from "@/lib/rbac";

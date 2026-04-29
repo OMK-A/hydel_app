@@ -1,3 +1,8 @@
+// EditOrderModal — Sales' line-item editor. Pushed items shown
+// read-only at the top; un-pushed items are fully editable below.
+// Sends the FULL desired state of un-pushed items to
+// PATCH /api/orders/[id]/items, which triggers re-classification of
+// just those rows.
 "use client";
 
 import { useEffect, useState } from "react";

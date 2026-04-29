@@ -1,3 +1,14 @@
+// HYDEL data model — Prisma schema is the single source of truth for
+// what gets persisted. Read this top-down: enums, then User, then the
+// order pipeline (ClientOrder → OrderItem → PurchaseRequest →
+// PurchaseRequestItem → PurchaseRequestItemSupplier), then the
+// supplier directory (Supplier + V2 children), then audit logs and
+// the two commercial-document tables.
+//
+// Three universes of product data overlap intentionally — see CLAUDE.md
+// "Three universes": StockSnapshot (Djawahir CSV), SupplierProduct
+// (what suppliers sell), OrderItem (what clients ordered).
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -13,6 +24,12 @@ enum Role {
   ADMIN
 }
 
+// OrderStatus tracks workflow position. Independent of the deal
+// lifecycle (OrderConfirmationStatus). Forward-only by convention —
+// the code never moves it backwards. Once CONFIRMED_BY_CLIENT, this
+// becomes audit-only (commercial-document generation still nudges it
+// to PROPOSAL_SENT / PROFORMA_ISSUED, but the order is otherwise
+// immutable).
 enum OrderStatus {
   DRAFT
   STOCK_CHECKED
@@ -23,6 +40,10 @@ enum OrderStatus {
   CLOSED
 }
 
+// DEFENSE: UNKNOWN ≠ MISSING. MISSING means "in Djawahir's catalog
+// with qty=0"; UNKNOWN means "no snapshot row at all". Both flow
+// through the same procurement workflow but mean different things to
+// Purchasing. Day-5 fix split these correctly — see StockCheckService.
 enum ItemStatus {
   AVAILABLE
   MISSING
@@ -30,6 +51,11 @@ enum ItemStatus {
   UNKNOWN
 }
 
+// PR statuses encode the closing reason in the name. RESOLVED =
+// Purchasing finished naturally; CONFIRMED_BY_SALES / DISMISSED_BY_SALES
+// = cascaded closure from the parent order confirmation/dismiss. Three
+// terminal values are intentional — collapsing them would lose the
+// cascade origin in the audit trail.
 enum PurchaseRequestStatus {
   PENDING
   IN_PROGRESS
@@ -72,6 +98,10 @@ enum SupplierStatut {
   DEJA_AVANCE
 }
 
+// User accounts. No self-registration: Admin creates everyone via
+// /dashboard/admin/users. role is set at creation and not editable
+// after — see UserForm.tsx. isActive is checked at NextAuth
+// authorize() time; deactivated users can't sign in.
 model User {
   id             String   @id @default(cuid())
   email          String   @unique
@@ -92,6 +122,10 @@ model User {
   proposalsGenerated  CommercialProposal[]
 }
 
+// ClientOrder — the central workflow entity. Carries TWO independent
+// statuses (status = workflow position, confirmationStatus = deal
+// lifecycle) plus the per-order Sales notes. Soft-deleted via
+// deletedAt to preserve historical references from PRs.
 model ClientOrder {
   id          String      @id @default(cuid())
   clientName  String
@@ -119,6 +153,13 @@ model ClientOrder {
   proforma           ProformaInvoice?
 }
 
+// OrderItem — one row per line on an order. status is the
+// classification result (AVAILABLE/PARTIAL/MISSING/UNKNOWN).
+// pushedToPurchasingAt freezes an item once Sales hands it off — the
+// rest of the order stays editable, but a pushed item is immutable.
+// STUDY-LATER: quantityAvailable Int @default(0) is non-nullable, so
+// UNKNOWN items show qty=0 even though semantically null would be
+// more honest. Cleanup migration deferred post-defense.
 model OrderItem {
   id                 String      @id @default(cuid())
   orderId            String
@@ -148,6 +189,9 @@ model StockCheckSession {
   rowsProcessed Int          @default(0)
 }
 
+// StockSnapshot — one writer (StockSyncService.syncFromDjawahir) and
+// many readers. Read-only mirror of Djawahir's CSV. The app NEVER
+// decrements quantityInStock; an order is not a stock reservation.
 // Cached stock snapshot from the most recent Djawahir CSV — used for instant lookups
 model StockSnapshot {
   productCode     String   @id
@@ -157,6 +201,13 @@ model StockSnapshot {
   lastUpdatedAt   DateTime @updatedAt
 }
 
+// Supplier — the central commercial entity. Holds the three Purchasing-
+// edited 0-5 scores (criteria 1, 2, 4) used by the ranking algorithm.
+// Criterion 3 (price) is NOT stored here — it lives on SupplierProduct
+// per offer and is min-max-normalized at ranking time. Soft-deleted
+// via deletedAt so historical PRs don't lose their supplier link. V2
+// fields (wilaya, types, statuts, brand/category coverage, multi-phone)
+// were added in the supplier_directory_v2 migration.
 model Supplier {
   id                       String   @id @default(cuid())
   name                     String
@@ -196,6 +247,10 @@ model Supplier {
   categoryCoverage   SupplierCategoryCoverage[]
 }
 
+// SupplierProduct — one row per (supplier, productCode) offer. Many
+// suppliers can offer the same productCode; that many-to-one is what
+// the ranking algorithm relies on. Indexed on productCode for the
+// rank query's sake.
 model SupplierProduct {
   id               String   @id @default(cuid())
   supplierId       String
@@ -209,6 +264,12 @@ model SupplierProduct {
   @@index([productCode])
 }
 
+// PurchaseRequest — created lazily on Sales' first push; one PR per
+// order. Status carries the closing reason (see enum). assignedToId is
+// reserved for a future "Purchasing claimed" transition; currently
+// always null.
+// STUDY-LATER: confirmedAt is unused; redundant with investigationDoneAt.
+// Slated for removal in a future migration.
 model PurchaseRequest {
   id            String                @id @default(cuid())
   orderId       String
@@ -241,6 +302,10 @@ model PurchaseRequestItem {
   suppliers PurchaseRequestItemSupplier[]
 }
 
+// PurchaseRequestItemSupplier — multi-supplier per PR item. Replaced
+// the deprecated single-supplier columns on PurchaseRequestItem (Day-4
+// schema migration). Lets Purchasing record comparison-shopping or
+// split-order scenarios on the same item.
 model PurchaseRequestItemSupplier {
   id                       String              @id @default(cuid())
   purchaseRequestItemId    String
@@ -270,6 +335,11 @@ model Notification {
   @@index([recipientId, isRead])
 }
 
+// CommercialProposal — the Bon d'Achat (purchase voucher the client
+// signs to commit to buying). Internal name kept as "CommercialProposal"
+// to avoid renaming through the codebase. taxRate is omitted — Bon
+// d'Achat is HT-only by design. validUntil is null for Bon d'Achat
+// (purchase commitment, not time-bound offer).
 model CommercialProposal {
   id            String      @id @default(cuid())
   orderId       String      @unique
@@ -282,6 +352,9 @@ model CommercialProposal {
   createdAt     DateTime    @default(now())
 }
 
+// ProformaInvoice — the Facture Pro-forma. Per HYDEL's reference doc
+// it's HT-only, so taxRate is stored as 0 and totalTTC = totalHT.
+// invoiceNumber is unique and follows HYD-FP-NNNNNN/MM/YYYY.
 model ProformaInvoice {
   id            String      @id @default(cuid())
   orderId       String      @unique
@@ -296,7 +369,12 @@ model ProformaInvoice {
   createdAt     DateTime    @default(now())
 }
 
+// ────────────────────────────────────────────────────────────────────
 // V2 supplier directory child models — many-to-one relations off Supplier.
+// All five share the same shape: own primary key + supplierId FK with
+// CASCADE delete + per-supplier uniqueness on the meaningful column(s).
+// Populated by both manual Purchasing CRUD and the Annuaire Fournisseurs
+// importer (scripts/import-supplier-directory.ts).
 
 model SupplierPhone {
   id          String   @id @default(cuid())

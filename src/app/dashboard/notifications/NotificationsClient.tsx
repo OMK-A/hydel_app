@@ -1,3 +1,7 @@
+// NotificationsClient — renders cards for each notification with
+// per-card "Mark as read" and a top "Mark all as read" button.
+// Hides the write controls for ADMIN since their view is system-wide
+// and they shouldn't be marking others' notifications read.
 "use client";
 
 import { useState, useTransition } from "react";

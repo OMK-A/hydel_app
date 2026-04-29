@@ -1,3 +1,9 @@
+// ProductCombobox — Sales-side autocomplete that searches Djawahir's
+// StockSnapshot via /api/products/search. Used on the order-create
+// form. Free-text fallback: if the user types a product not in
+// StockSnapshot, "Use as new product" stores the string as both
+// productCode and productName (the SupplierRankingService later
+// matches by productName too — see its OR clause).
 "use client";
 
 import { useEffect, useState } from "react";

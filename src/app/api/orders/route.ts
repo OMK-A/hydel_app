@@ -1,3 +1,12 @@
+// POST /api/orders — Sales creates a new ClientOrder.
+// Thin Controller: validates input, then delegates the business work
+// to two domain services (StockSync, then StockCheck).
+//
+// DEFENSE: bulkhead pattern. Both sync and check are wrapped so that a
+// failure (CSV missing, classification error) NEVER fails the order
+// create — the order is returned and the user retries the check
+// manually. Order creation must succeed independently of Djawahir's
+// health.
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";

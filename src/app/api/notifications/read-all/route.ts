@@ -1,3 +1,6 @@
+// POST /api/notifications/read-all — mark every unread notification
+// for the CURRENT user as read. updateMany returns the count for the
+// UI to display. No body.
 import { NextResponse } from "next/server";
 import { requireRole } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";

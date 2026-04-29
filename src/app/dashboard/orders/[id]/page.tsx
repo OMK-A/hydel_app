@@ -1,3 +1,8 @@
+// /dashboard/orders/[id] — order detail Server Component. Fetches the
+// order + its items + every PR + each PR's suppliers + the resolved
+// unit-price map (OrderPricingService) for commercial-document
+// pre-fill. Renders OrderDetailClient with all of that as JSON-safe
+// props. Back-link is context-aware via ?from=history|notifications.
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAuth } from "@/lib/rbac";

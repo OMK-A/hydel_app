@@ -1,3 +1,12 @@
+// PATCH /api/orders/[orderId]/items — Sales edits the order body.
+// Receives the FULL desired state of un-pushed items; pushed items are
+// kept on the side and never appear in the payload.
+//
+// STUDY-LATER: this endpoint inlines its own classification rather
+// than calling StockCheckService.checkOrder. Reason: checkOrder
+// iterates ALL items and would overwrite the frozen pushed-item
+// classifications. A safer refactor is to add a `where` filter to
+// checkOrder and replace this duplicate. CLAUDE.md flags this.
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireRole } from "@/lib/rbac";

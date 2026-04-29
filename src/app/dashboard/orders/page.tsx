@@ -1,3 +1,7 @@
+// /dashboard/orders — Sales' main list (own orders) / Admin's
+// firehose (all orders). Filters out closed orders (those live on
+// /dashboard/orders/history). Server Component fetching directly
+// from Prisma; no separate API endpoint exists for the list.
 import Link from "next/link";
 import { requireAuth } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";

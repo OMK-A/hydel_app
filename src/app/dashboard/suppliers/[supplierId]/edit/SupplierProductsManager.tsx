@@ -1,3 +1,8 @@
+// SupplierProductsManager — per-supplier products CRUD on the
+// supplier edit page. Inline-editable table; each save hits the
+// scoped API (POST /api/suppliers/[id]/products or PATCH/DELETE the
+// per-product route). The same productCode can appear under many
+// suppliers — that's required by the ranking algorithm.
 "use client";
 
 import { useState } from "react";

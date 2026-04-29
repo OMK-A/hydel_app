@@ -1,3 +1,7 @@
+// /dashboard/suppliers/[id]/edit — Server Component fetches the
+// supplier with all V2 children (phones, types, statuts, brand /
+// category coverage, products), seeds the SupplierForm, and renders
+// SupplierProductsManager underneath for per-product CRUD.
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";

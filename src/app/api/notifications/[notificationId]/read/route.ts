@@ -1,3 +1,9 @@
+// POST /api/notifications/[notificationId]/read — mark a single
+// notification as read.
+// DEFENSE: ownership check. 403 unless the recipient is the current
+// user — even Admin can't mark someone else's notification read
+// (the admin view UI hides the button for this reason; the endpoint
+// enforces it server-side too).
 import { NextResponse } from "next/server";
 import { requireRole } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";

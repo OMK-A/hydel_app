@@ -1,3 +1,6 @@
+// DeleteSupplierButton — soft-delete a supplier. Wraps an AlertDialog
+// for confirmation. The endpoint sets deletedAt; historical PRs and
+// products keep their FK link.
 "use client";
 
 import { useState } from "react";

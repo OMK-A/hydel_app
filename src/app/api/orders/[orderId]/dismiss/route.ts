@@ -1,3 +1,7 @@
+// POST /api/orders/[orderId]/dismiss — Sales walks away from the deal.
+// Mirror of confirm: same cascade pattern, but PR closes to
+// DISMISSED_BY_SALES instead of CONFIRMED_BY_SALES so Purchasing knows
+// to stop sourcing.
 import { NextResponse } from "next/server";
 import { requireRole } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";

@@ -1,3 +1,10 @@
+// /api/suppliers/[supplierId] — single Supplier mutations.
+//   GET    → full supplier with all V2 children.
+//   PATCH  → partial update; replaces array children using the
+//            "deleteMany then createMany" pattern inside a transaction
+//            (simpler than diffing arrays, atomic by construction).
+//   DELETE → soft-delete via deletedAt — keeps historical PR + product
+//            references resolvable.
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";

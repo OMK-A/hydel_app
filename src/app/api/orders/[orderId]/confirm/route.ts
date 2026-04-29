@@ -1,3 +1,10 @@
+// POST /api/orders/[orderId]/confirm — Sales marks the order
+// CONFIRMED_BY_CLIENT after the client has signed the proforma.
+//
+// DEFENSE: cascade rule. Any open PR (PENDING/IN_PROGRESS) for this
+// order auto-closes to CONFIRMED_BY_SALES inside the same transaction.
+// Without this, Purchasing's queue would carry zombie PRs after the
+// deal is locked in.
 import { NextResponse } from "next/server";
 import { requireRole } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";

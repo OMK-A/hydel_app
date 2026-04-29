@@ -1,3 +1,6 @@
+// UserForm — shared between create and edit. Role + password fields
+// are conditional on mode === "create" (see CLAUDE.md: roles are not
+// editable after creation).
 "use client";
 
 import { useState } from "react";

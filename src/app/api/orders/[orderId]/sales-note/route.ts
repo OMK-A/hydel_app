@@ -1,3 +1,6 @@
+// PATCH /api/orders/[orderId]/sales-note — internal Sales note on the
+// order. One of three note types in the system; see CLAUDE.md
+// "Note Types" table for the full matrix.
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireRole } from "@/lib/rbac";

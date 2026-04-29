@@ -1,3 +1,6 @@
+// Status → badge style mapping. Pure (no IO, no React). One BadgeStyle
+// shape so every status renders the same way across the app — list
+// pages, detail pages, history pages all consume these helpers.
 import type {
   ItemFoundStatus,
   ItemStatus,

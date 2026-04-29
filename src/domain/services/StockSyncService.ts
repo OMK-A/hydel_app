@@ -1,5 +1,9 @@
 /**
- * StockSyncService
+ * StockSyncService — Anti-Corruption Layer (DDD).
+ *
+ * DEFENSE: only this file knows the Djawahir CSV row shape. Any
+ * change to Djawahir's export format is contained here; the rest of
+ * the system queries StockSnapshot via Prisma and stays oblivious.
  *
  * Façade over the Djawahir CSV import. Reads the CSV file Djawahir
  * exports every ~5 minutes, parses it, and upserts every row into

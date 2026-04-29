@@ -10,11 +10,11 @@
  * Counter is the count of existing rows + 1. Stable, monotonically
  * increasing, scoped per document type.
  *
- * Known v1 limitation: the count + 1 approach is racy under concurrent
- * generation (two requests counting the same baseline could collide on
- * the same number). Fine for a thesis app where Sales generates one
- * document at a time. A future hardening would replace this with a
- * dedicated sequence table or a Postgres `nextval`.
+ * STUDY-LATER: count+1 is racy under concurrent generation (two
+ * concurrent calls could collide on the same number). Acceptable for
+ * a thesis app where Sales generates one document at a time. A
+ * future hardening would use a dedicated sequence table or Postgres
+ * `nextval()`.
  */
 
 import { prisma } from "@/lib/prisma";

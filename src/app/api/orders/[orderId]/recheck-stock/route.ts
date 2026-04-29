@@ -1,3 +1,7 @@
+// POST /api/orders/[orderId]/recheck-stock — manual re-classification
+// triggered by Sales' "Re-check stock" button on the order detail page.
+// Same orchestration as POST /api/orders (sync, then check) but only
+// re-classifies un-pushed items because pushed items are frozen.
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/rbac";

@@ -1,3 +1,7 @@
+// NewOrderForm — Sales' order creation form. Dynamic line items via
+// the productCombobox (StockSnapshot autocomplete). On submit:
+// POST /api/orders → server runs sync + classify, returns { id }, we
+// router.push() to the detail page.
 "use client";
 
 import { useState } from "react";

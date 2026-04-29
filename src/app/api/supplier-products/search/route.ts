@@ -1,3 +1,7 @@
+// GET /api/supplier-products/search?q=… — Catalog autocomplete.
+// Parallel to /api/products/search but searches SupplierProduct
+// (the supplier catalog) instead of StockSnapshot, deduped by
+// productCode. Tighter auth: PURCHASING_TEAM + ADMIN only.
 import { NextResponse, type NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/rbac";

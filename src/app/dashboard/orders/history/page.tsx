@@ -1,3 +1,6 @@
+// /dashboard/orders/history — closed-orders archive. SALES sees own,
+// ADMIN sees all. Read-only; clicking through to the detail page
+// loads it in immutable mode (banner + locked controls).
 import Link from "next/link";
 import { requireAuth } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";

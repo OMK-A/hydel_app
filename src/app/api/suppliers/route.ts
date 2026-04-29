@@ -1,3 +1,9 @@
+// /api/suppliers — Supplier collection endpoint.
+//   GET  → list active suppliers (used by /dashboard/suppliers).
+//   POST → create supplier with V2 fields + child relations
+//          (phones, types, statuts, brand/category coverage). All
+//          inserts run in a single $transaction so a partial failure
+//          rolls back the supplier too.
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";

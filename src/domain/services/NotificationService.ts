@@ -8,6 +8,10 @@
  *   websocket push, etc.) without touching the callers — Protected Variations.
  *
  * Layer: domain service. Depends on Prisma only — no Next.js, no React.
+ *
+ * STUDY-LATER: notifyRole uses Promise.all of N inserts. Fine for the
+ * tens-of-users case; switch to createManyAndReturn if user counts grow
+ * into the hundreds.
  */
 
 import { prisma } from "@/lib/prisma";

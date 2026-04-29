@@ -1,3 +1,8 @@
+// /dashboard/purchase-requests/[prId] — PR detail page. Server
+// Component shapes the data, then PRInvestigationClient renders the
+// interactive investigation form. readOnly is true when the PR is in
+// any terminal state OR the parent order has closed — see
+// TERMINAL_STATUSES guard. Back-link is context-aware via ?from=.
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/rbac";

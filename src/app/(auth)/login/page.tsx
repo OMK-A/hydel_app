@@ -1,3 +1,7 @@
+// Login page — only public route under /(auth). Calls NextAuth's
+// signIn("credentials") with the form values; on success, redirects
+// to /dashboard. The auth `authorize()` callback in src/lib/auth.ts
+// owns the credential validation logic.
 "use client";
 
 import { useState } from "react";

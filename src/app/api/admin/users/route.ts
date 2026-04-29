@@ -1,3 +1,7 @@
+// POST /api/admin/users — ADMIN-only user creation.
+// DEFENSE: passwords are bcrypt-hashed at cost 10, never round-tripped.
+// Email uniqueness checked explicitly so the response is a friendly
+// 400 instead of a generic 500 on the unique-constraint violation.
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import bcrypt from "bcryptjs";

@@ -1,3 +1,12 @@
+// POST /api/purchase-requests/[prId]/submit — Purchasing finalizes
+// their investigation. Single transaction freezes per-item and
+// per-supplier fields, transitions PR to RESOLVED, advances order to
+// PURCHASING_CONFIRMED, then fires a STOCK_CONFIRMED notification to
+// the original Sales user.
+//
+// DEFENSE: this is the irreversible side of the workflow. Once
+// submitted, every field that was editable becomes frozen — the
+// service layer enforces that subsequent edits return 400.
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";

@@ -49,6 +49,11 @@ export type CheckResult = {
 //   snapshot exists, 0 < qty < requested    → PARTIAL
 //   snapshot exists, qty >= requested       → AVAILABLE
 //
+// DEFENSE: the original implementation collapsed null and 0 into the
+// same MISSING branch. Day-5 fix split them so the spec's UNKNOWN ≠
+// MISSING distinction holds. Re-running with a productCode that's NOT
+// in the CSV must yield UNKNOWN, not a misleading MISSING.
+//
 // quantityAvailable is non-nullable in the schema (Int @default(0)),
 // so UNKNOWN reports 0 here. The status enum is the source of truth
 // for "does this product exist in Djawahir's catalog?".
@@ -97,9 +102,9 @@ export const StockCheckService = {
     }
 
     // ── 1b. Filter to un-pushed items only ────────────────────────────
-    // Re-check rule per CLAUDE.md: items already pushed to Purchasing are
-    // frozen at push-time classification — Purchasing has read those values
-    // and made decisions against them. Re-classifying would silently
+    // DEFENSE: items already pushed to Purchasing are frozen at
+    // push-time classification — Purchasing has read those values and
+    // made decisions against them. Re-classifying would silently
     // rewrite a record someone else is actively using.
     // (On a fresh order no items are pushed yet, so this filter is a
     // no-op for the auto-check at order creation.)

@@ -1,4 +1,6 @@
 /**
+ * Pure data — HYDEL company defaults for the document header.
+ *
  * Centralized HYDEL identity. Used as the default header block on
  * generated commercial documents (Bon d'Achat and Facture Pro-forma). The form lets Sales override these per-document, so this
  * is a starting point — not a hard constraint.

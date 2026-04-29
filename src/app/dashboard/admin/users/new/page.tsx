@@ -1,3 +1,5 @@
+// /dashboard/admin/users/new — Admin creates a user. UserForm in
+// "create" mode shows the role select + initial password fields.
 import Link from "next/link";
 import { requireRole } from "@/lib/rbac";
 import { UserForm } from "../UserForm";
