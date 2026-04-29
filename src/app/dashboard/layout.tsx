@@ -1,4 +1,5 @@
 import { requireAuth } from "@/lib/rbac";
+import { prisma } from "@/lib/prisma";
 import { Sidebar } from "@/components/dashboard/sidebar";
 import { Header } from "@/components/dashboard/header";
 
@@ -15,9 +16,18 @@ export default async function DashboardLayout({
 }) {
   const user = await requireAuth();
 
+  // Sidebar badge: refreshes per page navigation. Real-time updates are
+  // out of scope for v1.
+  const unreadNotificationCount = await prisma.notification.count({
+    where: { recipientId: user.id, isRead: false },
+  });
+
   return (
     <div className="flex min-h-screen bg-slate-50">
-      <Sidebar role={user.role} />
+      <Sidebar
+        role={user.role}
+        unreadNotificationCount={unreadNotificationCount}
+      />
       <div className="flex flex-1 flex-col">
         <Header userName={user.name} userEmail={user.email} userRole={user.role} />
         <main className="flex-1 p-6">{children}</main>

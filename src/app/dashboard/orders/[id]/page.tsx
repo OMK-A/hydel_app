@@ -28,11 +28,18 @@ export default async function OrderDetailPage({
 }: PageProps) {
   const { id } = await params;
   const { from } = await searchParams;
-  const isFromHistory = from === "history";
-  const backHref = isFromHistory
-    ? "/dashboard/orders/history"
-    : "/dashboard/orders";
-  const backLabel = isFromHistory ? "← Back to History" : "← Back to Orders";
+  const backHref =
+    from === "history"
+      ? "/dashboard/orders/history"
+      : from === "notifications"
+        ? "/dashboard/notifications"
+        : "/dashboard/orders";
+  const backLabel =
+    from === "history"
+      ? "← Back to History"
+      : from === "notifications"
+        ? "← Back to Notifications"
+        : "← Back to Orders";
   const user = await requireAuth();
 
   const order = await prisma.clientOrder.findFirst({

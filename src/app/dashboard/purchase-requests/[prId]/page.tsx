@@ -31,13 +31,18 @@ export default async function PurchaseRequestDetailPage({
   await requireRole(["PURCHASING_TEAM", "ADMIN"]);
   const { prId } = await params;
   const { from } = await searchParams;
-  const isFromHistory = from === "history";
-  const backHref = isFromHistory
-    ? "/dashboard/purchase-requests/history"
-    : "/dashboard/purchase-requests";
-  const backLabel = isFromHistory
-    ? "← Back to PR History"
-    : "← Back to Purchase Requests";
+  const backHref =
+    from === "history"
+      ? "/dashboard/purchase-requests/history"
+      : from === "notifications"
+        ? "/dashboard/notifications"
+        : "/dashboard/purchase-requests";
+  const backLabel =
+    from === "history"
+      ? "← Back to PR History"
+      : from === "notifications"
+        ? "← Back to Notifications"
+        : "← Back to Purchase Requests";
 
   const pr = await prisma.purchaseRequest.findUnique({
     where: { id: prId },
