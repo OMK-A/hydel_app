@@ -1,10 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import type { SupplierStatut, SupplierTypeKind } from "@prisma/client";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import {
+  PRODUCT_CATEGORIES,
+  SUPPLIER_BRAND_FAMILIES,
+  SUPPLIER_STATUT_OPTIONS,
+  SUPPLIER_TYPE_OPTIONS,
+  WILAYAS,
+  subCategoriesFor,
+} from "@/lib/supplier-constants";
+import { Trash2Icon, PlusIcon } from "lucide-react";
+
+// ──────────────────────────────────────────────────────────────────────────
+// Form value shapes
+// ──────────────────────────────────────────────────────────────────────────
 
 export type SupplierFormValues = {
   name: string;
@@ -13,11 +31,40 @@ export type SupplierFormValues = {
   paymentFlexibilityScore: string;
   availabilityScore: string;
   customerServiceScore: string;
+
+  wilaya: string;
+  address: string;
+  responsable: string;
+  website: string;
+  facebook: string;
+  ouedkniss: string;
+  fax: string;
+  // ISO-style "YYYY-MM-DD" strings produced by <input type="date">. Empty
+  // string means "not set". Stored as DateTime? in the DB.
+  dateAppel: string;
+  dateMission: string;
+  lastComment: string;
+  commentHistory: string;
+  workedWithBefore: boolean;
+
+  phones: { label: string; number: string }[];
+  types: SupplierTypeKind[];
+  statuts: SupplierStatut[];
+  brandCoverageByFamily: Record<string, string>; // family -> free-text brand list
+  categoryCoverage: { category: string; subCategory: string }[];
 };
 
 type Props =
-  | { mode: "create"; supplierId?: undefined; initialValues?: SupplierFormValues }
-  | { mode: "edit"; supplierId: string; initialValues: SupplierFormValues };
+  | {
+      mode: "create";
+      supplierId?: undefined;
+      initialValues?: SupplierFormValues;
+    }
+  | {
+      mode: "edit";
+      supplierId: string;
+      initialValues: SupplierFormValues;
+    };
 
 const defaults: SupplierFormValues = {
   name: "",
@@ -26,7 +73,28 @@ const defaults: SupplierFormValues = {
   paymentFlexibilityScore: "2.5",
   availabilityScore: "2.5",
   customerServiceScore: "2.5",
+  wilaya: "",
+  address: "",
+  responsable: "",
+  website: "",
+  facebook: "",
+  ouedkniss: "",
+  fax: "",
+  dateAppel: "",
+  dateMission: "",
+  lastComment: "",
+  commentHistory: "",
+  workedWithBefore: false,
+  phones: [],
+  types: [],
+  statuts: [],
+  brandCoverageByFamily: {},
+  categoryCoverage: [],
 };
+
+// ──────────────────────────────────────────────────────────────────────────
+// Component
+// ──────────────────────────────────────────────────────────────────────────
 
 export function SupplierForm(props: Props) {
   const router = useRouter();
@@ -43,6 +111,100 @@ export function SupplierForm(props: Props) {
     setValues((prev) => ({ ...prev, [key]: value }));
   }
 
+  // ── Phones helpers ───────────────────────────────────────────────────
+  function addPhone() {
+    setValues((prev) => {
+      const nextIndex = prev.phones.length + 1;
+      return {
+        ...prev,
+        phones: [
+          ...prev.phones,
+          { label: `Mob-${nextIndex}`, number: "" },
+        ],
+      };
+    });
+  }
+  function updatePhone(
+    idx: number,
+    patch: Partial<{ label: string; number: string }>
+  ) {
+    setValues((prev) => ({
+      ...prev,
+      phones: prev.phones.map((p, i) => (i === idx ? { ...p, ...patch } : p)),
+    }));
+  }
+  function removePhone(idx: number) {
+    setValues((prev) => ({
+      ...prev,
+      phones: prev.phones.filter((_, i) => i !== idx),
+    }));
+  }
+
+  // ── Types / Statuts toggling ─────────────────────────────────────────
+  function toggleType(t: SupplierTypeKind, checked: boolean) {
+    setValues((prev) => ({
+      ...prev,
+      types: checked
+        ? [...prev.types, t]
+        : prev.types.filter((x) => x !== t),
+    }));
+  }
+  function toggleStatut(s: SupplierStatut, checked: boolean) {
+    setValues((prev) => ({
+      ...prev,
+      statuts: checked
+        ? [...prev.statuts, s]
+        : prev.statuts.filter((x) => x !== s),
+    }));
+  }
+
+  // ── Category coverage helpers ────────────────────────────────────────
+  const [pickerCategory, setPickerCategory] = useState("");
+  const [pickerSubCategory, setPickerSubCategory] = useState("");
+  const subCatOptions = useMemo(
+    () => subCategoriesFor(pickerCategory),
+    [pickerCategory]
+  );
+
+  function addCategoryCoverage() {
+    if (!pickerCategory || !pickerSubCategory) return;
+    setValues((prev) => {
+      const exists = prev.categoryCoverage.some(
+        (c) =>
+          c.category === pickerCategory && c.subCategory === pickerSubCategory
+      );
+      if (exists) return prev;
+      return {
+        ...prev,
+        categoryCoverage: [
+          ...prev.categoryCoverage,
+          { category: pickerCategory, subCategory: pickerSubCategory },
+        ],
+      };
+    });
+    setPickerSubCategory("");
+  }
+  function removeCategoryCoverage(category: string, subCategory: string) {
+    setValues((prev) => ({
+      ...prev,
+      categoryCoverage: prev.categoryCoverage.filter(
+        (c) => !(c.category === category && c.subCategory === subCategory)
+      ),
+    }));
+  }
+
+  // Group existing coverage by category for the chip display.
+  const groupedCoverage = useMemo(() => {
+    const map = new Map<string, string[]>();
+    for (const c of values.categoryCoverage) {
+      const subs = map.get(c.category) ?? [];
+      subs.push(c.subCategory);
+      map.set(c.category, subs);
+    }
+    return Array.from(map.entries()).sort(([a], [b]) => a.localeCompare(b));
+  }, [values.categoryCoverage]);
+
+  // ── Submit ───────────────────────────────────────────────────────────
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -65,14 +227,45 @@ export function SupplierForm(props: Props) {
       }
     }
 
+    // Sanitize array fields: drop blank phones, trim brand coverage, etc.
+    const phones = values.phones
+      .map((p) => ({ label: p.label.trim(), number: p.number.trim() }))
+      .filter((p) => p.label.length > 0 && p.number.length > 0);
+
+    const brandCoverage = Object.entries(values.brandCoverageByFamily)
+      .map(([family, brands]) => ({
+        family,
+        brandNames: brands.trim(),
+      }))
+      .filter((b) => b.brandNames.length > 0);
+
     setSubmitting(true);
-    const payload = {
+    const payload: Record<string, unknown> = {
       name,
       contactEmail: values.contactEmail.trim() || null,
       contactPhone: values.contactPhone.trim() || null,
       paymentFlexibilityScore: scores[0],
       availabilityScore: scores[1],
       customerServiceScore: scores[2],
+
+      wilaya: values.wilaya.trim() || null,
+      address: values.address.trim() || null,
+      responsable: values.responsable.trim() || null,
+      website: values.website.trim() || null,
+      facebook: values.facebook.trim() || null,
+      ouedkniss: values.ouedkniss.trim() || null,
+      fax: values.fax.trim() || null,
+      dateAppel: values.dateAppel || null,
+      dateMission: values.dateMission || null,
+      lastComment: values.lastComment.trim() || null,
+      commentHistory: values.commentHistory.trim() || null,
+      workedWithBefore: values.workedWithBefore,
+
+      phones,
+      types: values.types,
+      statuts: values.statuts,
+      brandCoverage,
+      categoryCoverage: values.categoryCoverage,
     };
 
     const url =
@@ -81,119 +274,523 @@ export function SupplierForm(props: Props) {
         : "/api/suppliers";
     const method = props.mode === "edit" ? "PATCH" : "POST";
 
-    const res = await fetch(url, {
-      method,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-
-    if (res.ok) {
-      router.push("/dashboard/suppliers");
-      router.refresh();
-      return;
-    }
-
-    let message = "Save failed.";
     try {
-      const data = (await res.json()) as { error?: string };
-      if (data.error) message = data.error;
-    } catch {
-      // keep default
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      if (res.ok) {
+        router.push("/dashboard/suppliers");
+        router.refresh();
+        return;
+      }
+
+      let message = "Save failed.";
+      try {
+        const data = (await res.json()) as { error?: string };
+        if (data.error) message = data.error;
+      } catch {
+        // keep default
+      }
+      setError(message);
+      setSubmitting(false);
+    } catch (err) {
+      console.error("SupplierForm submit failed:", err);
+      setError("Network error.");
+      setSubmitting(false);
     }
-    setError(message);
-    setSubmitting(false);
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div className="space-y-2 md:col-span-2">
-          <Label htmlFor="name">Name *</Label>
-          <Input
-            id="name"
-            value={values.name}
-            onChange={(e) => update("name", e.target.value)}
-            required
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="contactEmail">Contact email</Label>
-          <Input
-            id="contactEmail"
-            type="email"
-            value={values.contactEmail}
-            onChange={(e) => update("contactEmail", e.target.value)}
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="contactPhone">Contact phone</Label>
-          <Input
-            id="contactPhone"
-            value={values.contactPhone}
-            onChange={(e) => update("contactPhone", e.target.value)}
-          />
-        </div>
-      </div>
+      {/* ── Identity & scoring ───────────────────────────────────── */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Identity & scoring</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="space-y-2 md:col-span-2">
+              <Label htmlFor="name">Name *</Label>
+              <Input
+                id="name"
+                value={values.name}
+                onChange={(e) => update("name", e.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="contactEmail">Contact email</Label>
+              <Input
+                id="contactEmail"
+                type="email"
+                value={values.contactEmail}
+                onChange={(e) => update("contactEmail", e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="contactPhone">Contact phone</Label>
+              <Input
+                id="contactPhone"
+                value={values.contactPhone}
+                onChange={(e) => update("contactPhone", e.target.value)}
+              />
+            </div>
+          </div>
+          <p className="text-sm text-slate-500">
+            Each score is on a 0–5 scale (0.1 step). Defaults are 2.5
+            (neutral).
+          </p>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="space-y-2">
+              <Label htmlFor="paymentFlexibilityScore">
+                Payment flexibility (w₁ = 0.40)
+              </Label>
+              <Input
+                id="paymentFlexibilityScore"
+                type="number"
+                step={0.1}
+                min={0}
+                max={5}
+                value={values.paymentFlexibilityScore}
+                onChange={(e) =>
+                  update("paymentFlexibilityScore", e.target.value)
+                }
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="availabilityScore">
+                Product availability (w₂ = 0.30)
+              </Label>
+              <Input
+                id="availabilityScore"
+                type="number"
+                step={0.1}
+                min={0}
+                max={5}
+                value={values.availabilityScore}
+                onChange={(e) => update("availabilityScore", e.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="customerServiceScore">
+                Customer service (w₄ = 0.10)
+              </Label>
+              <Input
+                id="customerServiceScore"
+                type="number"
+                step={0.1}
+                min={0}
+                max={5}
+                value={values.customerServiceScore}
+                onChange={(e) =>
+                  update("customerServiceScore", e.target.value)
+                }
+                required
+              />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
-      <div className="space-y-3">
-        <h2 className="text-lg font-semibold text-slate-900">
-          Ranking criteria scores
-        </h2>
-        <p className="text-sm text-slate-500">
-          Each score is on a 0–5 scale (0.1 step). Defaults are 2.5 (neutral).
-        </p>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      {/* ── Localisation ─────────────────────────────────────────── */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Localisation</CardTitle>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="paymentFlexibilityScore">
-              Payment flexibility (w₁ = 0.40)
-            </Label>
+            <Label htmlFor="wilaya">Wilaya</Label>
+            <select
+              id="wilaya"
+              value={values.wilaya}
+              onChange={(e) => update("wilaya", e.target.value)}
+              className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              <option value="">— Select wilaya —</option>
+              {WILAYAS.map((w) => (
+                <option key={w} value={w}>
+                  {w}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="responsable">Responsable</Label>
             <Input
-              id="paymentFlexibilityScore"
-              type="number"
-              step={0.1}
-              min={0}
-              max={5}
-              value={values.paymentFlexibilityScore}
-              onChange={(e) =>
-                update("paymentFlexibilityScore", e.target.value)
+              id="responsable"
+              value={values.responsable}
+              onChange={(e) => update("responsable", e.target.value)}
+            />
+          </div>
+          <div className="space-y-2 md:col-span-2">
+            <Label htmlFor="address">Address</Label>
+            <Textarea
+              id="address"
+              rows={2}
+              value={values.address}
+              onChange={(e) => update("address", e.target.value)}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* ── Types ──────────────────────────────────────────────── */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Supplier type</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-wrap gap-4">
+            {SUPPLIER_TYPE_OPTIONS.map((opt) => {
+              const checked = values.types.includes(opt.value);
+              return (
+                <label
+                  key={opt.value}
+                  className="flex items-center gap-2 text-sm"
+                >
+                  <Checkbox
+                    checked={checked}
+                    onCheckedChange={(c) => toggleType(opt.value, Boolean(c))}
+                  />
+                  {opt.label}
+                </label>
+              );
+            })}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* ── Coordonnées étendues ─────────────────────────────────── */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Extended contact</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="fax">Fax</Label>
+              <Input
+                id="fax"
+                value={values.fax}
+                onChange={(e) => update("fax", e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="website">Website</Label>
+              <Input
+                id="website"
+                value={values.website}
+                onChange={(e) => update("website", e.target.value)}
+                placeholder="https://…"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="facebook">Facebook</Label>
+              <Input
+                id="facebook"
+                value={values.facebook}
+                onChange={(e) => update("facebook", e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="ouedkniss">Ouedkniss</Label>
+              <Input
+                id="ouedkniss"
+                value={values.ouedkniss}
+                onChange={(e) => update("ouedkniss", e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Additional phones</Label>
+            <div className="space-y-2">
+              {values.phones.length === 0 && (
+                <p className="text-xs text-slate-500">
+                  No additional phones. Use the button below to add one.
+                </p>
+              )}
+              {values.phones.map((p, idx) => (
+                <div
+                  key={idx}
+                  className="grid grid-cols-12 gap-2 rounded-md border bg-slate-50 p-2"
+                >
+                  <div className="col-span-4">
+                    <Label className="text-xs">Label</Label>
+                    <Input
+                      value={p.label}
+                      onChange={(e) =>
+                        updatePhone(idx, { label: e.target.value })
+                      }
+                      placeholder="Mob-1, Tél fixe…"
+                    />
+                  </div>
+                  <div className="col-span-7">
+                    <Label className="text-xs">Number</Label>
+                    <Input
+                      value={p.number}
+                      onChange={(e) =>
+                        updatePhone(idx, { number: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div className="col-span-1 flex items-end justify-end">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={() => removePhone(idx)}
+                      aria-label="Remove phone"
+                    >
+                      <Trash2Icon className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={addPhone}
+            >
+              <PlusIcon className="mr-1 h-4 w-4" />
+              Add phone
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* ── Suivi commercial ─────────────────────────────────────── */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Commercial follow-up</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="dateAppel">Call date</Label>
+              <Input
+                id="dateAppel"
+                type="date"
+                value={values.dateAppel}
+                onChange={(e) => update("dateAppel", e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="dateMission">Mission date</Label>
+              <Input
+                id="dateMission"
+                type="date"
+                value={values.dateMission}
+                onChange={(e) => update("dateMission", e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Statut</Label>
+            <div className="flex flex-wrap gap-4">
+              {SUPPLIER_STATUT_OPTIONS.map((opt) => {
+                const checked = values.statuts.includes(opt.value);
+                return (
+                  <label
+                    key={opt.value}
+                    className="flex items-center gap-2 text-sm"
+                  >
+                    <Checkbox
+                      checked={checked}
+                      onCheckedChange={(c) =>
+                        toggleStatut(opt.value, Boolean(c))
+                      }
+                    />
+                    {opt.label}
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="lastComment">Last comment</Label>
+            <Textarea
+              id="lastComment"
+              rows={3}
+              value={values.lastComment}
+              onChange={(e) => update("lastComment", e.target.value)}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="commentHistory">Comment history</Label>
+            <Textarea
+              id="commentHistory"
+              rows={6}
+              value={values.commentHistory}
+              onChange={(e) => update("commentHistory", e.target.value)}
+            />
+          </div>
+
+          <label className="flex items-start gap-2 text-sm">
+            <Checkbox
+              checked={values.workedWithBefore}
+              onCheckedChange={(c) =>
+                update("workedWithBefore", Boolean(c))
               }
-              required
             />
+            <span>
+              Worked with before
+              <p className="text-xs text-slate-500">
+                If unchecked, scoring fields default to 2.5 — neutral
+                baseline for never-worked-with suppliers.
+              </p>
+            </span>
+          </label>
+        </CardContent>
+      </Card>
+
+      {/* ── Brand coverage ──────────────────────────────────────── */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Brand coverage</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="mb-3 text-sm text-slate-500">
+            For each family, list brand names you carry (comma-separated).
+            Leave empty to skip the family.
+          </p>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {SUPPLIER_BRAND_FAMILIES.map((family) => (
+              <div key={family} className="space-y-1">
+                <Label htmlFor={`brand-${family}`} className="text-xs">
+                  {family}
+                </Label>
+                <Input
+                  id={`brand-${family}`}
+                  value={values.brandCoverageByFamily[family] ?? ""}
+                  onChange={(e) =>
+                    setValues((prev) => ({
+                      ...prev,
+                      brandCoverageByFamily: {
+                        ...prev.brandCoverageByFamily,
+                        [family]: e.target.value,
+                      },
+                    }))
+                  }
+                  placeholder="GRUNDFOS, WILO…"
+                />
+              </div>
+            ))}
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="availabilityScore">
-              Product availability (w₂ = 0.30)
-            </Label>
-            <Input
-              id="availabilityScore"
-              type="number"
-              step={0.1}
-              min={0}
-              max={5}
-              value={values.availabilityScore}
-              onChange={(e) => update("availabilityScore", e.target.value)}
-              required
-            />
+        </CardContent>
+      </Card>
+
+      {/* ── Category coverage ───────────────────────────────────── */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Category coverage</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-sm text-slate-500">
+            Pick a category, then a sub-category, then add. Each sub-category
+            can only appear once per supplier.
+          </p>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
+            <div className="space-y-1 md:col-span-5">
+              <Label htmlFor="picker-cat" className="text-xs">
+                Category
+              </Label>
+              <select
+                id="picker-cat"
+                value={pickerCategory}
+                onChange={(e) => {
+                  setPickerCategory(e.target.value);
+                  setPickerSubCategory("");
+                }}
+                className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <option value="">— Select category —</option>
+                {PRODUCT_CATEGORIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-1 md:col-span-5">
+              <Label htmlFor="picker-sub" className="text-xs">
+                Sub-category
+              </Label>
+              <select
+                id="picker-sub"
+                value={pickerSubCategory}
+                onChange={(e) => setPickerSubCategory(e.target.value)}
+                disabled={!pickerCategory}
+                className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+              >
+                <option value="">— Select sub-category —</option>
+                {subCatOptions.map((sc) => (
+                  <option key={sc} value={sc}>
+                    {sc}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex items-end md:col-span-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={addCategoryCoverage}
+                disabled={!pickerCategory || !pickerSubCategory}
+              >
+                <PlusIcon className="mr-1 h-4 w-4" />
+                Add coverage
+              </Button>
+            </div>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="customerServiceScore">
-              Customer service (w₄ = 0.10)
-            </Label>
-            <Input
-              id="customerServiceScore"
-              type="number"
-              step={0.1}
-              min={0}
-              max={5}
-              value={values.customerServiceScore}
-              onChange={(e) =>
-                update("customerServiceScore", e.target.value)
-              }
-              required
-            />
-          </div>
-        </div>
-      </div>
+
+          {groupedCoverage.length === 0 ? (
+            <p className="text-sm text-slate-500">No coverage added yet.</p>
+          ) : (
+            <div className="space-y-2">
+              {groupedCoverage.map(([category, subs]) => (
+                <div
+                  key={category}
+                  className="rounded-md border bg-slate-50 p-2"
+                >
+                  <p className="text-xs font-semibold uppercase text-slate-700">
+                    {category}
+                  </p>
+                  <div className="mt-1 flex flex-wrap gap-1">
+                    {subs.map((sc) => (
+                      <Badge
+                        key={sc}
+                        variant="secondary"
+                        className="bg-white"
+                      >
+                        <span>{sc}</span>
+                        <button
+                          type="button"
+                          onClick={() => removeCategoryCoverage(category, sc)}
+                          aria-label={`Remove ${category} / ${sc}`}
+                          className="ml-1 text-slate-500 hover:text-red-600"
+                        >
+                          ×
+                        </button>
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {error && (
         <p className="text-sm text-red-600" role="alert">
