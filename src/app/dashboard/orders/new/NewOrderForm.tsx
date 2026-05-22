@@ -69,7 +69,7 @@ export function NewOrderForm() {
     const payload = {
       clientName,
       clientEmail: clientEmail || undefined,
-      clientPhone: clientPhone || undefined,
+      clientPhone,
       items: items.map((item) => ({
         productCode: item.productCode,
         productName: item.productName,
@@ -119,7 +119,7 @@ export function NewOrderForm() {
           )}
         </div>
         <div className="space-y-2">
-          <Label htmlFor="clientEmail">Email</Label>
+          <Label htmlFor="clientEmail">Email (optional)</Label>
           <Input
             id="clientEmail"
             type="email"
@@ -131,12 +131,16 @@ export function NewOrderForm() {
           )}
         </div>
         <div className="space-y-2 md:col-span-2">
-          <Label htmlFor="clientPhone">Phone</Label>
+          <Label htmlFor="clientPhone">Phone *</Label>
           <Input
             id="clientPhone"
             value={clientPhone}
             onChange={(e) => setClientPhone(e.target.value)}
+            required
           />
+          {errors["clientPhone"] && (
+            <p className="text-sm text-red-600">{errors["clientPhone"]}</p>
+          )}
         </div>
       </div>
 

@@ -51,6 +51,7 @@ export default async function EditSupplierPage({ params }: PageProps) {
     productName: p.productName,
     unitPrice: Number(p.unitPrice),
     deliveryTimeDays: p.deliveryTimeDays,
+    priceDate: p.priceDate?.toISOString() ?? null,
   }));
 
   const brandCoverageByFamily: Record<string, string> = {};

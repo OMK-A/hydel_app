@@ -61,7 +61,7 @@ On submit:
 4. For each pushed `OrderItem`: set `pushedToPurchasingAt` and `salesToPurchasingNote`. Both freeze.
 5. Create one `PurchaseRequestItem` per pushed `OrderItem` with `quantityNeeded = quantityRequested - quantityAvailable`. The PRItem starts with no associated suppliers; Purchasing adds them during investigation.
 6. Order's `OrderStatus` transitions to `AWAITING_PURCHASING` (if not already).
-7. Send ONE `MISSING_ITEMS` notification to all PURCHASING_TEAM users per push event.
+7. Send ONE `MISSING_ITEMS` notification to all PURCHASING_TEAM users per push event. The `linkUrl` points at `/dashboard/market-investigation/[prId]` (updated Session 3 from the old `/dashboard/purchase-requests/[prId]` path).
 
 Sales can do additional batched pushes later (e.g., after re-check exposes new MISSING/UNKNOWN items). Each batch sends one notification.
 
@@ -160,6 +160,127 @@ On OK:
 - All write paths block immediately (commercial documents still allowed when CONFIRMED_BY_CLIENT)
 
 Confirm happens AFTER the proforma is signed and returned by the client. Dismiss happens when the client backs out.
+
+On Confirm specifically, an additional side effect runs inside the same transaction: see **Procurement Orders** below.
+
+## Procurement Orders (Session 3 — post-confirm execution phase)
+
+Advisor-approved scope expansion. The Decision Section (`OrderItemAllocation`) is Sales' working space for sourcing decisions. When Sales confirms an order, those decisions get **snapshotted** into a Procurement Order — Purchasing's read-only execution checklist of "where to source each item from and at what price."
+
+### Naming (UI rename, internal names unchanged)
+- **Old UI:** "Purchase Requests" (the market investigation workflow built around `PurchaseRequest` + `PurchaseRequestItem` + `PurchaseRequestItemSupplier`)
+- **New UI for that same feature:** "Market Investigation" — routes moved via `git mv` to `src/app/dashboard/market-investigation/`
+- **New UI feature:** "Purchase Requests" (the procurement execution checklist, built on the new `ProcurementOrder` model) — routes under `src/app/dashboard/purchase-requests/`
+
+Internal model names stay `PurchaseRequest*` — renaming would force a destructive migration and 50+ TS file edits for zero user-visible benefit. Mirrors the existing `CommercialProposal` ↔ "Bon d'Achat" precedent: UI label and internal name can legitimately diverge after rebrand. Encapsulation in practice — presentation layer rebrand without disturbing domain/data layers.
+
+### Schema (migration `20260521220345_add_procurement_orders`, additive only)
+```
+ProcurementOrder {
+  id                String   @id @default(cuid())
+  orderId           String   @unique → ClientOrder
+  isCompleted       Boolean  @default(false)
+  completedAt       DateTime?
+  completedById     String?  → User
+  createdAt         DateTime @default(now())
+  lines             ProcurementOrderLine[]
+  @@index([isCompleted])
+}
+
+ProcurementOrderLine {
+  id                    String   @id @default(cuid())
+  procurementOrderId    String   → ProcurementOrder (CASCADE)
+  productCode           String
+  productName           String
+  sourceKind            AllocationSourceKind  // STOCK | SUPPLIER (reuses existing enum)
+  supplierId            String?  → Supplier   // NULL when sourceKind = STOCK
+  supplierNameSnapshot  String?              // denormalized; survives supplier soft-delete
+  quantity              Int
+  unitPrice             Decimal  @db.Decimal(12, 2)
+  totalPrice            Decimal  @db.Decimal(12, 2)  // pre-computed: quantity * unitPrice
+  createdAt             DateTime @default(now())
+  @@index([procurementOrderId])
+}
+```
+
+**No lifecycle enum** — just `isCompleted` boolean. Deliberate simplification: Purchasing either has procured everything or hasn't. Multi-value enum would be premature complexity for the actual workflow.
+
+`NotificationType` enum extended with `NEW_PROCUREMENT_ORDER` (clean `ALTER TYPE ADD VALUE`, no DROP+RECREATE needed).
+
+Back-relations added: `ClientOrder.procurementOrder` (optional), `User.procurementOrdersCompleted`, `Supplier.procurementOrderLines`.
+
+### Auto-generation trigger (Confirm only — NEVER Dismiss)
+
+Extended `POST /api/orders/[orderId]/confirm`:
+1. Existing logic (order status flip + PR cascade) — unchanged
+2. **Inside same transaction:** `ProcurementOrderService.generateFromConfirmedOrder(orderId, tx)` snapshots ALL `OrderItemAllocation` rows for the order (both STOCK and SUPPLIER kinds) into PO lines. Returns null if no allocations exist (edge case — confirmed order with no Decision section work).
+3. **Outside transaction (Bulkhead try/catch):** if PO was created, broadcast `NEW_PROCUREMENT_ORDER` notification to all `PURCHASING_TEAM` users with `linkUrl: /dashboard/purchase-requests/${poId}`. Failed notification must never roll back a confirmed order — same pattern as StockSyncService failure isolation in order creation.
+
+Dismiss does NOT trigger PO generation — dismissed orders need no procurement.
+
+### Domain service (`src/domain/services/ProcurementOrderService.ts`)
+Single method: `generateFromConfirmedOrder(orderId, tx)`.
+- Accepts a Prisma transaction client (composes into existing confirm tx)
+- Guards against duplicate POs (defensive — `orderId` is `@unique` so duplicate create would throw, explicit check clearer)
+- Snapshots both STOCK and SUPPLIER kinds — Purchasing sees the **full sourcing picture**, not just the supplier portion
+- `unitPrice.mul(quantity)` for exact Decimal arithmetic on `totalPrice` (no float drift)
+- Captures `supplierNameSnapshot` for SUPPLIER lines so the name survives if the supplier is later soft-deleted
+
+### Mark as Completed (silent — no notification)
+**`POST /api/procurement-orders/[poId]/complete`** (PURCHASING_TEAM + ADMIN):
+- Auth + role guard via `requireRole`
+- 404 if PO not found
+- **409 Conflict** if already completed (idempotency guard against double-submit races)
+- Else: `isCompleted = true`, `completedAt = now`, `completedById = session.user.id`
+- **NO notification fires** — silent completion per spec
+
+**`MarkCompletedButton.tsx`** (client component):
+- AlertDialog confirmation: "This will move the request to the history. You will not be able to re-open it."
+- Uses `@base-ui` `render={}` pattern (NOT `asChild`/Slot — same constraint as everywhere else)
+- Mirrors `DeleteSupplierButton`'s open-state idiom with guard against mid-request dismissal
+- On success: `router.refresh()` re-renders the server component (button disappears, "Completed by" badge replaces it)
+
+**Defense in depth idempotency:** UI removes button after completion + API returns 409 on already-completed. Two layers at the layer boundary — UI prevents normal path, API prevents race-condition path.
+
+### UI (PURCHASING_TEAM + ADMIN only; Sales has no entry point)
+- **`/dashboard/purchase-requests`** — active POs list. Cols: Client | Order confirmed date | Line items count | Distinct supplier count badge | View. "View History" button top-right.
+- **`/dashboard/purchase-requests/[poId]`** — detail page. Layout:
+  - Context-aware back link (`?from=history` returns to History, otherwise to active list)
+  - Order Context card (client name, email, phone, confirmed date)
+  - **STOCK section** (if any STOCK lines): "From Stock (Djawahir)" card with Informational badge. Table cols: Code|Name|Qty|Unit price|Total. Subtotal row.
+  - **"Suppliers to contact" header** (if any SUPPLIER lines)
+  - **One card per supplier:** name + Wilaya badge + contact info (phone, email). Soft-deleted suppliers show "Supplier deleted" badge but lines stay visible via `supplierNameSnapshot`. Table cols: Code|Name|Qty|Unit price|Total. Subtotal row.
+  - **Grand total card** at bottom
+  - **"Mark as Completed" button** (or "Completed on [date] by [name]" badge if already completed)
+- **`/dashboard/purchase-requests/history`** — completed POs list. Cols: Client | Completed date | Completed by | Lines count | View (with `?from=history`).
+
+Pure Server Components except for `MarkCompletedButton.tsx` (small Client Component island for AlertDialog + fetch + router.refresh).
+
+Grouping logic on the detail page: STOCK lines collected first into a single informational section, then SUPPLIER lines grouped by `supplierId` (falling back to `supplierNameSnapshot` as the grouping key when the supplier was soft-deleted post-confirm — Memento pattern's deferred consequence).
+
+### Sidebar (Purchasing+Admin nav)
+Workflow ordering: "Market Investigation" → "Purchase Requests" → "Suppliers" → "Catalog". Investigation happens first (find suppliers and prices), then procurement (execute the buying). Both have a history sub-link.
+
+### Architectural decisions (defense framing)
+- **Memento (GoF):** PO is an immutable snapshot of `OrderItemAllocation` rows. Justifies the denormalized `supplierNameSnapshot` field (survives supplier soft-delete) and the pre-computed `totalPrice` (avoids re-multiplication at every render).
+- **Information Expert (GRASP):** `ProcurementOrderService` owns allocation-to-PO mapping because it has the data. Route handler stays a thin Controller.
+- **Bulkhead:** Notification dispatch outside the tx in try/catch — failed notification cannot roll back a confirmed order.
+- **Discriminator reuse:** `AllocationSourceKind` enum is shared between `OrderItemAllocation` (Sales' decision layer) and `ProcurementOrderLine` (Purchasing's execution layer). Reuse signals semantic continuity across universes.
+- **Cost-vs-display arithmetic boundary:** Prisma Decimal `.mul()` on server during PO generation (exact, no drift); JS `Number()` summation at UI render time (cheap, defensible because per-line totals are pre-computed server-side and within double mantissa precision at realistic order magnitudes).
+- **No-lifecycle simplification:** Only `isCompleted` boolean, not a multi-value enum. Deliberate match between schema vocabulary and actual workflow.
+- **UI-only rename precedent:** Internal `PurchaseRequest*` names preserved while UI rebrands to "Market Investigation". Same pattern as `CommercialProposal` → "Bon d'Achat".
+
+### Where it lives
+- `src/domain/services/ProcurementOrderService.ts` — generation logic (composed into confirm tx)
+- `src/app/api/orders/[orderId]/confirm/route.ts` — extended with PO generation + notification dispatch
+- `src/app/api/procurement-orders/[poId]/complete/route.ts` — Mark Completed endpoint with 409 idempotency
+- `src/app/dashboard/purchase-requests/page.tsx` — active list
+- `src/app/dashboard/purchase-requests/[poId]/page.tsx` — detail (Server Component)
+- `src/app/dashboard/purchase-requests/[poId]/MarkCompletedButton.tsx` — client component
+- `src/app/dashboard/purchase-requests/history/page.tsx` — history
+- `src/app/dashboard/market-investigation/**` — old "Purchase Requests" pages, renamed in place via `git mv` (history preserved)
+- `src/components/dashboard/sidebar.tsx` — Market Investigation + Purchase Requests entries with history sub-links
+- `prisma/schema.prisma` — `ProcurementOrder` + `ProcurementOrderLine` models, `NotificationType.NEW_PROCUREMENT_ORDER`
 
 ## Commercial Documents (Day 5 — F1, F1.1, F1.2)
 
@@ -263,9 +384,15 @@ Two new enums:
 - 500-row hard cap with notice when hit
 - The page absorbed what was originally a separate "Supplier Research" route (deleted Day 5); the unified flow is "pick a product → table filters to it → suppliers naturally rank by inline score"
 
-## Notifications (Day 5 — F3)
+## Notifications (Day 5 — F3, extended Session 3)
 
 `/dashboard/notifications` is role-aware:
+
+### Notification types (4)
+- `MISSING_ITEMS` — sent to all PURCHASING_TEAM when Sales pushes items (links to the Market Investigation detail page)
+- `STOCK_CONFIRMED` — sent to the originating SALES user when Purchasing submits an investigation (links to the order detail page)
+- `NEW_PROCUREMENT_ORDER` — sent to all PURCHASING_TEAM when Sales confirms an order with allocations (links to the new Purchase Request detail page at `/dashboard/purchase-requests/[poId]`)
+- `GENERIC` — reserved for future use; no current call sites
 
 ### SALES / PURCHASING_TEAM
 - Sees own notifications only (`recipientId = session.user.id`)
@@ -385,7 +512,8 @@ Run `npm run build` (or at minimum `tsc --noEmit`) and fix type errors before de
 - `PATCH /api/orders/[id]/items` inlines its own classification rather than calling `StockCheckService.checkOrder`. The Day-5 UNKNOWN bug fix touched both copies; future change should consolidate.
 - The Catalog combobox does NOT cascade sub-category options based on selected category (would require client JS in the filter form); sub-categories shown as a flat alphabetized list. Documented inline.
 - The Catalog page duplicates the `SupplierRankingService` formula locally for inline score display. Acceptable for now; v2 could extract a shared helper.
-- Supplier popover in `PRInvestigationClient.tsx` could show Wilaya + first Type from V2 fields, but requires touching `/api/suppliers/rank` and the PR detail page Server Component to plumb the metadata through. Skipped during Day 5 V2 Step 2 due to file-allowlist discipline.
+- Session 3 PO feature: use case diagram in the defense binder does not yet include `ExecuteProcurement` as a Purchasing actor use case. Advisor approved the scope expansion; the diagram should reflect it before the defense binder is finalized.
+- "PR Status" column header on the Market Investigation history page still says "PR Status" referring to the internal `PurchaseRequestStatus` enum values (RESOLVED, CONFIRMED_BY_SALES, etc.). Consider renaming to just "Status" for full UI consistency with the rebrand. Cosmetic only.
 
 ## Known auth limitations deferred (post-defense)
 - JWT staleness: a deactivated user keeps their session valid until JWT expiry. Real-time session invalidation would require a token blacklist or shorter JWT lifetime + DB check on each request. Documented inline in `src/lib/auth.ts`.

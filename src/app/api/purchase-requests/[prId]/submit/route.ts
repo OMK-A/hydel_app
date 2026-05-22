@@ -4,9 +4,10 @@
 // PURCHASING_CONFIRMED, then fires a STOCK_CONFIRMED notification to
 // the original Sales user.
 //
-// DEFENSE: this is the irreversible side of the workflow. Once
-// submitted, every field that was editable becomes frozen — the
-// service layer enforces that subsequent edits return 400.
+// DEFENSE: foundStatus is auto-derived from supplier quantities rather
+// than accepted from the client. Zero suppliers → NOT_FOUND; total
+// confirmed qty >= quantityNeeded → FOUND; otherwise PARTIAL. This
+// guarantees the status always reflects sourcing reality.
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
@@ -17,13 +18,12 @@ const SupplierSchema = z.object({
   supplierId: z.string().min(1),
   confirmedPrice: z.number().positive(),
   confirmedQuantity: z.number().int().positive(),
-  confirmedDeliveryDays: z.number().int().positive().nullable(),
+  confirmedPriceValidUntil: z.coerce.date().nullable().optional(),
   supplierNote: z.string().nullable(),
 });
 
 const ItemSchema = z.object({
-  itemId: z.string().min(1),
-  foundStatus: z.enum(["FOUND", "NOT_FOUND", "PARTIAL"]).nullable(),
+  purchaseRequestItemId: z.string().min(1),
   purchasingNote: z.string().nullable(),
   suppliers: z.array(SupplierSchema),
 });
@@ -87,20 +87,16 @@ export async function POST(req: Request, ctx: Ctx) {
     );
   }
 
-  // Defense-in-depth: every itemId in the payload must belong to this PR.
-  // The page only renders this PR's items, so a cross-PR id would be a
-  // client bug or a tamper attempt — fail closed either way.
+  // Defense-in-depth: every item id in the payload must belong to this PR.
   const knownItemIds = new Set(pr.items.map((i) => i.id));
   for (const it of parsed.data.items) {
-    if (!knownItemIds.has(it.itemId)) {
+    if (!knownItemIds.has(it.purchaseRequestItemId)) {
       return NextResponse.json(
-        { error: `Item ${it.itemId} does not belong to PR ${prId}` },
+        { error: `Item ${it.purchaseRequestItemId} does not belong to PR ${prId}` },
         { status: 400 }
       );
     }
   }
-  // And every PR item must appear in the payload — submitting a partial
-  // batch would silently leave items un-investigated when the PR closes.
   if (parsed.data.items.length !== pr.items.length) {
     return NextResponse.json(
       {
@@ -114,31 +110,47 @@ export async function POST(req: Request, ctx: Ctx) {
 
   try {
     await prisma.$transaction(async (tx) => {
-      // 1. Per-item: replace foundStatus + purchasingNote, then wipe and
-      //    re-create the supplier rows. Replace-strategy is simpler than
-      //    diffing — investigation submission is rare and the row count
-      //    per item is small (handful of suppliers).
+      // 1. Per-item: auto-derive foundStatus from supplier quantities, freeze
+      //    purchasingNote, then wipe and re-create supplier rows.
       for (const draft of parsed.data.items) {
+        // Fetch quantityNeeded so we can compute foundStatus server-side.
+        const prItem = await tx.purchaseRequestItem.findUniqueOrThrow({
+          where: { id: draft.purchaseRequestItemId },
+          select: { quantityNeeded: true },
+        });
+
+        let foundStatus: "FOUND" | "NOT_FOUND" | "PARTIAL";
+        if (draft.suppliers.length === 0) {
+          foundStatus = "NOT_FOUND";
+        } else {
+          const totalConfirmed = draft.suppliers.reduce(
+            (sum, s) => sum + s.confirmedQuantity,
+            0
+          );
+          foundStatus =
+            totalConfirmed >= prItem.quantityNeeded ? "FOUND" : "PARTIAL";
+        }
+
         await tx.purchaseRequestItem.update({
-          where: { id: draft.itemId },
+          where: { id: draft.purchaseRequestItemId },
           data: {
-            foundStatus: draft.foundStatus,
+            foundStatus,
             purchasingNote: draft.purchasingNote,
           },
         });
         await tx.purchaseRequestItemSupplier.deleteMany({
-          where: { purchaseRequestItemId: draft.itemId },
+          where: { purchaseRequestItemId: draft.purchaseRequestItemId },
         });
         if (draft.suppliers.length > 0) {
           await tx.purchaseRequestItemSupplier.createMany({
             data: draft.suppliers.map((s) => ({
-              purchaseRequestItemId: draft.itemId,
+              purchaseRequestItemId: draft.purchaseRequestItemId,
               supplierId: s.supplierId,
               // Decimal accepts a string; toFixed(2) keeps precision
               // consistent with SupplierProduct / StockSnapshot prices.
               confirmedPrice: s.confirmedPrice.toFixed(2),
               confirmedQuantity: s.confirmedQuantity,
-              confirmedDeliveryDays: s.confirmedDeliveryDays,
+              confirmedPriceValidUntil: s.confirmedPriceValidUntil ?? null,
               supplierNote: s.supplierNote,
             })),
           });
@@ -155,11 +167,7 @@ export async function POST(req: Request, ctx: Ctx) {
         },
       });
 
-      // 3. Advance the order's workflow status. Only nudge from
-      //    AWAITING_PURCHASING; if it's already further along (e.g.,
-      //    PROPOSAL_SENT after a previous investigation closed) we leave
-      //    it alone — this is the first such PR closing for the order
-      //    in normal flow, but defending against drift is cheap.
+      // 3. Advance the order's workflow status.
       await tx.clientOrder.update({
         where: { id: pr.order.id },
         data: { status: "PURCHASING_CONFIRMED" },
@@ -176,9 +184,8 @@ export async function POST(req: Request, ctx: Ctx) {
     );
   }
 
-  // Notify Sales OUTSIDE the transaction. Bulkhead: a notification
-  // failure must not roll back the submitted investigation. Worst case:
-  // the PR is correctly closed and Sales sees it on their next refresh.
+  // Notify Sales OUTSIDE the transaction — notification failure must not
+  // roll back the submitted investigation.
   try {
     await NotificationService.notifyUser(pr.order.createdById, {
       type: "STOCK_CONFIRMED",

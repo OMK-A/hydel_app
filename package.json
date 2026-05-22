@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "seed:supplier-products": "tsx scripts/seed-supplier-products-from-csv.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

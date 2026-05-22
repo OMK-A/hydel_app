@@ -62,8 +62,7 @@ import {
   foundStatusBadgeVariant,
   itemStatusBadgeVariant,
 } from "@/lib/order-status";
-import { formatDZD } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { formatDZD, formatDateISO } from "@/lib/format";
 
 // ──────────────────────────────────────────────────────────────────────────
 // Types
@@ -78,9 +77,10 @@ export type DetailPRItemSupplier = {
   supplierPaymentFlexibilityScore: number;
   supplierAvailabilityScore: number;
   supplierCustomerServiceScore: number;
+  supplierWorkedWithBefore: boolean;
   confirmedPrice: number;
   confirmedQuantity: number;
-  confirmedDeliveryDays: number | null;
+  confirmedPriceValidUntil: string | null;
   supplierNote: string | null;
 };
 
@@ -143,6 +143,7 @@ type SupplierMetadata = {
   paymentFlexibilityScore: number;
   availabilityScore: number;
   customerServiceScore: number;
+  workedWithBefore: boolean;
 };
 
 type SupplierDraft = {
@@ -156,12 +157,11 @@ type SupplierDraft = {
   metadata: SupplierMetadata;
   confirmedPrice: string;
   confirmedQuantity: string;
-  confirmedDeliveryDays: string;
+  confirmedPriceValidUntil: string;
   supplierNote: string;
 };
 
 type ItemDraft = {
-  foundStatus: "" | ItemFoundStatus;
   purchasingNote: string;
   suppliers: SupplierDraft[];
 };
@@ -174,7 +174,6 @@ function initialItemDrafts(items: DetailPRItem[]): Record<string, ItemDraft> {
   const out: Record<string, ItemDraft> = {};
   for (const it of items) {
     out[it.id] = {
-      foundStatus: it.foundStatus ?? "",
       purchasingNote: it.purchasingNote ?? "",
       suppliers: it.suppliers.map((s) => ({
         draftKey: s.id,
@@ -186,13 +185,13 @@ function initialItemDrafts(items: DetailPRItem[]): Record<string, ItemDraft> {
           paymentFlexibilityScore: s.supplierPaymentFlexibilityScore,
           availabilityScore: s.supplierAvailabilityScore,
           customerServiceScore: s.supplierCustomerServiceScore,
+          workedWithBefore: s.supplierWorkedWithBefore,
         },
         confirmedPrice: String(s.confirmedPrice),
         confirmedQuantity: String(s.confirmedQuantity),
-        confirmedDeliveryDays:
-          s.confirmedDeliveryDays === null
-            ? ""
-            : String(s.confirmedDeliveryDays),
+        confirmedPriceValidUntil: s.confirmedPriceValidUntil
+          ? s.confirmedPriceValidUntil.slice(0, 10)
+          : "",
         supplierNote: s.supplierNote ?? "",
       })),
     };
@@ -253,10 +252,7 @@ export function PRInvestigationClient({
         metadata: picked.metadata,
         confirmedPrice: String(picked.unitPrice),
         confirmedQuantity: "",
-        // Delivery days deliberately left empty — Purchasing should
-        // confirm the actual delivery commitment per investigation,
-        // not rely on the catalog's nominal value.
-        confirmedDeliveryDays: "",
+        confirmedPriceValidUntil: "",
         supplierNote: "",
       };
       return {
@@ -295,9 +291,6 @@ export function PRInvestigationClient({
   function validate(): string | null {
     for (const it of items) {
       const draft = itemDrafts[it.id];
-      if (draft.foundStatus === "") {
-        return `Set a found status for ${it.productCode}.`;
-      }
       for (const s of draft.suppliers) {
         const price = Number(s.confirmedPrice);
         if (!Number.isFinite(price) || price <= 0) {
@@ -306,12 +299,6 @@ export function PRInvestigationClient({
         const qty = Number(s.confirmedQuantity);
         if (!Number.isInteger(qty) || qty <= 0) {
           return `Supplier "${s.supplierName}" on ${it.productCode}: quantity must be a positive integer.`;
-        }
-        if (s.confirmedDeliveryDays.trim() !== "") {
-          const days = Number(s.confirmedDeliveryDays);
-          if (!Number.isInteger(days) || days <= 0) {
-            return `Supplier "${s.supplierName}" on ${it.productCode}: delivery days must be a positive integer (or empty).`;
-          }
         }
       }
     }
@@ -325,19 +312,17 @@ export function PRInvestigationClient({
       items: items.map((it) => {
         const draft = itemDrafts[it.id];
         return {
-          itemId: it.id,
-          foundStatus:
-            draft.foundStatus === "" ? null : (draft.foundStatus as ItemFoundStatus),
+          purchaseRequestItemId: it.id,
           purchasingNote:
             draft.purchasingNote.trim() === "" ? null : draft.purchasingNote,
           suppliers: draft.suppliers.map((s) => ({
             supplierId: s.supplierId,
             confirmedPrice: Number(s.confirmedPrice),
             confirmedQuantity: Number(s.confirmedQuantity),
-            confirmedDeliveryDays:
-              s.confirmedDeliveryDays.trim() === ""
+            confirmedPriceValidUntil:
+              s.confirmedPriceValidUntil.trim() === ""
                 ? null
-                : Number(s.confirmedDeliveryDays),
+                : s.confirmedPriceValidUntil,
             supplierNote:
               s.supplierNote.trim() === "" ? null : s.supplierNote,
           })),
@@ -601,9 +586,10 @@ function ItemCard({
   const itemStyle = item.itemStatus
     ? itemStatusBadgeVariant(item.itemStatus)
     : null;
+  // foundStatus is auto-computed on submit; only display it in read-only mode.
   const fsStyle =
-    draft.foundStatus !== ""
-      ? foundStatusBadgeVariant(draft.foundStatus as ItemFoundStatus)
+    readOnly && item.foundStatus
+      ? foundStatusBadgeVariant(item.foundStatus)
       : null;
 
   // Per-item subtotal across all suppliers, computed live from the
@@ -640,11 +626,18 @@ function ItemCard({
               </span>
             </div>
           </div>
-          {itemStyle && (
-            <Badge variant={itemStyle.variant} className={itemStyle.className}>
-              {itemStyle.label}
-            </Badge>
-          )}
+          <div className="flex items-center gap-2">
+            {fsStyle && (
+              <Badge variant={fsStyle.variant} className={fsStyle.className}>
+                {fsStyle.label}
+              </Badge>
+            )}
+            {itemStyle && (
+              <Badge variant={itemStyle.variant} className={itemStyle.className}>
+                {itemStyle.label}
+              </Badge>
+            )}
+          </div>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -659,61 +652,26 @@ function ItemCard({
           </div>
         )}
 
-        {/* foundStatus + purchasingNote */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div className="space-y-1">
-            <Label htmlFor={`fs-${item.id}`}>Found status *</Label>
-            {readOnly ? (
-              <div>
-                {fsStyle ? (
-                  <Badge variant={fsStyle.variant} className={fsStyle.className}>
-                    {fsStyle.label}
-                  </Badge>
-                ) : (
-                  <span className="italic text-slate-400">—</span>
-                )}
-              </div>
-            ) : (
-              <select
-                id={`fs-${item.id}`}
-                value={draft.foundStatus}
-                onChange={(e) =>
-                  onUpdateItem({
-                    foundStatus: e.target.value as ItemDraft["foundStatus"],
-                  })
-                }
-                className={cn(
-                  "h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none",
-                  "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-                )}
-              >
-                <option value="">— pick one —</option>
-                <option value="FOUND">Found</option>
-                <option value="NOT_FOUND">Not found</option>
-                <option value="PARTIAL">Partial</option>
-              </select>
-            )}
-          </div>
-          <div className="space-y-1 md:col-span-2">
-            <Label htmlFor={`pn-${item.id}`}>Note to Sales (per item)</Label>
-            {readOnly ? (
-              <p className="whitespace-pre-wrap text-sm text-slate-800">
-                {draft.purchasingNote || (
-                  <span className="italic text-slate-400">No note</span>
-                )}
-              </p>
-            ) : (
-              <Textarea
-                id={`pn-${item.id}`}
-                value={draft.purchasingNote}
-                onChange={(e) =>
-                  onUpdateItem({ purchasingNote: e.target.value })
-                }
-                rows={2}
-                placeholder="Optional context Sales should know…"
-              />
-            )}
-          </div>
+        {/* purchasingNote — foundStatus is auto-computed on submit */}
+        <div className="space-y-1">
+          <Label htmlFor={`pn-${item.id}`}>Note to Sales (per item)</Label>
+          {readOnly ? (
+            <p className="whitespace-pre-wrap text-sm text-slate-800">
+              {draft.purchasingNote || (
+                <span className="italic text-slate-400">No note</span>
+              )}
+            </p>
+          ) : (
+            <Textarea
+              id={`pn-${item.id}`}
+              value={draft.purchasingNote}
+              onChange={(e) =>
+                onUpdateItem({ purchasingNote: e.target.value })
+              }
+              rows={2}
+              placeholder="Optional context Sales should know…"
+            />
+          )}
         </div>
 
         {/* Suppliers list */}
@@ -790,9 +748,9 @@ function ItemCard({
                       </div>
                       <div>
                         <dt className="text-xs uppercase text-slate-500">
-                          Delivery (days)
+                          Price valid until
                         </dt>
-                        <dd>{s.confirmedDeliveryDays || "—"}</dd>
+                        <dd>{formatDateISO(s.confirmedPriceValidUntil)}</dd>
                       </div>
                       <div>
                         <dt className="text-xs uppercase text-slate-500">
@@ -841,20 +799,17 @@ function ItemCard({
                       </div>
                       <div className="space-y-1 md:col-span-3">
                         <Label htmlFor={`d-${s.draftKey}`}>
-                          Delivery (days)
+                          Price valid until
                         </Label>
                         <Input
                           id={`d-${s.draftKey}`}
-                          type="number"
-                          step={1}
-                          min={1}
-                          value={s.confirmedDeliveryDays}
+                          type="date"
+                          value={s.confirmedPriceValidUntil}
                           onChange={(e) =>
                             onUpdateSupplier(s.draftKey, {
-                              confirmedDeliveryDays: e.target.value,
+                              confirmedPriceValidUntil: e.target.value,
                             })
                           }
-                          placeholder="optional"
                         />
                       </div>
                       <div className="space-y-1 md:col-span-3">
@@ -967,6 +922,11 @@ function SupplierInfoTooltip({
               </span>
             </div>
           </div>
+
+          <div className="text-sm">
+            <span className="font-medium">Worked with before:</span>{' '}
+            {metadata.workedWithBefore ? 'Yes' : 'No'}
+          </div>
         </div>
       </PopoverContent>
     </Popover>
@@ -990,6 +950,8 @@ type RankedSupplier = {
   paymentFlexibilityScore: number;
   availabilityScore: number;
   customerServiceScore: number;
+  workedWithBefore: boolean;
+  priceDate: string | null;
   rawScore: number;
   rank: number;
 };
@@ -1105,6 +1067,7 @@ function SupplierPicker({
                       paymentFlexibilityScore: r.paymentFlexibilityScore,
                       availabilityScore: r.availabilityScore,
                       customerServiceScore: r.customerServiceScore,
+                      workedWithBefore: r.workedWithBefore,
                     },
                   });
                   setOpen(false);
@@ -1119,8 +1082,13 @@ function SupplierPicker({
                   — <span>{r.supplierName}</span>
                 </span>
                 <span className="shrink-0 text-xs text-muted-foreground">
-                  {formatDZD(r.unitPrice)} · score{" "}
-                  {r.rawScore.toFixed(2)}
+                  {formatDZD(r.unitPrice)}
+                  {r.priceDate && (
+                    <span className="ml-1">
+                      (as of {formatDateISO(r.priceDate)})
+                    </span>
+                  )}{" "}
+                  · score {r.rawScore.toFixed(2)}
                 </span>
               </CommandItem>
             ))}

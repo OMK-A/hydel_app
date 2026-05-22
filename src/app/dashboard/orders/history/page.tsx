@@ -9,6 +9,7 @@ import {
   statusBadgeVariant,
 } from "@/lib/order-status";
 import { Badge } from "@/components/ui/badge";
+import { ReopenOrderButton } from "@/components/orders/ReopenOrderButton";
 import {
   Table,
   TableBody,
@@ -98,12 +99,17 @@ export default async function OrdersHistoryPage() {
                       {order.createdAt.toLocaleDateString()}
                     </TableCell>
                     <TableCell className="text-right">
-                      <Link
-                        href={`/dashboard/orders/${order.id}?from=history`}
-                        className="text-sm font-medium text-indigo-600 hover:underline"
-                      >
-                        View
-                      </Link>
+                      <div className="flex items-center justify-end gap-2">
+                        {user.role === "ADMIN" && (
+                          <ReopenOrderButton orderId={order.id} />
+                        )}
+                        <Link
+                          href={`/dashboard/orders/${order.id}?from=history`}
+                          className="text-sm font-medium text-indigo-600 hover:underline"
+                        >
+                          View
+                        </Link>
+                      </div>
                     </TableCell>
                   </TableRow>
                 );

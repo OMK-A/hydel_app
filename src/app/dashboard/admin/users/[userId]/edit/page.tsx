@@ -1,6 +1,5 @@
-// /dashboard/admin/users/[id]/edit — Admin updates name/email only.
-// Role is shown read-only; password reset is not in scope (deferred —
-// admin would need to re-create the user to change password).
+// /dashboard/admin/users/[id]/edit — Admin updates name, email, role,
+// and optionally password (blank = keep current).
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/rbac";
@@ -32,8 +31,8 @@ export default async function EditUserPage({ params }: PageProps) {
         </Link>
         <h1 className="text-2xl font-bold text-slate-900">Edit User</h1>
         <p className="text-sm text-slate-500">
-          Update the name or email. To change a user&apos;s role or password,
-          deactivate the account and create a new one.
+          Update name, email, role, or password. Leave the password field
+          blank to keep the current password.
         </p>
       </div>
 

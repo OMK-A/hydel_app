@@ -11,6 +11,7 @@ const SupplierProductUpdateSchema = z.object({
   productName: z.string().trim().min(1).max(300),
   unitPrice: z.number().positive(),
   deliveryTimeDays: z.number().int().positive(),
+  priceDate: z.string().nullable().optional(),
 });
 
 type Ctx = { params: Promise<{ supplierId: string; productId: string }> };
@@ -71,6 +72,9 @@ export async function PATCH(req: Request, ctx: Ctx) {
         productName: parsed.data.productName,
         unitPrice: parsed.data.unitPrice.toFixed(2),
         deliveryTimeDays: parsed.data.deliveryTimeDays,
+        priceDate: parsed.data.priceDate !== undefined
+          ? (parsed.data.priceDate ? new Date(parsed.data.priceDate) : null)
+          : undefined,
       },
     });
     return NextResponse.json(
@@ -80,6 +84,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
         productName: updated.productName,
         unitPrice: Number(updated.unitPrice),
         deliveryTimeDays: updated.deliveryTimeDays,
+        priceDate: updated.priceDate?.toISOString() ?? null,
         updatedAt: updated.updatedAt.toISOString(),
       },
       { status: 200 }

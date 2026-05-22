@@ -6,6 +6,7 @@
 //          rolls back the supplier too.
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/rbac";
 
@@ -124,13 +125,65 @@ function dedupeBy<T, K>(arr: T[], keyFn: (t: T) => K): T[] {
   return out;
 }
 
-export async function GET() {
+const VALID_TYPES = [
+  "IMPORTATEUR",
+  "FABRICANT",
+  "DISTRIBUTEUR",
+  "REVENDEUR",
+] as const;
+const VALID_STATUTS = [
+  "INTERESSANT",
+  "A_RAPPELER",
+  "A_VISITER",
+  "DEJA_AVANCE",
+] as const;
+type ValidType = (typeof VALID_TYPES)[number];
+type ValidStatut = (typeof VALID_STATUTS)[number];
+
+export async function GET(req: Request) {
   await requireRole(["PURCHASING_TEAM", "ADMIN"]);
 
+  const { searchParams } = new URL(req.url);
+  const supplierIdFilter = searchParams.get("supplierId")?.trim() || null;
+  const categoryFilter = searchParams.get("category")?.trim() || null;
+  const subCategoryFilter = searchParams.get("subCategory")?.trim() || null;
+  const wilayaFilter = searchParams.get("wilaya")?.trim() || null;
+  const workedParam = searchParams.get("worked");
+  const workedFilter =
+    workedParam === "yes" ? true : workedParam === "no" ? false : null;
+  const typeParam = searchParams.get("type")?.trim();
+  const typeFilter: ValidType | null =
+    typeParam && (VALID_TYPES as readonly string[]).includes(typeParam)
+      ? (typeParam as ValidType)
+      : null;
+  const statutParam = searchParams.get("statut")?.trim();
+  const statutFilter: ValidStatut | null =
+    statutParam && (VALID_STATUTS as readonly string[]).includes(statutParam)
+      ? (statutParam as ValidStatut)
+      : null;
+
+  const where: Prisma.SupplierWhereInput = {
+    deletedAt: null,
+    ...(supplierIdFilter ? { id: supplierIdFilter } : {}),
+    ...(wilayaFilter ? { wilaya: wilayaFilter } : {}),
+    ...(workedFilter !== null ? { workedWithBefore: workedFilter } : {}),
+    ...(typeFilter ? { types: { some: { type: typeFilter } } } : {}),
+    ...(statutFilter ? { statuts: { some: { statut: statutFilter } } } : {}),
+    ...(categoryFilter && !subCategoryFilter
+      ? { categoryCoverage: { some: { category: categoryFilter } } }
+      : {}),
+    ...(categoryFilter && subCategoryFilter
+      ? { categoryCoverage: { some: { category: categoryFilter, subCategory: subCategoryFilter } } }
+      : {}),
+  };
+
   const suppliers = await prisma.supplier.findMany({
-    where: { deletedAt: null },
+    where,
     orderBy: { name: "asc" },
-    include: { createdBy: { select: { id: true, name: true } } },
+    include: {
+      createdBy: { select: { id: true, name: true } },
+      categoryCoverage: { select: { category: true, subCategory: true } },
+    },
   });
 
   return NextResponse.json(suppliers, { status: 200 });

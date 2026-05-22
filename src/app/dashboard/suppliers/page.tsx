@@ -1,6 +1,7 @@
-// /dashboard/suppliers — Supplier directory list with V2 filters
-// (Wilaya, Type, Worked, Statut). Plain GET form for filters — no
-// client state, no JS needed; the URL is the state.
+// /dashboard/suppliers — Supplier directory list with 7 filters.
+// Server Component: reads searchParams, runs Prisma query, renders table.
+// Filter UI lives in SuppliersFilterForm (Client Component) which uses
+// router.push so this page re-runs without a full navigation.
 import Link from "next/link";
 import type {
   Prisma,
@@ -20,11 +21,14 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
+  PRODUCT_CATEGORIES,
+  PRODUCT_SUBCATEGORIES_BY_CATEGORY,
   SUPPLIER_STATUT_OPTIONS,
   SUPPLIER_TYPE_OPTIONS,
   WILAYAS,
 } from "@/lib/supplier-constants";
 import { DeleteSupplierButton } from "./DeleteSupplierButton";
+import { SuppliersFilterForm } from "./SuppliersFilterForm";
 
 const scoreFmt = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 1,
@@ -64,6 +68,9 @@ type PageProps = {
     type?: string;
     worked?: string;
     statut?: string;
+    supplierId?: string;
+    category?: string;
+    subCategory?: string;
   }>;
 };
 
@@ -71,6 +78,19 @@ export default async function SuppliersListPage({ searchParams }: PageProps) {
   await requireRole(["PURCHASING_TEAM", "ADMIN"]);
   const sp = await searchParams;
 
+  const ALL_SUBCATEGORIES = Array.from(
+    new Set(Object.values(PRODUCT_SUBCATEGORIES_BY_CATEGORY).flat())
+  ).sort();
+
+  const supplierIdFilter = sp.supplierId?.trim() || null;
+  const categoryFilter =
+    sp.category && (PRODUCT_CATEGORIES as readonly string[]).includes(sp.category)
+      ? sp.category
+      : null;
+  const subCategoryFilter =
+    sp.subCategory && ALL_SUBCATEGORIES.includes(sp.subCategory)
+      ? sp.subCategory
+      : null;
   const wilayaFilter =
     sp.wilaya && (WILAYAS as readonly string[]).includes(sp.wilaya)
       ? sp.wilaya
@@ -82,6 +102,13 @@ export default async function SuppliersListPage({ searchParams }: PageProps) {
 
   const where: Prisma.SupplierWhereInput = {
     deletedAt: null,
+    ...(supplierIdFilter ? { id: supplierIdFilter } : {}),
+    ...(categoryFilter && !subCategoryFilter
+      ? { categoryCoverage: { some: { category: categoryFilter } } }
+      : {}),
+    ...(categoryFilter && subCategoryFilter
+      ? { categoryCoverage: { some: { category: categoryFilter, subCategory: subCategoryFilter } } }
+      : {}),
     ...(wilayaFilter ? { wilaya: wilayaFilter } : {}),
     ...(workedFilter !== null ? { workedWithBefore: workedFilter } : {}),
     ...(typeFilter ? { types: { some: { type: typeFilter } } } : {}),
@@ -99,8 +126,21 @@ export default async function SuppliersListPage({ searchParams }: PageProps) {
     },
   });
 
+  // Used to pre-fill the combobox trigger on initial load when supplierId
+  // is already in the URL. The matching supplier is already in results.
+  const supplierNameForCombobox =
+    supplierIdFilter
+      ? (suppliers.find((s) => s.id === supplierIdFilter)?.name ?? "")
+      : "";
+
   const hasFilters = Boolean(
-    wilayaFilter || typeFilter || statutFilter || workedFilter !== null
+    supplierIdFilter ||
+      categoryFilter ||
+      subCategoryFilter ||
+      wilayaFilter ||
+      typeFilter ||
+      statutFilter ||
+      workedFilter !== null
   );
 
   return (
@@ -115,101 +155,18 @@ export default async function SuppliersListPage({ searchParams }: PageProps) {
         </Link>
       </div>
 
-      {/* Filters — plain GET form, no client state. */}
-      <form
-        method="get"
-        className="flex flex-wrap items-end gap-3 rounded-lg border bg-white p-3"
-      >
-        <div className="flex flex-col gap-1">
-          <label htmlFor="f-wilaya" className="text-xs text-slate-600">
-            Wilaya
-          </label>
-          <select
-            id="f-wilaya"
-            name="wilaya"
-            defaultValue={wilayaFilter ?? ""}
-            className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            <option value="">All wilayas</option>
-            {WILAYAS.map((w) => (
-              <option key={w} value={w}>
-                {w}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <label htmlFor="f-type" className="text-xs text-slate-600">
-            Type
-          </label>
-          <select
-            id="f-type"
-            name="type"
-            defaultValue={typeFilter ?? ""}
-            className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            <option value="">All types</option>
-            {SUPPLIER_TYPE_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <label htmlFor="f-worked" className="text-xs text-slate-600">
-            Worked with
-          </label>
-          <select
-            id="f-worked"
-            name="worked"
-            defaultValue={
-              workedFilter === true ? "yes" : workedFilter === false ? "no" : ""
-            }
-            className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            <option value="">All</option>
-            <option value="yes">Yes</option>
-            <option value="no">No</option>
-          </select>
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <label htmlFor="f-statut" className="text-xs text-slate-600">
-            Status
-          </label>
-          <select
-            id="f-statut"
-            name="statut"
-            defaultValue={statutFilter ?? ""}
-            className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            <option value="">All</option>
-            {SUPPLIER_STATUT_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <button
-          type="submit"
-          className={buttonVariants({ size: "sm" })}
-        >
-          Apply filters
-        </button>
-        {hasFilters && (
-          <Link
-            href="/dashboard/suppliers"
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-          >
-            Clear filters
-          </Link>
-        )}
-      </form>
+      <SuppliersFilterForm
+        initialSupplierId={supplierIdFilter}
+        initialSupplierName={supplierNameForCombobox}
+        initialCategory={categoryFilter ?? ""}
+        initialSubCategory={subCategoryFilter ?? ""}
+        initialWilaya={wilayaFilter ?? ""}
+        initialType={typeFilter ?? ""}
+        initialWorked={
+          workedFilter === true ? "yes" : workedFilter === false ? "no" : ""
+        }
+        initialStatut={statutFilter ?? ""}
+      />
 
       {suppliers.length === 0 ? (
         <div className="rounded-lg border border-dashed bg-white p-12 text-center">

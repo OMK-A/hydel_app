@@ -180,7 +180,7 @@ export const PurchaseRequestService = {
             0,
             8
           )} has ${payload.itemIds.length} new item(s) needing procurement.`,
-          linkUrl: `/dashboard/purchase-requests/${purchaseRequestId}`,
+          linkUrl: `/dashboard/market-investigation/${purchaseRequestId}`,
         }
       );
       notificationsSent = notifications.length;

@@ -11,10 +11,14 @@ import {
   confirmationBadgeVariant,
   statusBadgeVariant,
 } from "@/lib/order-status";
-import { resolveUnitPricesForOrder } from "@/domain/services/OrderPricingService";
+import {
+  resolveSellingPricesForOrder,
+  resolveOrderTotals,
+} from "@/domain/services/OrderPricingService";
 import { Badge } from "@/components/ui/badge";
 import {
   OrderDetailClient,
+  type DetailAllocation,
   type DetailItem,
   type DetailOrder,
   type DetailPR,
@@ -50,7 +54,14 @@ export default async function OrderDetailPage({
   const order = await prisma.clientOrder.findFirst({
     where: { id, deletedAt: null },
     include: {
-      items: true,
+      items: {
+        include: {
+          allocations: {
+            include: { supplier: { select: { id: true, name: true } } },
+            orderBy: { createdAt: "asc" },
+          },
+        },
+      },
       createdBy: { select: { id: true, name: true } },
       confirmedBy: { select: { id: true, name: true } },
       purchaseRequests: {
@@ -111,11 +122,54 @@ export default async function OrderDetailPage({
     salesInternalNote: item.salesInternalNote,
     salesToPurchasingNote: item.salesToPurchasingNote,
     pushedToPurchasingAt: item.pushedToPurchasingAt?.toISOString() ?? null,
+    sellingPrice:
+      item.sellingPrice === null ? null : Number(item.sellingPrice),
+    allocations: item.allocations.map(
+      (a): DetailAllocation => ({
+        id: a.id,
+        sourceKind: a.sourceKind,
+        supplierId: a.supplierId,
+        supplierName: a.supplier?.name ?? null,
+        quantity: a.quantity,
+        unitPrice: Number(a.unitPrice),
+      })
+    ),
   }));
 
-  // 3-layer resolved unit prices: Djawahir stock → weighted-avg supplier
-  // offers → null. Used to pre-fill the commercial-document form.
-  const priceMap = await resolveUnitPricesForOrder(order.id);
+  // Stock snapshot lookup for the Decision section (Sales-side allocation).
+  // Fetched per product code so the UI can show current on-hand qty + price.
+  const stockSnapshotRows = await prisma.stockSnapshot.findMany({
+    where: { productCode: { in: order.items.map((i) => i.productCode) } },
+    select: { productCode: true, quantityInStock: true, unitPrice: true },
+  });
+  const stockByCode: Record<
+    string,
+    { quantityInStock: number; unitPrice: number | null }
+  > = {};
+  for (const s of stockSnapshotRows) {
+    stockByCode[s.productCode] = {
+      quantityInStock: s.quantityInStock,
+      unitPrice: s.unitPrice === null ? null : Number(s.unitPrice),
+    };
+  }
+
+  // Selling-price resolver: sellingPrice → unitPrice → allocation avg →
+  // PR-supplier avg → null. Documents quote the client-facing SELLING price,
+  // not the internal sourcing cost.
+  const [priceMap, rawTotals] = await Promise.all([
+    resolveSellingPricesForOrder(order.id),
+    resolveOrderTotals(order.id),
+  ]);
+  const orderTotals = {
+    totalCost:
+      rawTotals.totalCost !== null ? String(rawTotals.totalCost) : null,
+    totalSelling:
+      rawTotals.totalSelling !== null ? String(rawTotals.totalSelling) : null,
+    totalMarginPercent: rawTotals.totalMarginPercent,
+    itemsContributing: rawTotals.itemsContributing,
+    itemsTotal: rawTotals.itemsTotal,
+  };
+
   const documentLines: DocumentInitialLine[] = order.items.map((item) => ({
     designation: `${item.productCode} — ${item.productName}`,
     quantite: item.quantityRequested,
@@ -140,7 +194,7 @@ export default async function OrderDetailPage({
         supplierName: s.supplier.name,
         confirmedPrice: Number(s.confirmedPrice),
         confirmedQuantity: s.confirmedQuantity,
-        confirmedDeliveryDays: s.confirmedDeliveryDays,
+        confirmedPriceValidUntil: s.confirmedPriceValidUntil?.toISOString() ?? null,
         supplierNote: s.supplierNote,
       })),
     })),
@@ -181,6 +235,8 @@ export default async function OrderDetailPage({
         documentLines={documentLines}
         currentUserId={user.id}
         currentUserRole={user.role}
+        stockByCode={stockByCode}
+        totals={orderTotals}
       />
     </div>
   );

@@ -19,6 +19,11 @@ const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   ],
   PURCHASING_TEAM: [
     { label: "Dashboard", href: "/dashboard" },
+    { label: "Market Investigation", href: "/dashboard/market-investigation" },
+    {
+      label: "Investigation History",
+      href: "/dashboard/market-investigation/history",
+    },
     { label: "Purchase Requests", href: "/dashboard/purchase-requests" },
     {
       label: "PR History",
@@ -32,6 +37,11 @@ const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { label: "Dashboard", href: "/dashboard" },
     { label: "Orders", href: "/dashboard/orders" },
     { label: "Order History", href: "/dashboard/orders/history" },
+    { label: "Market Investigation", href: "/dashboard/market-investigation" },
+    {
+      label: "Investigation History",
+      href: "/dashboard/market-investigation/history",
+    },
     { label: "Purchase Requests", href: "/dashboard/purchase-requests" },
     {
       label: "PR History",

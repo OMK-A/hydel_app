@@ -69,6 +69,7 @@ enum NotificationType {
   STOCK_CONFIRMED
   NEW_ASSIGNMENT
   GENERIC
+  NEW_PROCUREMENT_ORDER
 }
 
 enum OrderConfirmationStatus {
@@ -98,6 +99,13 @@ enum SupplierStatut {
   DEJA_AVANCE
 }
 
+// F5.5 Sales-side allocation: did the quantity come from on-hand stock
+// or from a supplier secured by Purchasing?
+enum AllocationSourceKind {
+  STOCK
+  SUPPLIER
+}
+
 // User accounts. No self-registration: Admin creates everyone via
 // /dashboard/admin/users. role is set at creation and not editable
 // after — see UserForm.tsx. isActive is checked at NextAuth
@@ -120,6 +128,7 @@ model User {
   notifications       Notification[]
   proformasGenerated  ProformaInvoice[]
   proposalsGenerated  CommercialProposal[]
+  procurementOrdersCompleted ProcurementOrder[]
 }
 
 // ClientOrder — the central workflow entity. Carries TWO independent
@@ -151,6 +160,7 @@ model ClientOrder {
   purchaseRequests   PurchaseRequest[]
   proposal           CommercialProposal?
   proforma           ProformaInvoice?
+  procurementOrder   ProcurementOrder?
 }
 
 // OrderItem — one row per line on an order. status is the
@@ -168,13 +178,35 @@ model OrderItem {
   productName        String
   quantityRequested  Int
   quantityAvailable  Int         @default(0)
-  unitPrice          Decimal?    @db.Decimal(12, 2)
+  unitPrice          Decimal?    @db.Decimal(12, 2)   // cost price (from Djawahir)
+  sellingPrice       Decimal?    @db.Decimal(12, 2)   // F5.5 — what HYDEL charges the client
   status             ItemStatus  @default(MISSING)
 
   salesInternalNote        String?
   salesToPurchasingNote    String?
   pushedToPurchasingAt     DateTime?
   previousStatus           ItemStatus?
+
+  allocations OrderItemAllocation[]
+}
+
+// OrderItemAllocation — F5.5 Sales-side decision: how many units from
+// which source at what price. One row per source (STOCK or SUPPLIER).
+// Multiple rows per OrderItem to support mixed sourcing.
+model OrderItemAllocation {
+  id            String               @id @default(cuid())
+  orderItemId   String
+  orderItem     OrderItem            @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  sourceKind    AllocationSourceKind
+  supplierId    String?              // null when sourceKind = STOCK
+  supplier      Supplier?            @relation(fields: [supplierId], references: [id])
+  quantity      Int
+  unitPrice     Decimal              @db.Decimal(12, 2)
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  @@index([orderItemId])
+  @@index([supplierId])
 }
 
 // Records one CSV import from Djawahir — audit trail of stock checks
@@ -245,6 +277,9 @@ model Supplier {
   statuts            SupplierStatutAssignment[]
   brandCoverage      SupplierBrandCoverage[]
   categoryCoverage   SupplierCategoryCoverage[]
+
+  allocations           OrderItemAllocation[]
+  procurementOrderLines ProcurementOrderLine[]
 }
 
 // SupplierProduct — one row per (supplier, productCode) offer. Many
@@ -259,6 +294,7 @@ model SupplierProduct {
   productName      String
   unitPrice        Decimal  @db.Decimal(12, 2) // criterion 3 (price)
   deliveryTimeDays Int      @default(7)
+  priceDate        DateTime? // when this price was quoted/confirmed by supplier
   updatedAt        DateTime @updatedAt
 
   @@index([productCode])
@@ -314,7 +350,7 @@ model PurchaseRequestItemSupplier {
   supplier                 Supplier            @relation(fields: [supplierId], references: [id])
   confirmedPrice           Decimal             @db.Decimal(12, 2)
   confirmedQuantity        Int
-  confirmedDeliveryDays    Int?
+  confirmedPriceValidUntil DateTime?
   supplierNote             String?
   createdAt                DateTime            @default(now())
 
@@ -427,4 +463,52 @@ model SupplierCategoryCoverage {
   @@unique([supplierId, category, subCategory])
   @@index([supplierId])
   @@index([category, subCategory])
+}
+
+// ============================================================
+// PROCUREMENT ORDERS — auto-generated snapshot of Sales' Decision section
+// allocations when an order is confirmed. Read-only execution checklist
+// for Purchasing. No lifecycle — just isCompleted boolean.
+// ============================================================
+
+model ProcurementOrder {
+  id            String   @id @default(cuid())
+  orderId       String   @unique
+  order         ClientOrder @relation(fields: [orderId], references: [id])
+
+  isCompleted   Boolean  @default(false)
+  completedAt   DateTime?
+  completedById String?
+  completedBy   User?    @relation(fields: [completedById], references: [id])
+
+  createdAt     DateTime @default(now())
+
+  lines ProcurementOrderLine[]
+
+  @@index([isCompleted])
+}
+
+model ProcurementOrderLine {
+  id                  String @id @default(cuid())
+  procurementOrderId  String
+  procurementOrder    ProcurementOrder @relation(fields: [procurementOrderId], references: [id], onDelete: Cascade)
+
+  // Snapshot from OrderItemAllocation at confirm time (immutable)
+  productCode    String
+  productName    String
+
+  sourceKind     AllocationSourceKind  // STOCK | SUPPLIER (reuses existing enum)
+
+  // Supplier fields — NULL when sourceKind = STOCK
+  supplierId           String?
+  supplier             Supplier? @relation(fields: [supplierId], references: [id])
+  supplierNameSnapshot String?   // denormalized in case supplier is later soft-deleted
+
+  quantity       Int
+  unitPrice      Decimal  @db.Decimal(12, 2)
+  totalPrice     Decimal  @db.Decimal(12, 2)  // pre-computed: quantity * unitPrice
+
+  createdAt      DateTime @default(now())
+
+  @@index([procurementOrderId])
 }

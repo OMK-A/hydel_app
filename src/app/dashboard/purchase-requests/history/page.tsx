@@ -1,14 +1,8 @@
-// /dashboard/purchase-requests/history — terminal-status PRs. Read-
-// only; the existing PR detail page renders read-only mode for these
-// statuses via TERMINAL_STATUSES guard.
+// /dashboard/purchase-requests/history — completed POs. Read-only.
 import Link from "next/link";
 import { requireRole } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
-import {
-  confirmationBadgeVariant,
-  prStatusBadgeVariant,
-} from "@/lib/order-status";
-import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -17,117 +11,96 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { buttonVariants } from "@/components/ui/button";
+import { formatDateISO } from "@/lib/format";
 
 export default async function PurchaseRequestsHistoryPage() {
   await requireRole(["PURCHASING_TEAM", "ADMIN"]);
 
-  // Terminal-status PRs only. RESOLVED is the natural completion (Purchasing
-  // submitted investigation); CONFIRMED_BY_SALES and DISMISSED_BY_SALES are
-  // cascade-closed when Sales confirms or dismisses the parent order.
-  const prs = await prisma.purchaseRequest.findMany({
-    where: {
-      status: { in: ["RESOLVED", "CONFIRMED_BY_SALES", "DISMISSED_BY_SALES"] },
-    },
+  const orders = await prisma.procurementOrder.findMany({
+    where: { isCompleted: true },
+    orderBy: { completedAt: "desc" },
     include: {
-      requestedBy: { select: { id: true, name: true } },
       order: {
-        select: {
-          id: true,
-          clientName: true,
-          confirmationStatus: true,
-          createdBy: { select: { id: true, name: true } },
-        },
+        select: { clientName: true },
       },
-      _count: { select: { items: true } },
+      completedBy: {
+        select: { name: true },
+      },
+      _count: {
+        select: { lines: true },
+      },
     },
-    orderBy: { investigationDoneAt: "desc" },
-    take: 100,
   });
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-bold text-slate-900">
-          Historique des Purchase Requests
-        </h1>
-        <p className="text-sm text-slate-500">
-          PRs résolues, confirmées par Sales ou rejetées par Sales. Lecture
-          seule.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-bold text-slate-900">
+            Purchase Request History
+          </h1>
+          <p className="text-sm text-slate-500">
+            Completed procurement requests.
+          </p>
+        </div>
+        <Link
+          href="/dashboard/purchase-requests"
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+        >
+          ← Back to Active
+        </Link>
       </div>
 
-      {prs.length === 0 ? (
-        <div className="rounded-lg border border-dashed bg-white p-12 text-center">
-          <p className="text-slate-600">Aucune PR dans l&apos;historique.</p>
-        </div>
-      ) : (
-        <div className="rounded-lg border bg-white">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Order Client</TableHead>
-                <TableHead>Created By (Sales)</TableHead>
-                <TableHead className="text-right">Items</TableHead>
-                <TableHead>PR Status</TableHead>
-                <TableHead>Investigation Done At</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {prs.map((pr) => {
-                const prStyle = prStatusBadgeVariant(pr.status);
-                const orderStyle = confirmationBadgeVariant(
-                  pr.order.confirmationStatus
-                );
-                return (
-                  <TableRow key={pr.id}>
-                    <TableCell>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-medium">
-                          {pr.order.clientName}
-                        </span>
-                        <Badge
-                          variant={orderStyle.variant}
-                          className={orderStyle.className}
-                        >
-                          {orderStyle.label}
-                        </Badge>
-                      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Completed</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {orders.length === 0 ? (
+            <p className="py-8 text-center text-slate-500">
+              No completed purchase requests yet.
+            </p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Client</TableHead>
+                  <TableHead>Completed</TableHead>
+                  <TableHead>Completed by</TableHead>
+                  <TableHead className="text-center">Lines</TableHead>
+                  <TableHead className="text-right">Action</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {orders.map((po) => (
+                  <TableRow key={po.id}>
+                    <TableCell className="font-medium">
+                      {po.order.clientName}
                     </TableCell>
-                    <TableCell className="text-slate-600">
-                      {pr.order.createdBy.name}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      {pr._count.items}
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={prStyle.variant}
-                        className={prStyle.className}
-                      >
-                        {prStyle.label}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-slate-600">
-                      {pr.investigationDoneAt
-                        ? pr.investigationDoneAt.toLocaleString()
-                        : "—"}
+                    <TableCell>{formatDateISO(po.completedAt)}</TableCell>
+                    <TableCell>{po.completedBy?.name ?? "—"}</TableCell>
+                    <TableCell className="text-center">
+                      {po._count.lines}
                     </TableCell>
                     <TableCell className="text-right">
                       <Link
-                        href={`/dashboard/purchase-requests/${pr.id}?from=history`}
-                        className="text-sm font-medium text-indigo-600 hover:underline"
+                        href={`/dashboard/purchase-requests/${po.id}?from=history`}
+                        className={buttonVariants({
+                          variant: "outline",
+                          size: "sm",
+                        })}
                       >
                         View
                       </Link>
                     </TableCell>
                   </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

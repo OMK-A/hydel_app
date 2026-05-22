@@ -81,7 +81,7 @@ export function CommercialDocumentDialog({
   const router = useRouter();
 
   const titleText =
-    documentType === "proposal" ? "Bon d'Achat" : "Facture Pro-forma";
+    documentType === "proposal" ? "Purchase Voucher" : "Proforma Invoice";
 
   const [clientName, setClientName] = useState(initialClient.name);
   const [clientPhone, setClientPhone] = useState(initialClient.phone ?? "");
@@ -178,11 +178,11 @@ export function CommercialDocumentDialog({
     setError(null);
 
     if (!clientName.trim()) {
-      setError("Le nom du client est requis.");
+      setError("Client name is required.");
       return;
     }
     if (lines.length === 0) {
-      setError("Au moins une ligne est requise.");
+      setError("At least one line is required.");
       return;
     }
     // Bon d'Achat is a purchase commitment, not a time-bound offer —
@@ -196,7 +196,7 @@ export function CommercialDocumentDialog({
         parsed <= 0 ||
         !Number.isInteger(parsed)
       ) {
-        setError("La durée de validité doit être un entier positif.");
+        setError("Validity must be a positive integer number of days.");
         return;
       }
       days = parsed;
@@ -210,19 +210,19 @@ export function CommercialDocumentDialog({
     for (const l of lines) {
       const designation = l.designation.trim();
       if (!designation) {
-        setError("Chaque ligne doit avoir une désignation.");
+        setError("Each line must have a description.");
         return;
       }
       const q = Number(l.quantite);
       if (!Number.isFinite(q) || q <= 0 || !Number.isInteger(q)) {
-        setError(`Quantité invalide pour "${designation}".`);
+        setError(`Invalid quantity for "${designation}".`);
         return;
       }
       let unitPrice: number | null = null;
       if (l.unitPrice.trim() !== "") {
         const p = Number(l.unitPrice);
         if (!Number.isFinite(p) || p < 0) {
-          setError(`Prix unitaire invalide pour "${designation}".`);
+          setError(`Invalid unit price for "${designation}".`);
           return;
         }
         unitPrice = p;
@@ -262,7 +262,7 @@ export function CommercialDocumentDialog({
       );
 
       if (!res.ok) {
-        let message = "La génération du document a échoué.";
+        let message = "Document generation failed.";
         try {
           const data = (await res.json()) as { error?: string };
           if (data.error) message = data.error;
@@ -293,7 +293,7 @@ export function CommercialDocumentDialog({
       router.refresh();
     } catch (err) {
       console.error("Commercial document generation failed:", err);
-      setError("Erreur réseau. Réessayez.");
+      setError("Network error. Please try again.");
       setSubmitting(false);
     }
   }
@@ -302,10 +302,10 @@ export function CommercialDocumentDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-4xl">
         <DialogHeader>
-          <DialogTitle>Générer la {titleText}</DialogTitle>
+          <DialogTitle>Generate {titleText}</DialogTitle>
           <DialogDescription>
-            HT uniquement — pas de TVA ni de TTC. Les valeurs sont
-            pré-remplies; vous pouvez les modifier avant la génération.
+            HT only — no VAT or TTC. Values are pre-filled; you can edit
+            them before generating.
           </DialogDescription>
         </DialogHeader>
 
@@ -313,11 +313,11 @@ export function CommercialDocumentDialog({
           {/* CLIENT */}
           <section className="space-y-3 rounded-md border p-3">
             <h3 className="text-sm font-semibold text-slate-800">
-              Informations client
+              Client
             </h3>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               <div className="space-y-1 md:col-span-1">
-                <Label htmlFor="cd-client-name">Nom</Label>
+                <Label htmlFor="cd-client-name">Name</Label>
                 <Input
                   id="cd-client-name"
                   value={clientName}
@@ -325,7 +325,7 @@ export function CommercialDocumentDialog({
                 />
               </div>
               <div className="space-y-1 md:col-span-1">
-                <Label htmlFor="cd-client-phone">Téléphone</Label>
+                <Label htmlFor="cd-client-phone">Phone</Label>
                 <Input
                   id="cd-client-phone"
                   value={clientPhone}
@@ -346,11 +346,11 @@ export function CommercialDocumentDialog({
           {/* COMPANY */}
           <section className="space-y-3 rounded-md border p-3">
             <h3 className="text-sm font-semibold text-slate-800">
-              Informations entreprise (HYDEL)
+              Company (HYDEL)
             </h3>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <div className="space-y-1">
-                <Label htmlFor="cd-co-name">Nom</Label>
+                <Label htmlFor="cd-co-name">Name</Label>
                 <Input
                   id="cd-co-name"
                   value={companyName}
@@ -358,7 +358,7 @@ export function CommercialDocumentDialog({
                 />
               </div>
               <div className="space-y-1 md:col-span-2">
-                <Label htmlFor="cd-co-address">Adresse</Label>
+                <Label htmlFor="cd-co-address">Address</Label>
                 <Textarea
                   id="cd-co-address"
                   rows={2}
@@ -367,7 +367,7 @@ export function CommercialDocumentDialog({
                 />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="cd-co-phone">Téléphone</Label>
+                <Label htmlFor="cd-co-phone">Phone</Label>
                 <Input
                   id="cd-co-phone"
                   value={companyPhone}
@@ -404,12 +404,12 @@ export function CommercialDocumentDialog({
           {/* LINES */}
           <section className="space-y-3 rounded-md border p-3">
             <h3 className="text-sm font-semibold text-slate-800">
-              Lignes du document
+              Document Lines
             </h3>
             <div className="space-y-2">
               {lines.length === 0 && (
                 <p className="text-sm text-muted-foreground">
-                  Aucune ligne. Ajoutez-en une ci-dessous.
+                  No lines. Add one below.
                 </p>
               )}
               {lines.map((l) => {
@@ -425,7 +425,7 @@ export function CommercialDocumentDialog({
                     className="grid grid-cols-12 gap-2 rounded-md border bg-slate-50 p-2"
                   >
                     <div className="col-span-12 md:col-span-5">
-                      <Label className="text-xs">Désignation</Label>
+                      <Label className="text-xs">Description</Label>
                       <Input
                         value={l.designation}
                         onChange={(e) =>
@@ -434,7 +434,7 @@ export function CommercialDocumentDialog({
                       />
                     </div>
                     <div className="col-span-3 md:col-span-2">
-                      <Label className="text-xs">Quantité</Label>
+                      <Label className="text-xs">Quantity</Label>
                       <Input
                         type="number"
                         step={1}
@@ -446,7 +446,7 @@ export function CommercialDocumentDialog({
                       />
                     </div>
                     <div className="col-span-4 md:col-span-2">
-                      <Label className="text-xs">Prix unit. HT</Label>
+                      <Label className="text-xs">Unit Price (HT)</Label>
                       <Input
                         type="number"
                         step={0.01}
@@ -458,7 +458,7 @@ export function CommercialDocumentDialog({
                       />
                     </div>
                     <div className="col-span-4 md:col-span-2">
-                      <Label className="text-xs">Total HT</Label>
+                      <Label className="text-xs">Line Total (HT)</Label>
                       <div className="flex h-8 items-center rounded-lg border border-input bg-slate-100 px-2.5 text-sm font-semibold text-slate-800">
                         {lineTotal === null ? "—" : formatDZD(lineTotal)}
                       </div>
@@ -486,10 +486,10 @@ export function CommercialDocumentDialog({
                 onClick={addLine}
               >
                 <PlusIcon className="mr-1 h-4 w-4" />
-                Ajouter une ligne
+                Add line
               </Button>
               <div className="text-sm">
-                <span className="text-muted-foreground">Total HT : </span>
+                <span className="text-muted-foreground">Total (HT): </span>
                 <span className="font-semibold">{formatDZD(grandTotal)}</span>
               </div>
             </div>
@@ -500,11 +500,11 @@ export function CommercialDocumentDialog({
           {documentType === "proforma" && (
             <section className="space-y-3 rounded-md border p-3">
               <h3 className="text-sm font-semibold text-slate-800">
-                Validité
+                Validity
               </h3>
               <div className="flex flex-wrap items-end gap-3">
                 <div className="space-y-1">
-                  <Label htmlFor="cd-validity">Valide pour (jours)</Label>
+                  <Label htmlFor="cd-validity">Valid for (days)</Label>
                   <Input
                     id="cd-validity"
                     type="number"
@@ -516,7 +516,7 @@ export function CommercialDocumentDialog({
                   />
                 </div>
                 <div className="text-sm text-muted-foreground">
-                  Expire le : <b>{validUntilLabel}</b>
+                  Expires on: <b>{validUntilLabel}</b>
                 </div>
               </div>
             </section>
@@ -525,13 +525,13 @@ export function CommercialDocumentDialog({
           {/* NOTES */}
           <section className="space-y-3 rounded-md border p-3">
             <h3 className="text-sm font-semibold text-slate-800">
-              Notes (optionnel)
+              Notes (optional)
             </h3>
             <Textarea
               rows={3}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Notes imprimées en bas du document…"
+              placeholder="Notes printed at the bottom of the document…"
             />
           </section>
 
@@ -548,10 +548,10 @@ export function CommercialDocumentDialog({
             onClick={() => handleOpenChange(false)}
             disabled={submitting}
           >
-            Annuler
+            Cancel
           </Button>
           <Button onClick={handleSubmit} disabled={submitting}>
-            {submitting ? "Génération…" : "Générer et télécharger"}
+            {submitting ? "Generating…" : "Generate and download"}
           </Button>
         </DialogFooter>
       </DialogContent>

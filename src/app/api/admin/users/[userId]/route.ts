@@ -1,20 +1,19 @@
-// PATCH /api/admin/users/[userId] — name + email only. Role and
-// password are deliberately NOT editable through this endpoint (per
-// CLAUDE.md: roles set at creation; password reset is a future task).
+// PATCH /api/admin/users/[userId] — name, email, role, optional password.
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import bcrypt from "bcryptjs";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/rbac";
 
-const PatchSchema = z
-  .object({
-    name: z.string().trim().min(1).max(200).optional(),
-    email: z.string().trim().toLowerCase().email().max(200).optional(),
-  })
-  .refine(
-    (data) => data.name !== undefined || data.email !== undefined,
-    { message: "At least one of name or email is required" }
-  );
+const ROLES = ["SALES", "PURCHASING_TEAM", "ADMIN"] as const;
+
+const PatchSchema = z.object({
+  name: z.string().trim().min(1).max(200).optional(),
+  email: z.string().trim().toLowerCase().email().max(200).optional(),
+  role: z.enum(ROLES),
+  password: z.string().min(8).max(200).optional(),
+});
 
 export async function PATCH(
   req: Request,
@@ -61,11 +60,14 @@ export async function PATCH(
     }
   }
 
+  const { password, name, email, role } = parsed.data;
+  const updateData: Prisma.UserUpdateInput = { role };
+  if (name !== undefined) updateData.name = name;
+  if (email !== undefined) updateData.email = email;
+  if (password) updateData.passwordHash = await bcrypt.hash(password, 10);
+
   try {
-    await prisma.user.update({
-      where: { id: userId },
-      data: parsed.data,
-    });
+    await prisma.user.update({ where: { id: userId }, data: updateData });
     return NextResponse.json({ ok: true }, { status: 200 });
   } catch (err) {
     console.error(

@@ -35,18 +35,21 @@ export type SupplierProductRow = {
   productName: string;
   unitPrice: number;
   deliveryTimeDays: number;
+  priceDate: string | null;
 };
 
 type DraftRow = {
   productCode: string;
   productName: string;
   unitPrice: string;
+  priceDate: string;
 };
 
 const emptyDraft = (): DraftRow => ({
   productCode: "",
   productName: "",
   unitPrice: "",
+  priceDate: "",
 });
 
 type Props = {
@@ -71,6 +74,7 @@ function createPayload(d: DraftRow) {
     productCode: d.productCode.trim(),
     productName: d.productName.trim(),
     unitPrice: Number(d.unitPrice),
+    priceDate: d.priceDate.trim() || null,
   };
 }
 
@@ -83,6 +87,7 @@ function updatePayload(d: DraftRow, existingDeliveryTimeDays: number) {
     productName: d.productName.trim(),
     unitPrice: Number(d.unitPrice),
     deliveryTimeDays: existingDeliveryTimeDays,
+    priceDate: d.priceDate.trim() || null,
   };
 }
 
@@ -109,6 +114,7 @@ export function SupplierProductsManager({ supplierId, initialProducts }: Props) 
       productCode: row.productCode,
       productName: row.productName,
       unitPrice: String(row.unitPrice),
+      priceDate: row.priceDate ? row.priceDate.slice(0, 10) : "",
     });
     setEditError(null);
   }
@@ -226,6 +232,7 @@ export function SupplierProductsManager({ supplierId, initialProducts }: Props) 
               <TableHead>Product Code</TableHead>
               <TableHead>Product Name</TableHead>
               <TableHead className="text-right">Unit Price (DZD)</TableHead>
+              <TableHead className="text-right">Price Date</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -233,7 +240,7 @@ export function SupplierProductsManager({ supplierId, initialProducts }: Props) 
             {products.length === 0 && !adding && (
               <TableRow>
                 <TableCell
-                  colSpan={4}
+                  colSpan={5}
                   className="py-6 text-center italic text-slate-500"
                 >
                   No products yet.
@@ -255,6 +262,9 @@ export function SupplierProductsManager({ supplierId, initialProducts }: Props) 
                     </TableCell>
                     <TableCell className="text-right">
                       {formatDZD(row.unitPrice)}
+                    </TableCell>
+                    <TableCell className="text-right text-xs text-slate-500">
+                      {row.priceDate ? row.priceDate.slice(0, 10) : "—"}
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-2">
@@ -286,7 +296,7 @@ export function SupplierProductsManager({ supplierId, initialProducts }: Props) 
 
               return (
                 <TableRow key={row.id} className="bg-slate-50">
-                  <TableCell colSpan={4} className="py-3">
+                  <TableCell colSpan={5} className="py-3">
                     <DraftFields
                       draft={editDraft}
                       onChange={setEditDraft}
@@ -324,7 +334,7 @@ export function SupplierProductsManager({ supplierId, initialProducts }: Props) 
 
             {adding && (
               <TableRow className="bg-slate-50">
-                <TableCell colSpan={4} className="py-3">
+                <TableCell colSpan={5} className="py-3">
                   <DraftFields
                     draft={addDraft}
                     onChange={setAddDraft}
@@ -384,7 +394,7 @@ function DraftFields({
 }) {
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
-      <div className="space-y-1 md:col-span-4">
+      <div className="space-y-1 md:col-span-3">
         <Label htmlFor={`${idPrefix}-code`}>Product code</Label>
         <Input
           id={`${idPrefix}-code`}
@@ -392,7 +402,7 @@ function DraftFields({
           onChange={(e) => onChange({ ...draft, productCode: e.target.value })}
         />
       </div>
-      <div className="space-y-1 md:col-span-5">
+      <div className="space-y-1 md:col-span-4">
         <Label htmlFor={`${idPrefix}-name`}>Product name</Label>
         <Input
           id={`${idPrefix}-name`}
@@ -409,6 +419,15 @@ function DraftFields({
           min={0}
           value={draft.unitPrice}
           onChange={(e) => onChange({ ...draft, unitPrice: e.target.value })}
+        />
+      </div>
+      <div className="space-y-1 md:col-span-2">
+        <Label htmlFor={`${idPrefix}-priceDate`}>Price date</Label>
+        <Input
+          id={`${idPrefix}-priceDate`}
+          type="date"
+          value={draft.priceDate}
+          onChange={(e) => onChange({ ...draft, priceDate: e.target.value })}
         />
       </div>
     </div>

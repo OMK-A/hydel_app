@@ -10,7 +10,6 @@ import type { Prisma } from "@prisma/client";
 import { requireRole } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -23,8 +22,9 @@ import {
   PRODUCT_CATEGORIES,
   PRODUCT_SUBCATEGORIES_BY_CATEGORY,
 } from "@/lib/supplier-constants";
-import { formatDZD } from "@/lib/format";
+import { formatDZD, formatDateISO } from "@/lib/format";
 import { CatalogProductPicker } from "./CatalogProductPicker";
+import { CatalogFiltersForm } from "./CatalogFiltersForm";
 
 const scoreFmt = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 2,
@@ -155,6 +155,7 @@ export default async function SupplierProductsCatalogPage({
       productCode: p.productCode,
       productName: p.productName,
       unitPrice: price,
+      priceDate: p.priceDate?.toISOString() ?? null,
       score,
       supplier: {
         id: p.supplier.id,
@@ -167,16 +168,12 @@ export default async function SupplierProductsCatalogPage({
 
   const distinctSupplierCount = new Set(rows.map((r) => r.supplier.id)).size;
 
-  // For the supplier filter dropdown — every active supplier.
-  const suppliersForFilter = await prisma.supplier.findMany({
-    where: { deletedAt: null },
-    orderBy: { name: "asc" },
-    select: { id: true, name: true },
-  });
-
-  const hasFilters = Boolean(
-    productCode || category || subCategory || supplierIdFilter
-  );
+  // Pre-fill the supplier combobox trigger when a supplierId is already in
+  // the URL. The matching row is already in results if the supplier has
+  // products; otherwise the combobox shows "Supplier selected" (acceptable).
+  const initialSupplierName = supplierIdFilter
+    ? (rows.find((r) => r.supplier.id === supplierIdFilter)?.supplier.name ?? "")
+    : "";
 
   return (
     <div className="space-y-6">
@@ -199,86 +196,14 @@ export default async function SupplierProductsCatalogPage({
         />
       </div>
 
-      {/* Filters — plain GET form, no client state. */}
-      <form
-        method="get"
-        className="flex flex-wrap items-end gap-3 rounded-lg border bg-white p-3"
-      >
-        {/* Preserve the picked productCode through this form submit so
-            applying a category/supplier filter doesn't drop it. */}
-        {productCode && (
-          <input type="hidden" name="productCode" value={productCode} />
-        )}
-
-        <div className="flex flex-col gap-1">
-          <label htmlFor="f-cat" className="text-xs text-slate-600">
-            Category
-          </label>
-          <select
-            id="f-cat"
-            name="category"
-            defaultValue={category}
-            className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            <option value="">All categories</option>
-            {PRODUCT_CATEGORIES.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <label htmlFor="f-sub" className="text-xs text-slate-600">
-            Sub-category
-          </label>
-          <select
-            id="f-sub"
-            name="subCategory"
-            defaultValue={subCategory}
-            className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            <option value="">All sub-categories</option>
-            {ALL_SUBCATEGORIES.map((sc) => (
-              <option key={sc} value={sc}>
-                {sc}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <label htmlFor="f-sup" className="text-xs text-slate-600">
-            Supplier
-          </label>
-          <select
-            id="f-sup"
-            name="supplierId"
-            defaultValue={supplierIdFilter}
-            className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            <option value="">All suppliers</option>
-            {suppliersForFilter.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <button type="submit" className={buttonVariants({ size: "sm" })}>
-          Apply filters
-        </button>
-        {hasFilters && (
-          <Link
-            href="/dashboard/suppliers/products"
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-          >
-            Clear filters
-          </Link>
-        )}
-      </form>
+      {/* Filters — client component so the supplier combobox can push
+          to the URL while preserving ?productCode= from CatalogProductPicker. */}
+      <CatalogFiltersForm
+        initialCategory={category}
+        initialSubCategory={subCategory}
+        initialSupplierId={supplierIdFilter}
+        initialSupplierName={initialSupplierName}
+      />
 
       <p className="text-sm text-slate-600">
         Showing <b>{rows.length}</b> product{rows.length === 1 ? "" : "s"} from{" "}
@@ -310,6 +235,7 @@ export default async function SupplierProductsCatalogPage({
                 <TableHead>Wilaya</TableHead>
                 <TableHead>Worked?</TableHead>
                 <TableHead className="text-right">Unit price</TableHead>
+                <TableHead className="text-right">Price date</TableHead>
                 <TableHead className="text-right">Score</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
@@ -346,6 +272,9 @@ export default async function SupplierProductsCatalogPage({
                   </TableCell>
                   <TableCell className="text-right">
                     {formatDZD(r.unitPrice)}
+                  </TableCell>
+                  <TableCell className="text-right text-xs text-slate-500">
+                    {formatDateISO(r.priceDate)}
                   </TableCell>
                   <TableCell className="text-right font-mono text-xs">
                     {scoreFmt.format(r.score)}

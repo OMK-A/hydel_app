@@ -45,7 +45,6 @@ export async function PATCH(
           createdById: true,
           deletedAt: true,
           confirmationStatus: true,
-          status: true,
         },
       },
     },
@@ -70,24 +69,12 @@ export async function PATCH(
       { status: 403 }
     );
   }
+  // TYPE 1 note: editable while WORKING regardless of item push state or
+  // order.status — Purchasing never sees this field.
   if (item.order.confirmationStatus !== "WORKING") {
     return NextResponse.json(
       {
         error: `Cannot edit a non-WORKING order (status: ${item.order.confirmationStatus})`,
-      },
-      { status: 400 }
-    );
-  }
-  if (
-    item.order.status === "PURCHASING_CONFIRMED" ||
-    item.order.status === "PROPOSAL_SENT" ||
-    item.order.status === "PROFORMA_ISSUED" ||
-    item.order.status === "CLOSED"
-  ) {
-    return NextResponse.json(
-      {
-        error:
-          "This order's investigation has been completed. Confirm or dismiss the order to proceed.",
       },
       { status: 400 }
     );

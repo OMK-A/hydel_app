@@ -1,4 +1,4 @@
-// /dashboard/purchase-requests/[prId] — PR detail page. Server
+// /dashboard/market-investigation/[prId] — Investigation detail page. Server
 // Component shapes the data, then PRInvestigationClient renders the
 // interactive investigation form. readOnly is true when the PR is in
 // any terminal state OR the parent order has closed — see
@@ -38,16 +38,16 @@ export default async function PurchaseRequestDetailPage({
   const { from } = await searchParams;
   const backHref =
     from === "history"
-      ? "/dashboard/purchase-requests/history"
+      ? "/dashboard/market-investigation/history"
       : from === "notifications"
         ? "/dashboard/notifications"
-        : "/dashboard/purchase-requests";
+        : "/dashboard/market-investigation";
   const backLabel =
     from === "history"
-      ? "← Back to PR History"
+      ? "← Back to Investigation History"
       : from === "notifications"
         ? "← Back to Notifications"
-        : "← Back to Purchase Requests";
+        : "← Back to Market Investigation";
 
   const pr = await prisma.purchaseRequest.findUnique({
     where: { id: prId },
@@ -74,6 +74,7 @@ export default async function PurchaseRequestDetailPage({
                   paymentFlexibilityScore: true,
                   availabilityScore: true,
                   customerServiceScore: true,
+                  workedWithBefore: true,
                 },
               },
             },
@@ -113,9 +114,10 @@ export default async function PurchaseRequestDetailPage({
       supplierPaymentFlexibilityScore: s.supplier.paymentFlexibilityScore,
       supplierAvailabilityScore: s.supplier.availabilityScore,
       supplierCustomerServiceScore: s.supplier.customerServiceScore,
+      supplierWorkedWithBefore: s.supplier.workedWithBefore,
       confirmedPrice: Number(s.confirmedPrice),
       confirmedQuantity: s.confirmedQuantity,
-      confirmedDeliveryDays: s.confirmedDeliveryDays,
+      confirmedPriceValidUntil: s.confirmedPriceValidUntil?.toISOString() ?? null,
       supplierNote: s.supplierNote,
     }));
 
@@ -175,7 +177,7 @@ export default async function PurchaseRequestDetailPage({
             {backLabel}
           </Link>
           <h1 className="text-2xl font-bold text-slate-900">
-            PR #{pr.id.slice(0, 8)}
+            Investigation #{pr.id.slice(0, 8)}
           </h1>
           <p className="text-slate-600">
             Order for {pr.order.clientName} · created by{" "}

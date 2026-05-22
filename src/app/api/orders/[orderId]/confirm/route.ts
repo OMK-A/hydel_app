@@ -8,6 +8,8 @@
 import { NextResponse } from "next/server";
 import { requireRole } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
+import { ProcurementOrderService } from "@/domain/services/ProcurementOrderService";
+import { NotificationService } from "@/domain/services/NotificationService";
 
 export async function POST(
   _req: Request,
@@ -20,6 +22,7 @@ export async function POST(
     where: { id: orderId },
     select: {
       id: true,
+      clientName: true,
       createdById: true,
       deletedAt: true,
       confirmationStatus: true,
@@ -75,14 +78,35 @@ export async function POST(
         closedPRId = openPR.id;
       }
 
-      return { updated, closedPRId };
+      // Snapshot Sales' Decision section allocations into a ProcurementOrder.
+      // Must be inside this tx so the snapshot is atomic with the status flip.
+      const po = await ProcurementOrderService.generateFromConfirmedOrder(orderId, tx);
+
+      return { updated, closedPRId, poId: po?.id ?? null };
     });
+
+    // Bulkhead: notification failure must NOT affect the already-confirmed order.
+    if (result.poId) {
+      try {
+        await NotificationService.notifyRole("PURCHASING_TEAM", {
+          type: "NEW_PROCUREMENT_ORDER",
+          message: `Nouvelle commande d'achat pour ${order.clientName}`,
+          linkUrl: `/dashboard/purchase-requests/${result.poId}`,
+        });
+      } catch (err) {
+        console.error(
+          `[POST /api/orders/${orderId}/confirm] Notification failed after PO ${result.poId} created.`,
+          err
+        );
+      }
+    }
 
     return NextResponse.json(
       {
         ...result.updated,
         closedPurchaseRequestId: result.closedPRId,
         purchaseRequestClosed: result.closedPRId !== null,
+        procurementOrderId: result.poId,
       },
       { status: 200 }
     );

@@ -12,6 +12,7 @@ const SupplierProductCreateSchema = z.object({
   productName: z.string().trim().min(1).max(300),
   unitPrice: z.number().positive(),
   deliveryTimeDays: z.number().int().positive().default(7),
+  priceDate: z.string().nullable().optional(),
 });
 
 type Ctx = { params: Promise<{ supplierId: string }> };
@@ -47,6 +48,7 @@ export async function GET(_req: Request, ctx: Ctx) {
     productName: r.productName,
     unitPrice: Number(r.unitPrice),
     deliveryTimeDays: r.deliveryTimeDays,
+    priceDate: r.priceDate?.toISOString() ?? null,
     updatedAt: r.updatedAt.toISOString(),
   }));
 
@@ -87,6 +89,7 @@ export async function POST(req: Request, ctx: Ctx) {
         // consistent with the StockSnapshot price column.
         unitPrice: parsed.data.unitPrice.toFixed(2),
         deliveryTimeDays: parsed.data.deliveryTimeDays,
+        priceDate: parsed.data.priceDate ? new Date(parsed.data.priceDate) : null,
       },
     });
 
@@ -97,6 +100,7 @@ export async function POST(req: Request, ctx: Ctx) {
         productName: created.productName,
         unitPrice: Number(created.unitPrice),
         deliveryTimeDays: created.deliveryTimeDays,
+        priceDate: created.priceDate?.toISOString() ?? null,
         updatedAt: created.updatedAt.toISOString(),
       },
       { status: 201 }

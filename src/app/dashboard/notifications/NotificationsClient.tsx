@@ -78,6 +78,12 @@ function typeBadgeStyle(type: NotificationType): BadgeStyle {
         className: "bg-slate-200 text-slate-700",
         label: "Notification",
       };
+    case "NEW_PROCUREMENT_ORDER":
+      return {
+        variant: "secondary",
+        className: "bg-violet-100 text-violet-800",
+        label: "Procurement order",
+      };
   }
 }
 

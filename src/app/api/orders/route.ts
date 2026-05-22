@@ -18,7 +18,7 @@ import { StockCheckService } from "@/domain/services/StockCheckService";
 const CreateOrderSchema = z.object({
   clientName: z.string().min(1).max(200),
   clientEmail: z.string().email().optional(),
-  clientPhone: z.string().optional(),
+  clientPhone: z.string().min(1),
   items: z
     .array(
       z.object({

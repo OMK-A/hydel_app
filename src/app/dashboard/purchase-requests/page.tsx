@@ -1,13 +1,9 @@
-// /dashboard/purchase-requests — Purchasing's working board. Open
-// PRs (PENDING/IN_PROGRESS) on top, recently RESOLVED PRs below for
-// short-term reference. Cascade-closed PRs (CONFIRMED_BY_SALES /
-// DISMISSED_BY_SALES) live on the History page instead.
+// /dashboard/purchase-requests — Purchasing's active PO execution queue.
+// POs are auto-generated when Sales confirms an order that has allocations.
 import Link from "next/link";
 import { requireRole } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
-import { prStatusBadgeVariant } from "@/lib/order-status";
-import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -16,47 +12,40 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { formatDateISO } from "@/lib/format";
 
 export default async function PurchaseRequestsListPage() {
   await requireRole(["PURCHASING_TEAM", "ADMIN"]);
 
-  // Working board: PENDING / IN_PROGRESS still need work; RESOLVED stays
-  // visible (read-only) until the parent order closes — Purchasing wants
-  // a paper trail of recently submitted investigations. Cascade-closed
-  // PRs (CONFIRMED_BY_SALES / DISMISSED_BY_SALES) move to the history
-  // page when E2 ships.
-  const prs = await prisma.purchaseRequest.findMany({
-    where: {
-      status: { in: ["PENDING", "IN_PROGRESS", "RESOLVED"] },
-      order: { confirmationStatus: "WORKING" },
-    },
+  const orders = await prisma.procurementOrder.findMany({
+    where: { isCompleted: false },
+    orderBy: { createdAt: "desc" },
     include: {
       order: {
-        select: {
-          id: true,
-          clientName: true,
-          createdBy: { select: { id: true, name: true } },
-        },
+        select: { id: true, clientName: true, confirmedAt: true },
       },
-      _count: { select: { items: true } },
+      _count: {
+        select: { lines: true },
+      },
     },
-    take: 100,
   });
 
-  // Sort: open PRs first (oldest createdAt — work queue), then RESOLVED
-  // PRs newest-first (most recently submitted at top of the submitted
-  // bucket).
-  const openBucket = prs
-    .filter((pr) => pr.status === "PENDING" || pr.status === "IN_PROGRESS")
-    .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
-  const resolvedBucket = prs
-    .filter((pr) => pr.status === "RESOLVED")
-    .sort((a, b) => {
-      const aT = a.investigationDoneAt?.getTime() ?? 0;
-      const bT = b.investigationDoneAt?.getTime() ?? 0;
-      return bT - aT;
-    });
-  const sortedPRs = [...openBucket, ...resolvedBucket].slice(0, 50);
+  // Distinct supplier count per PO (SUPPLIER lines only)
+  const supplierCounts = await Promise.all(
+    orders.map(async (po) => {
+      const rows = await prisma.procurementOrderLine.findMany({
+        where: { procurementOrderId: po.id, sourceKind: "SUPPLIER" },
+        select: { supplierId: true },
+        distinct: ["supplierId"],
+      });
+      return { poId: po.id, count: rows.length };
+    })
+  );
+  const supplierCountMap = new Map(
+    supplierCounts.map((s) => [s.poId, s.count])
+  );
 
   return (
     <div className="space-y-6">
@@ -66,8 +55,7 @@ export default async function PurchaseRequestsListPage() {
             Purchase Requests
           </h1>
           <p className="text-sm text-slate-500">
-            Open PRs to investigate (top), plus recently submitted PRs
-            (read-only).
+            Procurement execution queue — auto-generated from confirmed orders.
           </p>
         </div>
         <Link
@@ -78,66 +66,61 @@ export default async function PurchaseRequestsListPage() {
         </Link>
       </div>
 
-      {sortedPRs.length === 0 ? (
-        <div className="rounded-lg border border-dashed bg-white p-12 text-center">
-          <p className="text-slate-600">
-            No purchase requests on the board. New PRs appear here when Sales
-            pushes items.
-          </p>
-        </div>
-      ) : (
-        <div className="rounded-lg border bg-white">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Order Client</TableHead>
-                <TableHead>Created By (Sales)</TableHead>
-                <TableHead className="text-right">Items</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Created At</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {sortedPRs.map((pr) => {
-                const style = prStatusBadgeVariant(pr.status);
-                return (
-                  <TableRow key={pr.id}>
+      <Card>
+        <CardHeader>
+          <CardTitle>Active Purchase Requests</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {orders.length === 0 ? (
+            <p className="py-8 text-center text-slate-500">
+              No active purchase requests. New requests are generated
+              automatically when Sales confirms an order with a finalized
+              sourcing decision.
+            </p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Client</TableHead>
+                  <TableHead>Order confirmed</TableHead>
+                  <TableHead className="text-center">Line items</TableHead>
+                  <TableHead className="text-center">Suppliers</TableHead>
+                  <TableHead className="text-right">Action</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {orders.map((po) => (
+                  <TableRow key={po.id}>
                     <TableCell className="font-medium">
-                      {pr.order.clientName}
+                      {po.order.clientName}
                     </TableCell>
-                    <TableCell className="text-slate-600">
-                      {pr.order.createdBy.name}
+                    <TableCell>{formatDateISO(po.order.confirmedAt)}</TableCell>
+                    <TableCell className="text-center">
+                      {po._count.lines}
                     </TableCell>
-                    <TableCell className="text-right">
-                      {pr._count.items}
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={style.variant}
-                        className={style.className}
-                      >
-                        {style.label}
+                    <TableCell className="text-center">
+                      <Badge variant="secondary">
+                        {supplierCountMap.get(po.id) ?? 0}
                       </Badge>
-                    </TableCell>
-                    <TableCell className="text-slate-600">
-                      {pr.createdAt.toLocaleString()}
                     </TableCell>
                     <TableCell className="text-right">
                       <Link
-                        href={`/dashboard/purchase-requests/${pr.id}`}
-                        className="text-sm font-medium text-indigo-600 hover:underline"
+                        href={`/dashboard/purchase-requests/${po.id}`}
+                        className={buttonVariants({
+                          variant: "outline",
+                          size: "sm",
+                        })}
                       >
                         View
                       </Link>
                     </TableCell>
                   </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }
