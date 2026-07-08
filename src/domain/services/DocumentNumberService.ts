@@ -39,11 +39,25 @@ function format(prefix: string, seq: number, when: Date): string {
 }
 
 export async function generateProposalNumber(): Promise<string> {
-  const count = await prisma.commercialProposal.count();
-  return format(PROPOSAL_PREFIX, count + 1, new Date());
+  const now = new Date();
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const count = await prisma.commercialProposal.count({
+    where: { createdAt: { gte: startOfMonth } },
+  });
+  return format(PROPOSAL_PREFIX, count + 1, now);
 }
 
 export async function generateProformaNumber(): Promise<string> {
-  const count = await prisma.proformaInvoice.count();
-  return format(PROFORMA_PREFIX, count + 1, new Date());
+  const now = new Date();
+  const { mm, yyyy } = monthYear(now);
+  const suffix = `/${mm}/${yyyy}`;
+  const rows = await prisma.proformaInvoice.findMany({
+    where: { invoiceNumber: { endsWith: suffix } },
+    select: { invoiceNumber: true },
+  });
+  const maxSeq = rows.reduce((max, r) => {
+    const seq = parseInt(r.invoiceNumber.slice(7, 13), 10);
+    return seq > max ? seq : max;
+  }, 0);
+  return format(PROFORMA_PREFIX, maxSeq + 1, now);
 }

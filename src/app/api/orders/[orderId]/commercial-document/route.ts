@@ -181,10 +181,10 @@ export async function POST(
   }
 
   // ── 6. Persist + idempotent status transition ──────────────────────
-  const totalHT = input.lines.reduce((acc, l) => {
-    if (l.unitPrice === null) return acc;
-    return acc + l.unitPrice * l.quantite;
-  }, 0);
+  const totalHT = input.lines.reduce(
+    (sum, l) => sum + (l.unitPrice ?? 0) * l.quantite,
+    0
+  );
 
   try {
     await prisma.$transaction(async (tx) => {
@@ -217,7 +217,6 @@ export async function POST(
           });
         }
       } else {
-        // HT-only policy: store taxRate=0, totalTTC=totalHT.
         const totalDecimal = new Prisma.Decimal(totalHT.toFixed(2));
         await tx.proformaInvoice.upsert({
           where: { orderId },
@@ -235,7 +234,6 @@ export async function POST(
             taxRate: new Prisma.Decimal(0),
             totalHT: totalDecimal,
             totalTTC: totalDecimal,
-            createdAt: new Date(),
           },
         });
 
@@ -250,13 +248,10 @@ export async function POST(
         }
       }
     });
-  } catch (err) {
-    console.error(
-      `[POST /api/orders/${orderId}/commercial-document] Persist failed:`,
-      err
-    );
+  } catch (persistErr) {
+    console.error('[commercial-document] persist error:', persistErr);
     return NextResponse.json(
-      { error: "Failed to persist document" },
+      { error: 'Failed to persist document', detail: String(persistErr) },
       { status: 500 }
     );
   }

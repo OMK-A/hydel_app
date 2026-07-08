@@ -38,7 +38,6 @@ const KNOWN_VALIDATION_PREFIXES = [
   "Order not found",
   "Cannot push items",
   "Item ",
-  "Cannot push AVAILABLE",
 ];
 
 export async function POST(

@@ -58,7 +58,7 @@ function typeBadgeStyle(type: NotificationType): BadgeStyle {
       return {
         variant: "secondary",
         className: "bg-amber-100 text-amber-800",
-        label: "Missing items",
+        label: "Investigation Required",
       };
     case "STOCK_CONFIRMED":
       return {

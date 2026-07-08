@@ -88,11 +88,6 @@ export const PurchaseRequestService = {
           `Item ${itemId} already pushed at ${item.pushedToPurchasingAt.toISOString()}`
         );
       }
-      if (item.status === "AVAILABLE") {
-        throw new Error(
-          `Cannot push AVAILABLE item ${itemId}; only PARTIAL, MISSING, or UNKNOWN items need procurement`
-        );
-      }
     }
 
     // ── 2-5. Persist atomically ───────────────────────────────────────
@@ -154,9 +149,7 @@ export const PurchaseRequestService = {
                 purchaseRequestId: pr.id,
                 productCode: orderItem.productCode,
                 productName: orderItem.productName,
-                // PARTIAL items only need the shortfall procured.
-                quantityNeeded:
-                  orderItem.quantityRequested - orderItem.quantityAvailable,
+                quantityNeeded: orderItem.quantityRequested,
               },
             });
           })
@@ -176,10 +169,7 @@ export const PurchaseRequestService = {
         "PURCHASING_TEAM",
         {
           type: "MISSING_ITEMS",
-          message: `Order ${payload.orderId.slice(
-            0,
-            8
-          )} has ${payload.itemIds.length} new item(s) needing procurement.`,
+          message: `Investigation required for order #${payload.orderId.slice(-6)} — ${payload.itemIds.length} item(s) pushed.`,
           linkUrl: `/dashboard/market-investigation/${purchaseRequestId}`,
         }
       );

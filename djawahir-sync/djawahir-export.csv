@@ -1,41 +1,104 @@
 productCode,productName,quantityInStock,unitPrice
-PMP-ENG-001,Pompe à engrenages 12cc 200bar,15,18500.00
-PMP-ENG-002,Pompe à engrenages 25cc 250bar,8,32000.00
-PMP-PIS-001,Pompe à pistons axiaux 45cc,3,145000.00
-PMP-PIS-002,Pompe à pistons radiaux 80cc,0,210000.00
-PMP-PAL-001,Pompe à palettes variable 32cc,12,68000.00
-VLV-DST-2401,Distributeur 4/3 NG6 24V DC,42,8500.00
-VLV-DST-2402,Distributeur 4/3 NG10 230V AC,1,14200.00
-VLV-PRS-001,Limiteur de pression 350bar 1/2",25,4200.00
-VLV-PRS-002,Réducteur de pression 100bar 3/4",18,5800.00
-VLV-CLP-001,Clapet anti-retour piloté NG6,30,2400.00
-VRN-DBL-001,Vérin double effet 50/30x200,7,22500.00
-VRN-DBL-002,Vérin double effet 80/45x500,2,48000.00
-VRN-DBL-003,Vérin double effet 100/56x800,0,72000.00
-VRN-SMP-001,Vérin simple effet 40/22x150,11,12800.00
-VRN-TLS-001,Vérin télescopique 5 étages 1500mm,4,95000.00
-FLT-RTR-001,Filtre retour 60L/min 10µm,55,1850.00
-FLT-RTR-002,Filtre retour 150L/min 10µm,9,3200.00
-FLT-PRS-001,Filtre pression 100L/min 5µm,6,4800.00
-FLT-ASP-001,Crépine d'aspiration 200L/min,28,1100.00
-FLX-2SN-12,Flexible 2SN DN12 longueur 1m,120,650.00
-FLX-2SN-16,Flexible 2SN DN16 longueur 1.5m,75,980.00
-FLX-4SP-25,Flexible 4SP DN25 longueur 2m,5,2400.00
-FLX-1SN-10,Flexible 1SN DN10 longueur 0.5m,200,320.00
-RCD-DRT-12,Raccord droit 1/2" BSP mâle,300,180.00
-RCD-CDE-16,Raccord coudé 90° 5/8" JIC,180,240.00
-RCD-TEE-12,Raccord en T 1/2" BSP,95,290.00
-MAN-GLY-100,Manomètre glycérine 0-100bar 63mm,40,1450.00
-MAN-GLY-400,Manomètre glycérine 0-400bar 100mm,22,2100.00
-MAN-NUM-001,Manomètre numérique 0-600bar,3,8500.00
-JNT-ORG-001,Joint torique NBR 70Sh boîte 100u,150,850.00
-JNT-USIT-12,Joint Usit 1/2" BSP boîte 50u,80,420.00
-JNT-USIT-16,Joint Usit 5/8" BSP boîte 50u,1,520.00
-RSV-ACR-50,Réservoir hydraulique 50L acier,4,18500.00
-RSV-ACR-100,Réservoir hydraulique 100L acier,2,32000.00
-RSV-ACR-200,Réservoir hydraulique 200L acier,0,52000.00
-ACC-VES-01,Accumulateur à vessie 1L 210bar,18,12500.00
-ACC-VES-04,Accumulateur à vessie 4L 210bar,7,28500.00
-ECH-AIR-001,Échangeur air-huile 60L/min,5,42000.00
-HUI-HV46-20,Huile hydraulique HV46 bidon 20L,35,4800.00
-HUI-HV68-20,Huile hydraulique HV68 bidon 20L,28,5200.00
+VAN-PVC-020,Vanne PVC Ø20mm,59,2000.00
+VAN-PVC-025,Vanne PVC Ø25mm,13,2150.00
+VAN-PVC-032,Vanne PVC Ø32mm,71,1850.00
+VAN-PVC-040,Vanne PVC Ø40mm,66,950.00
+VAN-PVC-050,Vanne PVC Ø50mm,53,2250.00
+VAN-PVC-063,Vanne PVC Ø63mm,18,1500.00
+VAN-PVC-075,Vanne PVC Ø75mm,23,3050.00
+VAN-PVC-090,Vanne PVC Ø90mm,36,1900.00
+VAN-PVC-110,Vanne PVC Ø110mm,14,3150.00
+VAN-LAI-015,Vanne Laiton Ø15mm,30,4400.00
+VAN-LAI-020,Vanne Laiton Ø20mm,17,3650.00
+VAN-LAI-025,Vanne Laiton Ø25mm,43,1350.00
+VAN-LAI-032,Vanne Laiton Ø32mm,23,3950.00
+VAN-LAI-040,Vanne Laiton Ø40mm,36,1950.00
+VAN-LAI-050,Vanne Laiton Ø50mm,32,2150.00
+VAN-ACR-050,Vanne Acier Ø50mm,10,3900.00
+VAN-ACR-063,Vanne Acier Ø63mm,13,8950.00
+VAN-ACR-075,Vanne Acier Ø75mm,16,6350.00
+VAN-ACR-090,Vanne Acier Ø90mm,6,8200.00
+VAN-ACR-110,Vanne Acier Ø110mm,33,7500.00
+VAN-ACR-125,Vanne Acier Ø125mm,18,8300.00
+RAC-PVC-020,Raccord PVC Ø20mm,78,500.00
+RAC-PVC-025,Raccord PVC Ø25mm,48,250.00
+RAC-PVC-032,Raccord PVC Ø32mm,99,350.00
+RAC-PVC-040,Raccord PVC Ø40mm,84,450.00
+RAC-PVC-050,Raccord PVC Ø50mm,39,250.00
+RAC-PVC-063,Raccord PVC Ø63mm,76,450.00
+RAC-LAI-12-17,Raccord Laiton 12x17,47,950.00
+RAC-LAI-15-21,Raccord Laiton 15x21,83,950.00
+RAC-LAI-20-27,Raccord Laiton 20x27,86,1150.00
+RAC-LAI-26-34,Raccord Laiton 26x34,47,700.00
+RAC-LAI-33-42,Raccord Laiton 33x42,59,600.00
+RAC-ACR-025,Raccord Acier Ø25mm,31,2350.00
+RAC-ACR-032,Raccord Acier Ø32mm,66,1400.00
+RAC-ACR-040,Raccord Acier Ø40mm,39,2100.00
+RAC-ACR-050,Raccord Acier Ø50mm,21,1600.00
+RAC-ACR-063,Raccord Acier Ø63mm,68,2000.00
+RAC-ACR-075,Raccord Acier Ø75mm,26,1950.00
+TUY-PER-012,Tuyau PER Ø12mm (50m),14,6500.00
+TUY-PER-016,Tuyau PER Ø16mm (50m),24,3950.00
+TUY-PER-020,Tuyau PER Ø20mm (50m),20,5650.00
+TUY-PER-025,Tuyau PER Ø25mm (50m),12,6750.00
+TUY-PVC-020,Tuyau PVC rigide Ø20mm (3m),46,1900.00
+TUY-PVC-025,Tuyau PVC rigide Ø25mm (3m),41,2600.00
+TUY-PVC-032,Tuyau PVC rigide Ø32mm (3m),30,1200.00
+TUY-PVC-040,Tuyau PVC rigide Ø40mm (3m),52,2750.00
+TUY-PVC-050,Tuyau PVC rigide Ø50mm (3m),47,550.00
+TUY-PVC-063,Tuyau PVC rigide Ø63mm (3m),29,2750.00
+TUY-PVC-075,Tuyau PVC rigide Ø75mm (3m),26,700.00
+TUY-PVC-090,Tuyau PVC rigide Ø90mm (3m),30,1550.00
+TUY-PVC-110,Tuyau PVC rigide Ø110mm (3m),32,2650.00
+TUY-CUI-010,Tuyau Cuivre Ø10mm (5m),20,5050.00
+TUY-CUI-012,Tuyau Cuivre Ø12mm (5m),29,3250.00
+TUY-CUI-014,Tuyau Cuivre Ø14mm (5m),32,3300.00
+TUY-CUI-016,Tuyau Cuivre Ø16mm (5m),14,4400.00
+TUY-CUI-018,Tuyau Cuivre Ø18mm (5m),14,2900.00
+TUY-CUI-022,Tuyau Cuivre Ø22mm (5m),45,2600.00
+CLA-RET-015,Clapet anti-retour Ø15mm,48,850.00
+CLA-RET-020,Clapet anti-retour Ø20mm,72,950.00
+CLA-RET-025,Clapet anti-retour Ø25mm,47,700.00
+CLA-RET-032,Clapet anti-retour Ø32mm,30,1150.00
+CLA-RET-040,Clapet anti-retour Ø40mm,62,1350.00
+CLA-RET-050,Clapet anti-retour Ø50mm,52,1000.00
+CLA-CRE-020,Clapet crépine Ø20mm,41,1550.00
+CLA-CRE-025,Clapet crépine Ø25mm,55,1350.00
+CLA-CRE-032,Clapet crépine Ø32mm,50,1450.00
+CLA-CRE-040,Clapet crépine Ø40mm,32,2050.00
+CLA-CRE-050,Clapet crépine Ø50mm,59,900.00
+CLA-CRE-063,Clapet crépine Ø63mm,19,950.00
+MAN-GLY-004,Manomètre glycérine 4bar,53,950.00
+MAN-GLY-006,Manomètre glycérine 6bar,20,2350.00
+MAN-GLY-010,Manomètre glycérine 10bar,26,2250.00
+MAN-GLY-016,Manomètre glycérine 16bar,39,2400.00
+MAN-GLY-025,Manomètre glycérine 25bar,54,1250.00
+MAN-GLY-040,Manomètre glycérine 40bar,34,2200.00
+MAN-AIG-006,Manomètre aiguille 6bar,48,1500.00
+MAN-AIG-010,Manomètre aiguille 10bar,19,1100.00
+MAN-AIG-016,Manomètre aiguille 16bar,41,1050.00
+MAN-AIG-025,Manomètre aiguille 25bar,24,750.00
+POM-IMM-500,Pompe immergée 500W,9,14650.00
+POM-IMM-750,Pompe immergée 750W,5,8950.00
+POM-IMM-1000,Pompe immergée 1000W,5,26600.00
+POM-IMM-1500,Pompe immergée 1500W,16,16750.00
+POM-IMM-2200,Pompe immergée 2200W,6,14750.00
+POM-SUR-600,Pompe surface 600W,9,7550.00
+POM-SUR-800,Pompe surface 800W,9,21350.00
+POM-SUR-1100,Pompe surface 1100W,18,6700.00
+POM-SUR-1500,Pompe surface 1500W,24,7100.00
+FIL-EAU-020,Filtre à eau Ø20mm,33,1600.00
+FIL-EAU-025,Filtre à eau Ø25mm,24,3400.00
+FIL-EAU-032,Filtre à eau Ø32mm,21,2700.00
+FIL-EAU-040,Filtre à eau Ø40mm,32,1300.00
+FIL-CAR-005,Cartouche filtre 5µm,82,900.00
+FIL-CAR-010,Cartouche filtre 10µm,68,550.00
+FIL-CAR-020,Cartouche filtre 20µm,79,950.00
+FIL-CAR-050,Cartouche filtre 50µm,75,750.00
+ROB-FLO-012,Robinet flotteur Ø12mm,60,450.00
+ROB-FLO-015,Robinet flotteur Ø15mm,41,650.00
+ROB-FLO-020,Robinet flotteur Ø20mm,45,1100.00
+ROB-ARR-015,Robinet d'arrêt Ø15mm,67,950.00
+ROB-ARR-020,Robinet d'arrêt Ø20mm,34,1350.00
+ROB-ARR-025,Robinet d'arrêt Ø25mm,51,1550.00
+ROB-ARR-032,Robinet d'arrêt Ø32mm,43,1150.00

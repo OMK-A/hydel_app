@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "seed:supplier-products": "tsx scripts/seed-supplier-products-from-csv.ts"
+    "seed:supplier-products": "tsx scripts/seed-supplier-products-from-csv.ts",
+    "generate:csv": "tsx scripts/generate-expanded-djawahir-csv.ts",
+    "seed:expanded-products": "tsx scripts/seed-expanded-supplier-products.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

@@ -22,7 +22,6 @@ export type PushModalItem = {
   id: string;
   productCode: string;
   productName: string;
-  quantityNeeded: number;
 };
 
 type PushModalProps = {
@@ -152,9 +151,6 @@ export function PushModal({
                       {item.productName}
                     </span>
                   </div>
-                  <span className="text-slate-700">
-                    Qty needed: <b>{item.quantityNeeded}</b>
-                  </span>
                 </div>
                 <Label htmlFor={`note-${item.id}`}>
                   Note to Purchasing about this item (optional)

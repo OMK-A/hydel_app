@@ -1153,7 +1153,6 @@ export function OrderDetailClient({
     id: i.id,
     productCode: i.productCode,
     productName: i.productName,
-    quantityNeeded: i.quantityRequested - i.quantityAvailable,
   }));
 
   // Lookup for inline investigation sub-rows. Covers all PRs so pushed items
