@@ -19,6 +19,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import type {
   ItemFoundStatus,
   ItemStatus,
@@ -55,6 +56,7 @@ import {
 import {
   foundStatusBadgeVariant,
   itemStatusBadgeVariant,
+  itemStatusLabelKey,
 } from "@/lib/order-status";
 import { formatDZD, formatDateISO } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -934,6 +936,7 @@ export function OrderDetailClient({
   stockByCode,
   totals,
 }: Props) {
+  const t = useTranslations("common");
   const isWorking = order.confirmationStatus === "WORKING";
   // stockByCode used by DecisionSection — forwarded per-item below.
   const isAdmin = currentUserRole === "ADMIN";
@@ -1378,7 +1381,7 @@ export function OrderDetailClient({
                               variant={itemStyle.variant}
                               className={itemStyle.className}
                             >
-                              {itemStyle.label}
+                              {t(itemStatusLabelKey(item.status))}
                             </Badge>
                           )}
                           {showChanged && (

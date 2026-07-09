@@ -14,6 +14,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import type {
   ItemFoundStatus,
   ItemStatus,
@@ -61,6 +62,7 @@ import {
 import {
   foundStatusBadgeVariant,
   itemStatusBadgeVariant,
+  itemStatusLabelKey,
 } from "@/lib/order-status";
 import { formatDZD, formatDateISO } from "@/lib/format";
 
@@ -211,6 +213,7 @@ export function PRInvestigationClient({
   readOnly,
 }: Props) {
   const router = useRouter();
+  const t = useTranslations("common");
 
   const [purchasingOrderNote, setPurchasingOrderNote] = useState(
     pr.purchasingOrderNote ?? ""
@@ -446,7 +449,7 @@ export function PRInvestigationClient({
                         variant={itemStyle.variant}
                         className={itemStyle.className}
                       >
-                        {itemStyle.label}
+                        {t(itemStatusLabelKey(i.status))}
                       </Badge>
                     </li>
                   );
@@ -590,6 +593,7 @@ function ItemCard({
   onRemoveSupplier: (draftKey: string) => void;
   readOnly: boolean;
 }) {
+  const t = useTranslations("common");
   const itemStyle = item.itemStatus
     ? itemStatusBadgeVariant(item.itemStatus)
     : null;
@@ -631,9 +635,9 @@ function ItemCard({
                 {fsStyle.label}
               </Badge>
             )}
-            {itemStyle && (
+            {itemStyle && item.itemStatus && (
               <Badge variant={itemStyle.variant} className={itemStyle.className}>
-                {itemStyle.label}
+                {t(itemStatusLabelKey(item.itemStatus))}
               </Badge>
             )}
           </div>

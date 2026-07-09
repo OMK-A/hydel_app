@@ -66,32 +66,51 @@ export function statusBadgeVariant(status: OrderStatus): BadgeStyle {
   }
 }
 
-export function itemStatusBadgeVariant(status: ItemStatus): BadgeStyle {
+// Style only — no label. ItemStatus display text is translated at the call
+// site (client components have useTranslations; this helper can't call
+// hooks), keyed via itemStatusLabelKey() below.
+export function itemStatusBadgeVariant(
+  status: ItemStatus
+): Omit<BadgeStyle, "label"> {
   switch (status) {
     case "AVAILABLE":
       return {
         variant: "secondary",
         className: "bg-emerald-100 text-emerald-800",
-        label: "Available",
       };
     case "PARTIAL":
       return {
         variant: "secondary",
         className: "bg-amber-100 text-amber-800",
-        label: "Partial",
       };
     case "MISSING":
       return {
         variant: "secondary",
         className: "bg-red-100 text-red-800",
-        label: "Missing",
       };
     case "UNKNOWN":
       return {
         variant: "secondary",
         className: "bg-violet-100 text-violet-800",
-        label: "Unknown",
       };
+  }
+}
+
+/**
+ * Maps ItemStatus to its key in the "common" message namespace
+ * (statusAvailable / statusPartial / statusMissing / statusUnknown).
+ * Pure — no IO, no React. Callers translate via t(itemStatusLabelKey(status)).
+ */
+export function itemStatusLabelKey(status: ItemStatus): string {
+  switch (status) {
+    case "AVAILABLE":
+      return "statusAvailable";
+    case "PARTIAL":
+      return "statusPartial";
+    case "MISSING":
+      return "statusMissing";
+    case "UNKNOWN":
+      return "statusUnknown";
   }
 }
 
