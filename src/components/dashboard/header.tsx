@@ -6,9 +6,12 @@
 
 import { signOut } from "next-auth/react";
 import { useTheme } from "next-themes";
+import { useLocale, useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Role } from "@prisma/client";
+import { LOCALE_COOKIE, type Locale } from "@/i18n/locales";
 
 function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
@@ -26,6 +29,28 @@ function ThemeToggle() {
   );
 }
 
+function LanguageToggle() {
+  const router = useRouter();
+  const locale = useLocale() as Locale;
+  const nextLocale: Locale = locale === "en" ? "fr" : "en";
+
+  function switchLocale() {
+    document.cookie = `${LOCALE_COOKIE}=${nextLocale}; path=/; max-age=31536000`;
+    router.refresh();
+  }
+
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      aria-label={`Switch to ${nextLocale === "en" ? "English" : "French"}`}
+      onClick={switchLocale}
+    >
+      {locale.toUpperCase()}
+    </Button>
+  );
+}
+
 export function Header({
   userName,
   userEmail,
@@ -35,6 +60,8 @@ export function Header({
   userEmail: string;
   userRole: Role;
 }) {
+  const t = useTranslations("common");
+
   return (
     <header className="flex items-center justify-between border-b bg-card px-6 py-3">
       <div className="text-sm">
@@ -43,12 +70,13 @@ export function Header({
       </div>
       <div className="flex items-center gap-2">
         <ThemeToggle />
+        <LanguageToggle />
         <Button
           variant="outline"
           size="sm"
           onClick={() => signOut({ callbackUrl: "/login" })}
         >
-          Sign out
+          {t("signOut")}
         </Button>
       </div>
     </header>
