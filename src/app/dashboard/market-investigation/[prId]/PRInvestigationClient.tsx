@@ -483,27 +483,34 @@ export function PRInvestigationClient({
       </div>
 
       {/* SECTION C — Per-PR purchasing note */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Purchasing note about the order</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {readOnly ? (
-            <p className="whitespace-pre-wrap text-sm text-slate-800">
-              {purchasingOrderNote || (
-                <span className="italic text-slate-400">No note</span>
-              )}
-            </p>
-          ) : (
+      {readOnly ? (
+        purchasingOrderNote && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Purchasing note about the order</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="whitespace-pre-wrap text-sm text-slate-800">
+                {purchasingOrderNote}
+              </p>
+            </CardContent>
+          </Card>
+        )
+      ) : (
+        <Card>
+          <CardHeader>
+            <CardTitle>Purchasing note about the order</CardTitle>
+          </CardHeader>
+          <CardContent>
             <Textarea
               value={purchasingOrderNote}
               onChange={(e) => setPurchasingOrderNote(e.target.value)}
               rows={3}
               placeholder="Optional summary back to Sales about the whole order…"
             />
-          )}
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      )}
 
       {/* SECTION D — Submit */}
       {!readOnly && (
@@ -613,18 +620,10 @@ function ItemCard({
               </span>{" "}
               <span>{item.productName}</span>
             </CardTitle>
-            <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-              <span className="rounded-md bg-slate-100 px-2 py-1 text-slate-700">
-                Total ordered:{" "}
-                <span className="font-semibold text-slate-900">
-                  {item.quantityRequested}
-                </span>
-              </span>
-              <span className="rounded-md bg-amber-100 px-2 py-1 text-amber-900">
-                To source:{" "}
-                <span className="font-semibold">{item.quantityNeeded}</span>
-              </span>
-            </div>
+            <p className="mt-1 text-xs text-slate-500">
+              Ordered {item.quantityRequested} · To source{" "}
+              {item.quantityNeeded}
+            </p>
           </div>
           <div className="flex items-center gap-2">
             {fsStyle && (
@@ -653,15 +652,18 @@ function ItemCard({
         )}
 
         {/* purchasingNote — foundStatus is auto-computed on submit */}
-        <div className="space-y-1">
-          <Label htmlFor={`pn-${item.id}`}>Note to Sales (per item)</Label>
-          {readOnly ? (
-            <p className="whitespace-pre-wrap text-sm text-slate-800">
-              {draft.purchasingNote || (
-                <span className="italic text-slate-400">No note</span>
-              )}
-            </p>
-          ) : (
+        {readOnly ? (
+          draft.purchasingNote && (
+            <div className="space-y-1">
+              <Label>Note to Sales (per item)</Label>
+              <p className="whitespace-pre-wrap text-sm text-slate-800">
+                {draft.purchasingNote}
+              </p>
+            </div>
+          )
+        ) : (
+          <div className="space-y-1">
+            <Label htmlFor={`pn-${item.id}`}>Note to Sales (per item)</Label>
             <Textarea
               id={`pn-${item.id}`}
               value={draft.purchasingNote}
@@ -671,8 +673,8 @@ function ItemCard({
               rows={2}
               placeholder="Optional context Sales should know…"
             />
-          )}
-        </div>
+          </div>
+        )}
 
         {/* Suppliers list */}
         <div className="space-y-2">
@@ -710,17 +712,60 @@ function ItemCard({
                   key={s.draftKey}
                   className="rounded-md border bg-slate-50 p-3"
                 >
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium text-slate-800">
-                        {s.supplierName}
-                      </span>
-                      <SupplierInfoTooltip
-                        supplierName={s.supplierName}
-                        metadata={s.metadata}
-                      />
+                  {readOnly ? (
+                    <div className="grid grid-cols-2 items-center gap-x-4 gap-y-2 text-sm sm:grid-cols-5 sm:gap-x-6">
+                      <div className="col-span-2 flex items-center gap-2 sm:col-span-1">
+                        <span className="font-medium text-primary">
+                          {s.supplierName}
+                        </span>
+                        <SupplierInfoTooltip
+                          supplierName={s.supplierName}
+                          metadata={s.metadata}
+                        />
+                      </div>
+                      <div className="text-right">
+                        <p className="text-xs uppercase text-accent-foreground">
+                          Unit price (DZD)
+                        </p>
+                        <p className="text-slate-800">
+                          {formatDZD(Number(s.confirmedPrice))}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-xs uppercase text-accent-foreground">
+                          Confirmed qty
+                        </p>
+                        <p className="text-slate-800">{s.confirmedQuantity}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-xs uppercase text-accent-foreground">
+                          Price valid until
+                        </p>
+                        <p className="text-slate-800">
+                          {formatDateISO(s.confirmedPriceValidUntil)}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-xs uppercase text-accent-foreground">
+                          Total (DZD)
+                        </p>
+                        <p className="font-semibold text-slate-800">
+                          {formatDZD(rowTotal)}
+                        </p>
+                      </div>
                     </div>
-                    {!readOnly && (
+                  ) : (
+                    <>
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-primary">
+                          {s.supplierName}
+                        </span>
+                        <SupplierInfoTooltip
+                          supplierName={s.supplierName}
+                          metadata={s.metadata}
+                        />
+                      </div>
                       <Button
                         variant="ghost"
                         size="sm"
@@ -729,39 +774,7 @@ function ItemCard({
                       >
                         Remove
                       </Button>
-                    )}
-                  </div>
-
-                  {readOnly ? (
-                    <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-sm md:grid-cols-4">
-                      <div>
-                        <dt className="text-xs uppercase text-slate-500">
-                          Unit price (DZD)
-                        </dt>
-                        <dd>{formatDZD(Number(s.confirmedPrice))}</dd>
-                      </div>
-                      <div>
-                        <dt className="text-xs uppercase text-slate-500">
-                          Confirmed qty
-                        </dt>
-                        <dd>{s.confirmedQuantity}</dd>
-                      </div>
-                      <div>
-                        <dt className="text-xs uppercase text-slate-500">
-                          Price valid until
-                        </dt>
-                        <dd>{formatDateISO(s.confirmedPriceValidUntil)}</dd>
-                      </div>
-                      <div>
-                        <dt className="text-xs uppercase text-slate-500">
-                          Total (DZD)
-                        </dt>
-                        <dd className="font-semibold">
-                          {formatDZD(rowTotal)}
-                        </dd>
-                      </div>
-                    </dl>
-                  ) : (
+                    </div>
                     <div className="mt-2 grid grid-cols-1 gap-3 md:grid-cols-12">
                       <div className="space-y-1 md:col-span-3">
                         <Label htmlFor={`p-${s.draftKey}`}>
@@ -778,6 +791,7 @@ function ItemCard({
                               confirmedPrice: e.target.value,
                             })
                           }
+                          className="text-right"
                         />
                       </div>
                       <div className="space-y-1 md:col-span-3">
@@ -795,6 +809,7 @@ function ItemCard({
                               confirmedQuantity: e.target.value,
                             })
                           }
+                          className="text-right"
                         />
                       </div>
                       <div className="space-y-1 md:col-span-3">
@@ -814,24 +829,28 @@ function ItemCard({
                       </div>
                       <div className="space-y-1 md:col-span-3">
                         <Label>Total (DZD)</Label>
-                        <div className="flex h-8 items-center rounded-lg border border-input bg-slate-100 px-2.5 text-sm font-semibold text-slate-800">
+                        <div className="flex h-8 items-center justify-end rounded-lg border border-input bg-slate-100 px-2.5 text-sm font-semibold text-slate-800">
                           {formatDZD(rowTotal)}
                         </div>
                       </div>
                     </div>
+                    </>
                   )}
 
-                  <div className="mt-3 space-y-1">
-                    <Label htmlFor={`sn-${s.draftKey}`}>
-                      Note about this supplier
-                    </Label>
-                    {readOnly ? (
-                      <p className="whitespace-pre-wrap text-sm text-slate-800">
-                        {s.supplierNote || (
-                          <span className="italic text-slate-400">No note</span>
-                        )}
-                      </p>
-                    ) : (
+                  {readOnly ? (
+                    s.supplierNote && (
+                      <div className="mt-3 space-y-1">
+                        <Label>Note about this supplier</Label>
+                        <p className="whitespace-pre-wrap text-sm text-slate-800">
+                          {s.supplierNote}
+                        </p>
+                      </div>
+                    )
+                  ) : (
+                    <div className="mt-3 space-y-1">
+                      <Label htmlFor={`sn-${s.draftKey}`}>
+                        Note about this supplier
+                      </Label>
                       <Textarea
                         id={`sn-${s.draftKey}`}
                         rows={2}
@@ -842,8 +861,8 @@ function ItemCard({
                           })
                         }
                       />
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </div>
                 );
               })}
@@ -852,7 +871,7 @@ function ItemCard({
                 <span className="uppercase tracking-wide text-slate-500">
                   Item subtotal:
                 </span>
-                <span className="text-base font-semibold text-slate-900">
+                <span className="text-lg font-semibold text-slate-900">
                   {formatDZD(itemSubtotal)}
                 </span>
               </div>
