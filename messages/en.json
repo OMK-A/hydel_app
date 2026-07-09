@@ -1,6 +1,17 @@
 {
   "common": {
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "delete": "Delete",
+    "back": "Back",
+    "noNote": "No note",
+    "loading": "Loading…",
+    "statusAvailable": "Available",
+    "statusPartial": "Partial",
+    "statusMissing": "Missing",
+    "statusUnknown": "Unknown"
   },
   "nav": {
     "dashboard": "Dashboard",

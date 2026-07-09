@@ -1,6 +1,17 @@
 {
   "common": {
-    "signOut": "Se déconnecter"
+    "signOut": "Se déconnecter",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "back": "Retour",
+    "noNote": "Aucune note",
+    "loading": "Chargement…",
+    "statusAvailable": "Disponible",
+    "statusPartial": "Partiel",
+    "statusMissing": "Manquant",
+    "statusUnknown": "Inconnu"
   },
   "nav": {
     "dashboard": "Tableau de bord",
