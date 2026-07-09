@@ -55,6 +55,7 @@ import {
 } from "@/components/ui/tooltip";
 import {
   foundStatusBadgeVariant,
+  foundStatusLabelKey,
   itemStatusBadgeVariant,
   itemStatusLabelKey,
 } from "@/lib/order-status";
@@ -1454,12 +1455,13 @@ export function OrderDetailClient({
                     <div className="bg-accent px-4 py-3">
                       <div className="flex flex-wrap items-center gap-2">
                         {inv?.investigationDone ? (
-                          invFoundStyle && (
+                          invFoundStyle &&
+                          inv.item.foundStatus && (
                             <Badge
                               variant={invFoundStyle.variant}
                               className={invFoundStyle.className}
                             >
-                              {invFoundStyle.label}
+                              {t(foundStatusLabelKey(inv.item.foundStatus))}
                             </Badge>
                           )
                         ) : (

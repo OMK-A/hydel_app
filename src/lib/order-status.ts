@@ -176,25 +176,42 @@ export function prStatusBadgeVariant(
   }
 }
 
-export function foundStatusBadgeVariant(status: ItemFoundStatus): BadgeStyle {
+// Style only — no label, same pattern as itemStatusBadgeVariant. Display
+// text is translated at the call site via foundStatusLabelKey() below.
+export function foundStatusBadgeVariant(
+  status: ItemFoundStatus
+): Omit<BadgeStyle, "label"> {
   switch (status) {
     case "FOUND":
       return {
         variant: "secondary",
         className: "bg-emerald-100 text-emerald-800",
-        label: "Found",
       };
     case "NOT_FOUND":
       return {
         variant: "secondary",
         className: "bg-red-100 text-red-800",
-        label: "Not found",
       };
     case "PARTIAL":
       return {
         variant: "secondary",
         className: "bg-amber-100 text-amber-800",
-        label: "Partial",
       };
+  }
+}
+
+/**
+ * Maps ItemFoundStatus to its key in the "common" message namespace
+ * (foundFound / foundNotFound / foundPartial). Pure — no IO, no React.
+ * Callers translate via t(foundStatusLabelKey(status)).
+ */
+export function foundStatusLabelKey(status: ItemFoundStatus): string {
+  switch (status) {
+    case "FOUND":
+      return "foundFound";
+    case "NOT_FOUND":
+      return "foundNotFound";
+    case "PARTIAL":
+      return "foundPartial";
   }
 }
