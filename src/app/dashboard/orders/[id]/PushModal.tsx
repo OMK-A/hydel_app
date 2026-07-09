@@ -6,6 +6,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -40,6 +41,8 @@ export function PushModal({
   isFirstPush,
 }: PushModalProps) {
   const router = useRouter();
+  const t = useTranslations("common");
+  const tm = useTranslations("orderModals.push");
   const [perItemNotes, setPerItemNotes] = useState<Record<string, string>>({});
   const [perOrderNote, setPerOrderNote] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -97,7 +100,7 @@ export function PushModal({
       return;
     }
 
-    let message = "Failed to push items.";
+    let message = tm("pushFailed");
     try {
       const data = (await res.json()) as { error?: string };
       if (data.error) message = data.error;
@@ -112,11 +115,9 @@ export function PushModal({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Push items to Purchasing</DialogTitle>
+          <DialogTitle>{tm("title")}</DialogTitle>
           <DialogDescription>
-            Sales-to-Purchasing notes freeze on submit. Per-item notes describe
-            this batch; the order-level note is one-shot — only set on the
-            first push.
+            {tm("description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -124,13 +125,13 @@ export function PushModal({
           {isFirstPush && (
             <div className="space-y-2 rounded-md border bg-amber-50 p-3">
               <Label htmlFor="perOrderNote">
-                Note to Purchasing about this entire order (optional, one-time)
+                {tm("orderNoteLabel")}
               </Label>
               <Textarea
                 id="perOrderNote"
                 value={perOrderNote}
                 onChange={(e) => setPerOrderNote(e.target.value)}
-                placeholder="Context to share with Purchasing for the whole order…"
+                placeholder={tm("orderNotePlaceholder")}
                 rows={3}
               />
             </div>
@@ -153,7 +154,7 @@ export function PushModal({
                   </div>
                 </div>
                 <Label htmlFor={`note-${item.id}`}>
-                  Note to Purchasing about this item (optional)
+                  {tm("itemNoteLabel")}
                 </Label>
                 <Textarea
                   id={`note-${item.id}`}
@@ -183,10 +184,10 @@ export function PushModal({
             onClick={() => handleOpenChange(false)}
             disabled={submitting}
           >
-            Cancel
+            {t("cancel")}
           </Button>
           <Button onClick={handleSubmit} disabled={submitting}>
-            {submitting ? "Pushing…" : "Submit"}
+            {submitting ? tm("pushing") : tm("submit")}
           </Button>
         </DialogFooter>
       </DialogContent>

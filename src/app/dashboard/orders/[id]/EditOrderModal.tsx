@@ -7,6 +7,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -60,6 +61,8 @@ export function EditOrderModal({
   pushedItems,
 }: Props) {
   const router = useRouter();
+  const t = useTranslations("common");
+  const tm = useTranslations("orderModals.edit");
   const [items, setItems] = useState<EditableItem[]>(initialUnpushedItems);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -93,17 +96,17 @@ export function EditOrderModal({
 
     // Client-side guard — server enforces too. Empty order is illegal.
     if (items.length + pushedItems.length === 0) {
-      setError("Order must have at least one item.");
+      setError(tm("atLeastOneItem"));
       return;
     }
     for (const item of items) {
       if (!item.productCode.trim() || !item.productName.trim()) {
-        setError("Every line must have a product code and name.");
+        setError(tm("lineNeedsCodeAndName"));
         return;
       }
       const qty = Number(item.quantityRequested);
       if (!Number.isInteger(qty) || qty <= 0) {
-        setError("Quantity must be a positive integer.");
+        setError(tm("quantityMustBePositive"));
         return;
       }
     }
@@ -134,7 +137,7 @@ export function EditOrderModal({
       return;
     }
 
-    let message = "Failed to save changes.";
+    let message = tm("saveFailed");
     try {
       const data = (await res.json()) as { error?: string };
       if (data.error) message = data.error;
@@ -149,10 +152,9 @@ export function EditOrderModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Edit Order</DialogTitle>
+          <DialogTitle>{tm("title")}</DialogTitle>
           <DialogDescription>
-            Edit, add, or remove un-pushed items. Pushed items are frozen and
-            shown for context only.
+            {tm("description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -160,18 +162,19 @@ export function EditOrderModal({
           {pushedItems.length > 0 && (
             <div className="space-y-2 rounded-md border bg-muted p-3">
               <p className="text-xs uppercase tracking-wide text-muted-foreground">
-                Pushed items (frozen)
+                {tm("pushedItemsFrozen")}
               </p>
               {pushedItems.map((p) => (
                 <div key={p.id} className="text-sm text-foreground">
                   <span className="font-mono text-xs">{p.productCode}</span>{" "}
-                  <span className="font-medium">{p.productName}</span> · qty{" "}
-                  {p.quantityRequested} · pushed{" "}
+                  <span className="font-medium">{p.productName}</span> ·{" "}
+                  {tm("qtyInline")}{" "}
+                  {p.quantityRequested} · {tm("pushedInline")}{" "}
                   {new Date(p.pushedToPurchasingAt).toLocaleString()}
                 </div>
               ))}
               <p className="text-xs italic text-muted-foreground">
-                Pushed items cannot be edited.
+                {tm("pushedItemsCannotBeEdited")}
               </p>
             </div>
           )}
@@ -183,7 +186,7 @@ export function EditOrderModal({
                 className="grid grid-cols-12 gap-2 rounded-md border p-3"
               >
                 <div className="col-span-8 space-y-1">
-                  <Label>Product</Label>
+                  <Label>{tm("product")}</Label>
                   <ProductCombobox
                     value={{
                       productCode: item.productCode,
@@ -193,7 +196,7 @@ export function EditOrderModal({
                   />
                 </div>
                 <div className="col-span-2 space-y-1">
-                  <Label htmlFor={`qty-${i}`}>Qty</Label>
+                  <Label htmlFor={`qty-${i}`}>{tm("qty")}</Label>
                   <Input
                     id={`qty-${i}`}
                     type="number"
@@ -211,11 +214,11 @@ export function EditOrderModal({
                     size="sm"
                     onClick={() => removeItem(i)}
                   >
-                    Remove
+                    {tm("remove")}
                   </Button>
                 </div>
                 <div className="col-span-12 space-y-1">
-                  <Label htmlFor={`note-${i}`}>Internal note</Label>
+                  <Label htmlFor={`note-${i}`}>{tm("internalNote")}</Label>
                   <Textarea
                     id={`note-${i}`}
                     rows={2}
@@ -228,7 +231,7 @@ export function EditOrderModal({
               </div>
             ))}
             <Button variant="outline" size="sm" onClick={addItem}>
-              + Add line
+              {tm("addLine")}
             </Button>
           </div>
         </div>
@@ -245,10 +248,10 @@ export function EditOrderModal({
             onClick={() => onOpenChange(false)}
             disabled={submitting}
           >
-            Cancel
+            {t("cancel")}
           </Button>
           <Button onClick={handleSave} disabled={submitting}>
-            {submitting ? "Saving…" : "Save"}
+            {submitting ? tm("saving") : t("save")}
           </Button>
         </DialogFooter>
       </DialogContent>
