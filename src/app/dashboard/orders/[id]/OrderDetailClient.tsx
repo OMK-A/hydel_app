@@ -17,7 +17,7 @@
 // their own files. Deferred post-defense.
 "use client";
 
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type {
   ItemFoundStatus,
@@ -325,15 +325,6 @@ function buildSourceOptions(
   return options;
 }
 
-const PURCHASING_NOTE_MAX = 80;
-
-function truncateNote(s: string | null | undefined): string {
-  if (!s || s.trim().length === 0) return "—";
-  return s.length > PURCHASING_NOTE_MAX
-    ? s.slice(0, PURCHASING_NOTE_MAX) + "…"
-    : s;
-}
-
 function isComplete(d: AllocationDraft): boolean {
   if (!d.sourceKey) return false;
   if (d.sourceKey.startsWith("SUPPLIER:") && d.sourceKey.slice(9) === "") return false;
@@ -602,8 +593,8 @@ function DecisionSection({
     })();
 
     return (
-      <div className="mt-2 space-y-1 border-t pt-2">
-        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+      <div className="space-y-1 pt-1">
+        <p className="text-xs font-medium uppercase tracking-wide text-accent-foreground">
           Decision
         </p>
         <div className="flex items-center gap-2 text-xs text-slate-700">
@@ -616,13 +607,13 @@ function DecisionSection({
               <TableHead className="text-left text-xs uppercase tracking-wide text-slate-500">
                 Source
               </TableHead>
-              <TableHead className="text-left text-xs uppercase tracking-wide text-slate-500">
+              <TableHead className="w-20 text-right text-xs uppercase tracking-wide text-slate-500">
                 Quantity
               </TableHead>
-              <TableHead className="text-left text-xs uppercase tracking-wide text-slate-500">
+              <TableHead className="w-32 text-right text-xs uppercase tracking-wide text-slate-500">
                 Unit Price
               </TableHead>
-              <TableHead></TableHead>
+              <TableHead className="w-8"></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -649,13 +640,13 @@ function DecisionSection({
                     <TableCell className="py-2 text-xs font-medium text-slate-700">
                       {label}
                     </TableCell>
-                    <TableCell className="py-2 text-xs text-slate-700">
+                    <TableCell className="w-20 py-2 text-right text-xs text-slate-700">
                       {a.quantity}
                     </TableCell>
-                    <TableCell className="py-2 text-xs font-semibold tabular-nums text-slate-700">
+                    <TableCell className="w-32 py-2 text-right text-xs font-semibold tabular-nums text-slate-700">
                       {formatDZD(a.unitPrice)}
                     </TableCell>
-                    <TableCell className="py-2"></TableCell>
+                    <TableCell className="w-8 py-2"></TableCell>
                   </TableRow>
                 );
               })
@@ -705,8 +696,8 @@ function DecisionSection({
   // EDITABLE view
   // ══════════════════════════════════════════════════════════════════
   return (
-    <div className="mt-2 space-y-2 border-t pt-2">
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+    <div className="space-y-2 pt-1">
+      <p className="text-xs font-medium uppercase tracking-wide text-accent-foreground">
         Decision
       </p>
 
@@ -741,13 +732,13 @@ function DecisionSection({
             <TableHead className="text-left text-xs uppercase tracking-wide text-slate-500">
               Source
             </TableHead>
-            <TableHead className="text-left text-xs uppercase tracking-wide text-slate-500">
+            <TableHead className="w-20 text-right text-xs uppercase tracking-wide text-slate-500">
               Quantity
             </TableHead>
-            <TableHead className="text-left text-xs uppercase tracking-wide text-slate-500">
+            <TableHead className="w-32 text-right text-xs uppercase tracking-wide text-slate-500">
               Unit Price
             </TableHead>
-            <TableHead></TableHead>
+            <TableHead className="w-8"></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -772,7 +763,7 @@ function DecisionSection({
                   ))}
                 </select>
               </TableCell>
-              <TableCell className="py-2">
+              <TableCell className="w-20 py-2 text-right">
                 <input
                   type="number"
                   min={1}
@@ -783,13 +774,13 @@ function DecisionSection({
                   aria-label="Quantity"
                 />
               </TableCell>
-              <TableCell className="py-2">
+              <TableCell className="w-32 py-2 text-right">
                 {/* Cost price — read-only, set by source picker */}
-                <span className="w-28 text-right text-xs font-semibold tabular-nums text-slate-700">
+                <span className="text-right text-xs font-semibold tabular-nums text-slate-700">
                   {d.sourceKey ? formatDZD(d.unitPrice || null) : "—"}
                 </span>
               </TableCell>
-              <TableCell className="py-2">
+              <TableCell className="w-8 py-2">
                 <button
                   type="button"
                   onClick={() => removeDraft(d._localId)}
@@ -1172,13 +1163,9 @@ export function OrderDetailClient({
     return map;
   }, [purchaseRequests]);
 
-  // Column count varies with role — needed for the investigation sub-row colSpan.
-  const tableColCount =
-    8 + (canMutate ? 1 : 0) + (canSeeInternalNotes ? 1 : 0);
-
   return (
     <TooltipProvider>
-      <div className="space-y-6">
+      <div className="mx-auto max-w-[1600px] space-y-6 px-6 lg:px-12">
         {/* IMMUTABILITY HEADER */}
         {!isWorking && (
           <div className="rounded-md border border-slate-300 bg-slate-50 px-4 py-2 text-sm text-slate-700">
@@ -1301,53 +1288,38 @@ export function OrderDetailClient({
           <CardHeader>
             <CardTitle>Items ({items.length})</CardTitle>
           </CardHeader>
-          <CardContent className="px-0">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  {canMutate && <TableHead className="w-10 pl-4"></TableHead>}
-                  <TableHead className={canMutate ? "" : "pl-4"}>
-                    Code
-                  </TableHead>
-                  <TableHead>Name</TableHead>
-                  <TableHead className="text-right">Qty Req.</TableHead>
-                  <TableHead className="text-right">Qty Avail.</TableHead>
-                  <TableHead className="text-right">Unit Price</TableHead>
-                  <TableHead className="text-right">Line Total</TableHead>
-                  <TableHead>Status</TableHead>
-                  {canSeeInternalNotes && (
-                    <TableHead>Internal Note</TableHead>
-                  )}
-                  <TableHead>Purchasing&apos;s Note</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {items.map((item) => {
-                  const itemStyle = itemStatusBadgeVariant(item.status);
-                  const isPushed = item.pushedToPurchasingAt !== null;
-                  const isSelectable =
-                    !isPushed &&
-                    !stockNotChecked;
-                  const lineTotal =
-                    item.unitPrice !== null && item.status === "AVAILABLE"
-                      ? item.unitPrice * item.quantityRequested
-                      : null;
-                  const showChanged =
-                    item.previousStatus !== null &&
-                    item.previousStatus !== item.status;
-                  const inv = isPushed
-                    ? prInvestigationByCode.get(item.productCode)
-                    : undefined;
-                  const invFoundStyle =
-                    inv?.investigationDone && inv.item.foundStatus
-                      ? foundStatusBadgeVariant(inv.item.foundStatus)
-                      : null;
+          <CardContent className="space-y-4 px-4">
+            {items.map((item) => {
+              const itemStyle = itemStatusBadgeVariant(item.status);
+              const isPushed = item.pushedToPurchasingAt !== null;
+              const isSelectable =
+                !isPushed &&
+                !stockNotChecked;
+              const lineTotal =
+                item.unitPrice !== null && item.status === "AVAILABLE"
+                  ? item.unitPrice * item.quantityRequested
+                  : null;
+              const showChanged =
+                item.previousStatus !== null &&
+                item.previousStatus !== item.status;
+              const inv = isPushed
+                ? prInvestigationByCode.get(item.productCode)
+                : undefined;
+              const invFoundStyle =
+                inv?.investigationDone && inv.item.foundStatus
+                  ? foundStatusBadgeVariant(inv.item.foundStatus)
+                  : null;
 
-                  return (
-                    <Fragment key={item.id}>
-                    <TableRow>
+              return (
+                <div
+                  key={item.id}
+                  className="overflow-hidden rounded-[12px] border-[0.5px] border-slate-200 bg-white"
+                >
+                  {/* HEADER ZONE */}
+                  <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 bg-white px-4 py-3">
+                    <div className="flex items-start gap-3">
                       {canMutate && (
-                        <TableCell className="pl-4">
+                        <div className="pt-0.5">
                           {isPushed ? (
                             <Tooltip>
                               <TooltipTrigger
@@ -1384,33 +1356,16 @@ export function OrderDetailClient({
                           ) : (
                             <span className="text-slate-300">—</span>
                           )}
-                        </TableCell>
+                        </div>
                       )}
-                      <TableCell
-                        className={cn(
-                          "font-mono text-xs text-slate-700",
-                          !canMutate && "pl-4"
-                        )}
-                      >
-                        {item.productCode}
-                      </TableCell>
-                      <TableCell className="font-medium">
-                        {item.productName}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {item.quantityRequested}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {stockNotChecked ? "—" : item.quantityAvailable}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {formatDZD(item.unitPrice)}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {lineTotal === null ? "" : formatDZD(lineTotal)}
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex flex-wrap items-center gap-1">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-xs font-semibold text-primary">
+                            {item.productCode}
+                          </span>
+                          <span className="font-medium text-slate-900">
+                            {item.productName}
+                          </span>
                           {stockNotChecked ? (
                             <Badge
                               variant="secondary"
@@ -1435,168 +1390,146 @@ export function OrderDetailClient({
                             </Badge>
                           )}
                         </div>
-                      </TableCell>
-                      {canSeeInternalNotes && (
-                        <TableCell className="max-w-xs">
-                          <InlineNoteEditor
-                            value={item.salesInternalNote}
-                            editable={canEditInternalNotes}
-                            ariaLabel={`Internal note for ${item.productCode}`}
-                            endpoint={`/api/orders/${order.id}/items/${item.id}/sales-note`}
-                            rows={2}
-                          />
-                        </TableCell>
+                        <p className="mt-1 text-xs text-slate-500">
+                          Requested {item.quantityRequested} · Available{" "}
+                          {stockNotChecked ? "—" : item.quantityAvailable} ·
+                          catalog price {formatDZD(item.unitPrice)}
+                          {lineTotal !== null && (
+                            <> · Line total {formatDZD(lineTotal)}</>
+                          )}
+                        </p>
+                      </div>
+                    </div>
+                    {canSeeInternalNotes && (
+                      <div className="w-full max-w-xs sm:w-64">
+                        <p className="mb-1 text-[10px] font-medium uppercase tracking-wide text-slate-400">
+                          Internal note
+                        </p>
+                        <InlineNoteEditor
+                          value={item.salesInternalNote}
+                          editable={canEditInternalNotes}
+                          ariaLabel={`Internal note for ${item.productCode}`}
+                          endpoint={`/api/orders/${order.id}/items/${item.id}/sales-note`}
+                          rows={2}
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* INVESTIGATION ZONE */}
+                  {isPushed && (
+                    <div className="bg-accent px-4 py-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {inv?.investigationDone ? (
+                          invFoundStyle && (
+                            <Badge
+                              variant={invFoundStyle.variant}
+                              className={invFoundStyle.className}
+                            >
+                              {invFoundStyle.label}
+                            </Badge>
+                          )
+                        ) : (
+                          <span className="text-xs italic text-slate-500">
+                            Pushed · awaiting investigation
+                          </span>
+                        )}
+                      </div>
+                      {inv?.item.purchasingNote && (
+                        <p className="mt-2 text-xs text-slate-700">
+                          <span className="font-medium text-slate-500">
+                            Purchasing note:
+                          </span>{" "}
+                          {inv.item.purchasingNote}
+                        </p>
                       )}
-                      <TableCell className="max-w-xs">
-                        {(() => {
-                          const note = inv?.item?.purchasingNote;
-                          const display = truncateNote(note);
-                          const isTruncated =
-                            !!note && note.length > PURCHASING_NOTE_MAX;
-                          if (display === "—") {
-                            return (
-                              <span className="text-xs text-slate-400">—</span>
-                            );
-                          }
-                          if (isTruncated) {
-                            return (
-                              <Tooltip>
-                                <TooltipTrigger
-                                  render={
-                                    <span className="cursor-default text-xs text-slate-700">
-                                      {display}
-                                    </span>
-                                  }
-                                />
-                                <TooltipContent className="max-w-sm">
-                                  {note}
-                                </TooltipContent>
-                              </Tooltip>
-                            );
-                          }
-                          return (
-                            <span className="text-xs text-slate-700">
-                              {display}
-                            </span>
-                          );
-                        })()}
-                      </TableCell>
-                    </TableRow>
-                    {isPushed && (
-                      <TableRow className="hover:bg-transparent">
-                        <TableCell
-                          colSpan={tableColCount}
-                          className="bg-slate-50/60 px-4 py-2"
-                        >
-                          {inv?.investigationDone ? (
-                            <div className="space-y-2">
-                              <div className="flex flex-wrap items-center gap-2">
-                                {invFoundStyle && (
-                                  <Badge
-                                    variant={invFoundStyle.variant}
-                                    className={invFoundStyle.className}
-                                  >
-                                    {invFoundStyle.label}
-                                  </Badge>
-                                )}
-                                {inv.item.purchasingNote && (
-                                  <span className="text-xs text-slate-700">
-                                    <span className="font-medium text-slate-500">
-                                      Purchasing note:
-                                    </span>{" "}
-                                    {inv.item.purchasingNote}
+                      <p className="mt-3 text-[10px] font-semibold uppercase tracking-wide text-accent-foreground">
+                        Supplier offers
+                      </p>
+                      {inv?.investigationDone ? (
+                        inv.item.suppliers.length > 0 ? (
+                          <div className="mt-2 space-y-1">
+                            {inv.item.suppliers.map((s) => (
+                              <div
+                                key={s.id}
+                                className="rounded border border-slate-200 bg-white px-3 py-2"
+                              >
+                                <div className="flex flex-wrap items-center justify-between gap-4">
+                                  <span className="font-medium text-slate-800">
+                                    {s.supplierName}
                                   </span>
+                                  <div className="grid grid-cols-3 gap-6">
+                                    <div className="flex flex-col items-end">
+                                      <span className="text-xs uppercase tracking-wide text-slate-500">
+                                        Price
+                                      </span>
+                                      <span className="text-sm font-semibold text-slate-900">
+                                        {formatDZD(s.confirmedPrice)}
+                                      </span>
+                                    </div>
+                                    <div className="flex flex-col items-end">
+                                      <span className="text-xs uppercase tracking-wide text-slate-500">
+                                        Qty
+                                      </span>
+                                      <span className="text-sm font-semibold text-slate-900">
+                                        {s.confirmedQuantity} units
+                                      </span>
+                                    </div>
+                                    <div className="flex flex-col items-end">
+                                      <span className="text-xs uppercase tracking-wide text-slate-500">
+                                        Valid until
+                                      </span>
+                                      <span className="text-sm font-semibold text-slate-900">
+                                        {formatDateISO(
+                                          s.confirmedPriceValidUntil
+                                        )}
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                                {s.supplierNote && (
+                                  <p className="mt-1 whitespace-pre-wrap text-xs text-slate-600">
+                                    {s.supplierNote}
+                                  </p>
                                 )}
                               </div>
-                              {inv.item.suppliers.length > 0 ? (
-                                <div className="space-y-1">
-                                  {inv.item.suppliers.map((s) => (
-                                    <div
-                                      key={s.id}
-                                      className="rounded border border-slate-200 bg-white px-3 py-2"
-                                    >
-                                      <div className="flex flex-wrap items-center justify-between gap-4">
-                                        <span className="font-medium text-slate-800">
-                                          {s.supplierName}
-                                        </span>
-                                        <div className="grid grid-cols-3 gap-6">
-                                          <div className="flex flex-col items-end">
-                                            <span className="text-xs uppercase tracking-wide text-slate-500">
-                                              Price
-                                            </span>
-                                            <span className="text-sm font-semibold text-slate-900">
-                                              {formatDZD(s.confirmedPrice)}
-                                            </span>
-                                          </div>
-                                          <div className="flex flex-col items-end">
-                                            <span className="text-xs uppercase tracking-wide text-slate-500">
-                                              Quantity
-                                            </span>
-                                            <span className="text-sm font-semibold text-slate-900">
-                                              {s.confirmedQuantity} units
-                                            </span>
-                                          </div>
-                                          <div className="flex flex-col items-end">
-                                            <span className="text-xs uppercase tracking-wide text-slate-500">
-                                              Valid until
-                                            </span>
-                                            <span className="text-sm font-semibold text-slate-900">
-                                              {formatDateISO(s.confirmedPriceValidUntil)}
-                                            </span>
-                                          </div>
-                                        </div>
-                                      </div>
-                                      {s.supplierNote && (
-                                        <p className="mt-1 whitespace-pre-wrap text-xs text-slate-600">
-                                          {s.supplierNote}
-                                        </p>
-                                      )}
-                                    </div>
-                                  ))}
-                                </div>
-                              ) : (
-                                <p className="text-xs italic text-slate-400">
-                                  No supplier recorded for this item.
-                                </p>
-                              )}
-                            </div>
-                          ) : (
-                            <p className="text-xs italic text-slate-400">
-                              Pushed · awaiting investigation
-                            </p>
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    )}
-                    {/* F5.5 Decision sub-row — all items, all states */}
-                    <TableRow className="hover:bg-transparent">
-                      <TableCell
-                        colSpan={tableColCount}
-                        className="bg-slate-50/30 px-4 pb-3"
-                      >
-                        <DecisionSection
-                          orderId={order.id}
-                          item={item}
-                          isWorking={isWorking}
-                          sourceOptions={buildSourceOptions(
-                            item,
-                            stockByCode,
-                            prInvestigationByCode
-                          )}
-                          onStateChange={handleDecisionStateChange}
-                        />
-                      </TableCell>
-                    </TableRow>
-                    </Fragment>
-                  );
-                })}
-              </TableBody>
-            </Table>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="mt-2 text-xs italic text-slate-400">
+                            No supplier recorded for this item.
+                          </p>
+                        )
+                      ) : (
+                        <p className="mt-2 text-xs italic text-slate-400">
+                          —
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* DECISION ZONE */}
+                  <div className="border-l-4 border-l-primary bg-white px-4 py-3">
+                    <DecisionSection
+                      orderId={order.id}
+                      item={item}
+                      isWorking={isWorking}
+                      sourceOptions={buildSourceOptions(
+                        item,
+                        stockByCode,
+                        prInvestigationByCode
+                      )}
+                      onStateChange={handleDecisionStateChange}
+                    />
+                  </div>
+                </div>
+              );
+            })}
 
             {/* ORDER TOTALS SUMMARY — rendered from liveTotals (client useMemo),
                 which falls back to server-computed values on initial load and
                 updates instantly as Sales edits allocations / selling prices. */}
-            <div className="flex flex-col items-end gap-1 px-6 pb-4 pt-4 text-xs">
+            <div className="flex flex-col items-end gap-1 pb-2 pt-4 text-xs">
               <div className="flex items-center gap-6">
                 <span className="uppercase tracking-wide text-slate-500">
                   Total Cost
