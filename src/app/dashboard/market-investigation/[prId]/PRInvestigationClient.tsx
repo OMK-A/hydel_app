@@ -368,7 +368,7 @@ export function PRInvestigationClient({
 
   return (
     <TooltipProvider>
-    <div className="space-y-6">
+    <div className="mx-auto max-w-[1600px] space-y-6 px-6 lg:px-12">
       {/* SECTION A — Order context */}
       <Card>
         <CardHeader>
