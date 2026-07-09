@@ -212,5 +212,18 @@
     "allSuppliersAlreadyAdded": "Tous les fournisseurs classés sont déjà ajoutés.",
     "asOfDate": "(au {date})",
     "scoreLabel": "score {value}"
+  },
+  "newOrder": {
+    "clientName": "Nom du client *",
+    "clientEmailOptional": "E-mail (facultatif)",
+    "clientPhone": "Téléphone *",
+    "lineItems": "Lignes de commande",
+    "addLine": "+ Ajouter une ligne",
+    "product": "Produit",
+    "remove": "Supprimer",
+    "validationFailed": "Échec de la validation",
+    "somethingWentWrong": "Une erreur s'est produite. Veuillez réessayer.",
+    "creating": "Création…",
+    "createOrder": "Créer la commande"
   }
 }

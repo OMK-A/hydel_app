@@ -212,5 +212,18 @@
     "allSuppliersAlreadyAdded": "All ranked suppliers already added.",
     "asOfDate": "(as of {date})",
     "scoreLabel": "score {value}"
+  },
+  "newOrder": {
+    "clientName": "Client name *",
+    "clientEmailOptional": "Email (optional)",
+    "clientPhone": "Phone *",
+    "lineItems": "Line items",
+    "addLine": "+ Add line",
+    "product": "Product",
+    "remove": "Remove",
+    "validationFailed": "Validation failed",
+    "somethingWentWrong": "Something went wrong. Please try again.",
+    "creating": "Creating...",
+    "createOrder": "Create order"
   }
 }

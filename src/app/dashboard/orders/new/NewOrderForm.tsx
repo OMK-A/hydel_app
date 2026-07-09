@@ -6,6 +6,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -38,6 +39,8 @@ function buildErrorMap(issues: ZodIssue[]): ErrorMap {
 
 export function NewOrderForm() {
   const router = useRouter();
+  const tOrders = useTranslations("orders");
+  const tNew = useTranslations("newOrder");
   const [clientName, setClientName] = useState("");
   const [clientEmail, setClientEmail] = useState("");
   const [clientPhone, setClientPhone] = useState("");
@@ -96,9 +99,9 @@ export function NewOrderForm() {
         issues?: ZodIssue[];
       };
       setErrors(data.issues ? buildErrorMap(data.issues) : {});
-      setGeneralError(data.error ?? "Validation failed");
+      setGeneralError(data.error ?? tNew("validationFailed"));
     } else {
-      setGeneralError("Something went wrong. Please try again.");
+      setGeneralError(tNew("somethingWentWrong"));
     }
     setIsSubmitting(false);
   }
@@ -107,7 +110,7 @@ export function NewOrderForm() {
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <div className="space-y-2 md:col-span-3">
-          <Label htmlFor="clientName">Client name *</Label>
+          <Label htmlFor="clientName">{tNew("clientName")}</Label>
           <Input
             id="clientName"
             value={clientName}
@@ -119,7 +122,7 @@ export function NewOrderForm() {
           )}
         </div>
         <div className="space-y-2">
-          <Label htmlFor="clientEmail">Email (optional)</Label>
+          <Label htmlFor="clientEmail">{tNew("clientEmailOptional")}</Label>
           <Input
             id="clientEmail"
             type="email"
@@ -131,7 +134,7 @@ export function NewOrderForm() {
           )}
         </div>
         <div className="space-y-2 md:col-span-2">
-          <Label htmlFor="clientPhone">Phone *</Label>
+          <Label htmlFor="clientPhone">{tNew("clientPhone")}</Label>
           <Input
             id="clientPhone"
             value={clientPhone}
@@ -146,9 +149,9 @@ export function NewOrderForm() {
 
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-foreground">Line items</h2>
+          <h2 className="text-lg font-semibold text-foreground">{tNew("lineItems")}</h2>
           <Button type="button" variant="outline" size="sm" onClick={addLine}>
-            + Add line
+            {tNew("addLine")}
           </Button>
         </div>
         {errors["items"] && (
@@ -163,7 +166,7 @@ export function NewOrderForm() {
             >
               <div className="col-span-12 md:col-span-8">
                 <Label className="mb-1 text-xs uppercase tracking-wide text-muted-foreground">
-                  Product
+                  {tNew("product")}
                 </Label>
                 <ProductCombobox
                   value={{
@@ -188,7 +191,7 @@ export function NewOrderForm() {
                   htmlFor={`qty-${index}`}
                   className="mb-1 text-xs uppercase tracking-wide text-muted-foreground"
                 >
-                  Qty
+                  {tOrders("qty")}
                 </Label>
                 <Input
                   id={`qty-${index}`}
@@ -215,7 +218,7 @@ export function NewOrderForm() {
                     size="sm"
                     onClick={() => removeLine(index)}
                   >
-                    Remove
+                    {tNew("remove")}
                   </Button>
                 )}
               </div>
@@ -232,7 +235,7 @@ export function NewOrderForm() {
 
       <div className="flex justify-end gap-2">
         <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "Creating..." : "Create order"}
+          {isSubmitting ? tNew("creating") : tNew("createOrder")}
         </Button>
       </div>
     </form>
