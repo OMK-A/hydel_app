@@ -78,7 +78,7 @@ export function CatalogProductPicker({ initialProductCode }: Props) {
         )}
       </div>
       {initialProductCode && (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           Currently viewing:{" "}
           <span className="font-mono">{initialProductCode}</span>
         </p>

@@ -47,20 +47,20 @@ export default async function PurchaseRequestsHistoryPage() {
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <h1 className="text-2xl font-bold text-slate-900">
+        <h1 className="text-2xl font-bold text-foreground">
           Market Investigation History
         </h1>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-muted-foreground">
           Investigations closed by Sales — confirmed or dismissed orders. Read-only.
         </p>
       </div>
 
       {prs.length === 0 ? (
-        <div className="rounded-lg border border-dashed bg-white p-12 text-center">
-          <p className="text-slate-600">No investigations in history yet.</p>
+        <div className="rounded-lg border border-dashed bg-card p-12 text-center">
+          <p className="text-muted-foreground">No investigations in history yet.</p>
         </div>
       ) : (
-        <div className="rounded-lg border bg-white">
+        <div className="rounded-lg border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -93,7 +93,7 @@ export default async function PurchaseRequestsHistoryPage() {
                         </Badge>
                       </div>
                     </TableCell>
-                    <TableCell className="text-slate-600">
+                    <TableCell className="text-muted-foreground">
                       {pr.order.createdBy.name}
                     </TableCell>
                     <TableCell className="text-right">
@@ -107,7 +107,7 @@ export default async function PurchaseRequestsHistoryPage() {
                         {prStyle.label}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-slate-600">
+                    <TableCell className="text-muted-foreground">
                       {pr.investigationDoneAt
                         ? pr.investigationDoneAt.toLocaleString()
                         : "—"}

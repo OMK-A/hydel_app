@@ -146,7 +146,7 @@ export default async function SuppliersListPage({ searchParams }: PageProps) {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-slate-900">Suppliers</h1>
+        <h1 className="text-2xl font-bold text-foreground">Suppliers</h1>
         <Link
           href="/dashboard/suppliers/new"
           className={buttonVariants()}
@@ -169,8 +169,8 @@ export default async function SuppliersListPage({ searchParams }: PageProps) {
       />
 
       {suppliers.length === 0 ? (
-        <div className="rounded-lg border border-dashed bg-white p-12 text-center">
-          <p className="text-slate-600">
+        <div className="rounded-lg border border-dashed bg-card p-12 text-center">
+          <p className="text-muted-foreground">
             {hasFilters
               ? "No suppliers match the selected filters."
               : "No suppliers yet."}
@@ -185,7 +185,7 @@ export default async function SuppliersListPage({ searchParams }: PageProps) {
           )}
         </div>
       ) : (
-        <div className="rounded-lg border bg-white">
+        <div className="rounded-lg border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -202,13 +202,13 @@ export default async function SuppliersListPage({ searchParams }: PageProps) {
               {suppliers.map((s) => (
                 <TableRow key={s.id}>
                   <TableCell className="font-medium">{s.name}</TableCell>
-                  <TableCell className="text-slate-600">
+                  <TableCell className="text-muted-foreground">
                     {s.wilaya ?? "—"}
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-1">
                       {s.types.length === 0 ? (
-                        <span className="text-xs text-slate-400">—</span>
+                        <span className="text-xs text-muted-foreground">—</span>
                       ) : (
                         s.types.map((t) => (
                           <Badge
@@ -227,7 +227,7 @@ export default async function SuppliersListPage({ searchParams }: PageProps) {
                   <TableCell>
                     <div className="flex flex-wrap gap-1">
                       {s.statuts.length === 0 ? (
-                        <span className="text-xs text-slate-400">—</span>
+                        <span className="text-xs text-muted-foreground">—</span>
                       ) : (
                         s.statuts.map((st) => (
                           <Badge
@@ -243,7 +243,7 @@ export default async function SuppliersListPage({ searchParams }: PageProps) {
                       )}
                     </div>
                   </TableCell>
-                  <TableCell className="text-right text-xs text-slate-700">
+                  <TableCell className="text-right text-xs text-foreground">
                     {scoreFmt.format(s.paymentFlexibilityScore)} /{" "}
                     {scoreFmt.format(s.availabilityScore)} /{" "}
                     {scoreFmt.format(s.customerServiceScore)}

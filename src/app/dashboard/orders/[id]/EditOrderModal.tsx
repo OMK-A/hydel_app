@@ -158,19 +158,19 @@ export function EditOrderModal({
 
         <div className="max-h-[60vh] space-y-4 overflow-y-auto pr-1">
           {pushedItems.length > 0 && (
-            <div className="space-y-2 rounded-md border bg-slate-50 p-3">
-              <p className="text-xs uppercase tracking-wide text-slate-500">
+            <div className="space-y-2 rounded-md border bg-muted p-3">
+              <p className="text-xs uppercase tracking-wide text-muted-foreground">
                 Pushed items (frozen)
               </p>
               {pushedItems.map((p) => (
-                <div key={p.id} className="text-sm text-slate-700">
+                <div key={p.id} className="text-sm text-foreground">
                   <span className="font-mono text-xs">{p.productCode}</span>{" "}
                   <span className="font-medium">{p.productName}</span> · qty{" "}
                   {p.quantityRequested} · pushed{" "}
                   {new Date(p.pushedToPurchasingAt).toLocaleString()}
                 </div>
               ))}
-              <p className="text-xs italic text-slate-500">
+              <p className="text-xs italic text-muted-foreground">
                 Pushed items cannot be edited.
               </p>
             </div>

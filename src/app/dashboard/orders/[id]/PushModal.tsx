@@ -140,14 +140,14 @@ export function PushModal({
             {selectedItems.map((item) => (
               <div
                 key={item.id}
-                className="space-y-2 rounded-md border bg-slate-50 p-3"
+                className="space-y-2 rounded-md border bg-muted p-3"
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
                   <div>
-                    <span className="font-mono text-xs text-slate-600">
+                    <span className="font-mono text-xs text-muted-foreground">
                       {item.productCode}
                     </span>{" "}
-                    <span className="font-medium text-slate-900">
+                    <span className="font-medium text-foreground">
                       {item.productName}
                     </span>
                   </div>

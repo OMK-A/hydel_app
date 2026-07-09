@@ -38,7 +38,7 @@ export default async function OrdersListPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-slate-900">Client Orders</h1>
+        <h1 className="text-2xl font-bold text-foreground">Client Orders</h1>
         {canCreate && (
           <Link href="/dashboard/orders/new" className={buttonVariants()}>
             + New Order
@@ -47,8 +47,8 @@ export default async function OrdersListPage() {
       </div>
 
       {orders.length === 0 ? (
-        <div className="rounded-lg border border-dashed bg-white p-12 text-center">
-          <p className="text-slate-600">No client orders yet.</p>
+        <div className="rounded-lg border border-dashed bg-card p-12 text-center">
+          <p className="text-muted-foreground">No client orders yet.</p>
           {canCreate && (
             <Link
               href="/dashboard/orders/new"
@@ -59,7 +59,7 @@ export default async function OrdersListPage() {
           )}
         </div>
       ) : (
-        <div className="rounded-lg border bg-white">
+        <div className="rounded-lg border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -80,7 +80,7 @@ export default async function OrdersListPage() {
                         {style.label}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-slate-600">
+                    <TableCell className="text-muted-foreground">
                       {order.createdAt.toLocaleDateString()}
                     </TableCell>
                     <TableCell className="text-right">

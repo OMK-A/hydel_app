@@ -206,14 +206,14 @@ export default async function OrderDetailPage({
         <div className="space-y-1">
           <Link
             href={backHref}
-            className="text-sm text-slate-500 hover:underline"
+            className="text-sm text-muted-foreground hover:underline"
           >
             {backLabel}
           </Link>
-          <h1 className="text-2xl font-bold text-slate-900">
+          <h1 className="text-2xl font-bold text-foreground">
             Order #{order.id.slice(0, 8)}
           </h1>
-          <p className="text-slate-600">{order.clientName}</p>
+          <p className="text-muted-foreground">{order.clientName}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant={orderStyle.variant} className={orderStyle.className}>

@@ -190,7 +190,7 @@ export function NotificationsClient({
     <div className="flex flex-wrap items-center gap-2">
       <label
         htmlFor="recipient-filter"
-        className="text-sm text-slate-600"
+        className="text-sm text-muted-foreground"
       >
         Filter by recipient:
       </label>
@@ -214,8 +214,8 @@ export function NotificationsClient({
     return (
       <div className="space-y-6">
         {filterControl}
-        <div className="rounded-lg border border-dashed bg-white p-12 text-center">
-          <p className="text-slate-600">No notifications.</p>
+        <div className="rounded-lg border border-dashed bg-card p-12 text-center">
+          <p className="text-muted-foreground">No notifications.</p>
         </div>
       </div>
     );
@@ -247,7 +247,7 @@ export function NotificationsClient({
 
       {unread.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
             Unread ({unread.length})
           </h2>
           <div className="space-y-2">
@@ -268,7 +268,7 @@ export function NotificationsClient({
 
       {read.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
             Read
           </h2>
           <div className="space-y-2">
@@ -310,12 +310,12 @@ function NotificationCard({
     <div
       className={
         n.isRead
-          ? "rounded-lg border bg-slate-50/60 p-3 text-slate-600"
-          : "rounded-lg border border-l-4 border-l-indigo-500 bg-white p-3 text-slate-900"
+          ? "rounded-lg border bg-muted/60 p-3 text-muted-foreground"
+          : "rounded-lg border border-l-4 border-l-indigo-500 bg-card p-3 text-foreground"
       }
     >
       {showRecipient && n.recipient && (
-        <p className="mb-1 text-xs text-slate-500">
+        <p className="mb-1 text-xs text-muted-foreground">
           To: <span className="font-medium">{n.recipient.name}</span>{" "}
           ({n.recipient.email}) —{" "}
           <span className="uppercase">{n.recipient.role}</span>
@@ -326,7 +326,7 @@ function NotificationCard({
           <Badge variant={style.variant} className={style.className}>
             {style.label}
           </Badge>
-          <span className="text-xs text-slate-500">
+          <span className="text-xs text-muted-foreground">
             {formatDateTime(n.createdAt)}
           </span>
         </div>

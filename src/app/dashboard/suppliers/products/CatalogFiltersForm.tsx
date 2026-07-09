@@ -88,7 +88,7 @@ export function CatalogFiltersForm({
   const hasFilters = Boolean(category || subCategory || supplierId);
 
   return (
-    <div className="flex flex-wrap items-end gap-3 rounded-lg border bg-white p-3">
+    <div className="flex flex-wrap items-end gap-3 rounded-lg border bg-card p-3">
       <div className="flex flex-col gap-1">
         <Label htmlFor="f-cat">Category</Label>
         <select

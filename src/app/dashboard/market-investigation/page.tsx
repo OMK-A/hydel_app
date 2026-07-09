@@ -62,10 +62,10 @@ export default async function PurchaseRequestsListPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">
+          <h1 className="text-2xl font-bold text-foreground">
             Market Investigation
           </h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted-foreground">
             Open investigations (top), plus recently submitted investigations
             (read-only).
           </p>
@@ -79,14 +79,14 @@ export default async function PurchaseRequestsListPage() {
       </div>
 
       {sortedPRs.length === 0 ? (
-        <div className="rounded-lg border border-dashed bg-white p-12 text-center">
-          <p className="text-slate-600">
+        <div className="rounded-lg border border-dashed bg-card p-12 text-center">
+          <p className="text-muted-foreground">
             No investigations on the board. New ones appear here when Sales
             pushes items.
           </p>
         </div>
       ) : (
-        <div className="rounded-lg border bg-white">
+        <div className="rounded-lg border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -106,7 +106,7 @@ export default async function PurchaseRequestsListPage() {
                     <TableCell className="font-medium">
                       {pr.order.clientName}
                     </TableCell>
-                    <TableCell className="text-slate-600">
+                    <TableCell className="text-muted-foreground">
                       {pr.order.createdBy.name}
                     </TableCell>
                     <TableCell className="text-right">
@@ -120,7 +120,7 @@ export default async function PurchaseRequestsListPage() {
                         {style.label}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-slate-600">
+                    <TableCell className="text-muted-foreground">
                       {pr.createdAt.toLocaleString()}
                     </TableCell>
                     <TableCell className="text-right">

@@ -9,13 +9,13 @@ export default async function DashboardHome() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold text-slate-900">
+      <h1 className="text-2xl font-bold text-foreground">
         Welcome, {user.name}
       </h1>
-      <p className="text-slate-600">
+      <p className="text-muted-foreground">
         You are signed in as <strong>{user.role}</strong>.
       </p>
-      <p className="text-slate-500">
+      <p className="text-muted-foreground">
         Use the sidebar to navigate. Per-role dashboard widgets will appear here.
       </p>
     </div>

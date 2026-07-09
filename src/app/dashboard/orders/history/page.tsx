@@ -40,18 +40,18 @@ export default async function OrdersHistoryPage() {
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <h1 className="text-2xl font-bold text-slate-900">Order History</h1>
-        <p className="text-sm text-slate-500">
+        <h1 className="text-2xl font-bold text-foreground">Order History</h1>
+        <p className="text-sm text-muted-foreground">
           Confirmed and dismissed orders. Read-only.
         </p>
       </div>
 
       {orders.length === 0 ? (
-        <div className="rounded-lg border border-dashed bg-white p-12 text-center">
-          <p className="text-slate-600">No closed orders yet.</p>
+        <div className="rounded-lg border border-dashed bg-card p-12 text-center">
+          <p className="text-muted-foreground">No closed orders yet.</p>
         </div>
       ) : (
-        <div className="rounded-lg border bg-white">
+        <div className="rounded-lg border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -90,12 +90,12 @@ export default async function OrdersHistoryPage() {
                         {confirmation.label}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-slate-600">
+                    <TableCell className="text-muted-foreground">
                       {order.confirmedAt
                         ? order.confirmedAt.toLocaleDateString()
                         : "—"}
                     </TableCell>
-                    <TableCell className="text-slate-600">
+                    <TableCell className="text-muted-foreground">
                       {order.createdAt.toLocaleDateString()}
                     </TableCell>
                     <TableCell className="text-right">

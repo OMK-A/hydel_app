@@ -349,7 +349,7 @@ export function SupplierForm(props: Props) {
               />
             </div>
           </div>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted-foreground">
             Each score is on a 0–5 scale (0.1 step). Defaults are 2.5
             (neutral).
           </p>
@@ -521,14 +521,14 @@ export function SupplierForm(props: Props) {
             <Label>Additional phones</Label>
             <div className="space-y-2">
               {values.phones.length === 0 && (
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-muted-foreground">
                   No additional phones. Use the button below to add one.
                 </p>
               )}
               {values.phones.map((p, idx) => (
                 <div
                   key={idx}
-                  className="grid grid-cols-12 gap-2 rounded-md border bg-slate-50 p-2"
+                  className="grid grid-cols-12 gap-2 rounded-md border bg-muted p-2"
                 >
                   <div className="col-span-4">
                     <Label className="text-xs">Label</Label>
@@ -654,7 +654,7 @@ export function SupplierForm(props: Props) {
             />
             <span>
               Worked with before
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted-foreground">
                 If unchecked, scoring fields default to 2.5 — neutral
                 baseline for never-worked-with suppliers.
               </p>
@@ -669,7 +669,7 @@ export function SupplierForm(props: Props) {
           <CardTitle>Brand coverage</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="mb-3 text-sm text-slate-500">
+          <p className="mb-3 text-sm text-muted-foreground">
             For each family, list brand names you carry (comma-separated).
             Leave empty to skip the family.
           </p>
@@ -705,7 +705,7 @@ export function SupplierForm(props: Props) {
           <CardTitle>Category coverage</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted-foreground">
             Pick a category, then a sub-category, then add. Each sub-category
             can only appear once per supplier.
           </p>
@@ -765,15 +765,15 @@ export function SupplierForm(props: Props) {
           </div>
 
           {groupedCoverage.length === 0 ? (
-            <p className="text-sm text-slate-500">No coverage added yet.</p>
+            <p className="text-sm text-muted-foreground">No coverage added yet.</p>
           ) : (
             <div className="space-y-2">
               {groupedCoverage.map(([category, subs]) => (
                 <div
                   key={category}
-                  className="rounded-md border bg-slate-50 p-2"
+                  className="rounded-md border bg-muted p-2"
                 >
-                  <p className="text-xs font-semibold uppercase text-slate-700">
+                  <p className="text-xs font-semibold uppercase text-foreground">
                     {category}
                   </p>
                   <div className="mt-1 flex flex-wrap gap-1">
@@ -781,14 +781,14 @@ export function SupplierForm(props: Props) {
                       <Badge
                         key={sc}
                         variant="secondary"
-                        className="bg-white"
+                        className="bg-card"
                       >
                         <span>{sc}</span>
                         <button
                           type="button"
                           onClick={() => removeCategoryCoverage(category, sc)}
                           aria-label={`Remove ${category} / ${sc}`}
-                          className="ml-1 text-slate-500 hover:text-red-600"
+                          className="ml-1 text-muted-foreground hover:text-red-600"
                         >
                           ×
                         </button>

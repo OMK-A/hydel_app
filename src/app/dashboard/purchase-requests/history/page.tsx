@@ -37,10 +37,10 @@ export default async function PurchaseRequestsHistoryPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold text-slate-900">
+          <h1 className="text-2xl font-bold text-foreground">
             Purchase Request History
           </h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted-foreground">
             Completed procurement requests.
           </p>
         </div>
@@ -58,7 +58,7 @@ export default async function PurchaseRequestsHistoryPage() {
         </CardHeader>
         <CardContent>
           {orders.length === 0 ? (
-            <p className="py-8 text-center text-slate-500">
+            <p className="py-8 text-center text-muted-foreground">
               No completed purchase requests yet.
             </p>
           ) : (

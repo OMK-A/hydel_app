@@ -94,7 +94,7 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <h1 className="text-2xl font-bold text-slate-900">
+        <h1 className="text-2xl font-bold text-foreground">
           Notifications
           {unreadCount > 0 && (
             <span className="ml-2 text-base font-medium text-indigo-600">
@@ -102,7 +102,7 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
             </span>
           )}
         </h1>
-        <p className="text-sm text-slate-500">{subtitle}</p>
+        <p className="text-sm text-muted-foreground">{subtitle}</p>
       </div>
 
       <NotificationsClient

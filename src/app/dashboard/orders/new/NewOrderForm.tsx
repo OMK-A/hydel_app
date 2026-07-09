@@ -146,7 +146,7 @@ export function NewOrderForm() {
 
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-slate-900">Line items</h2>
+          <h2 className="text-lg font-semibold text-foreground">Line items</h2>
           <Button type="button" variant="outline" size="sm" onClick={addLine}>
             + Add line
           </Button>
@@ -162,7 +162,7 @@ export function NewOrderForm() {
               className="grid grid-cols-12 gap-2 rounded-md border p-3"
             >
               <div className="col-span-12 md:col-span-8">
-                <Label className="mb-1 text-xs uppercase tracking-wide text-slate-500">
+                <Label className="mb-1 text-xs uppercase tracking-wide text-muted-foreground">
                   Product
                 </Label>
                 <ProductCombobox
@@ -186,7 +186,7 @@ export function NewOrderForm() {
               <div className="col-span-6 md:col-span-2">
                 <Label
                   htmlFor={`qty-${index}`}
-                  className="mb-1 text-xs uppercase tracking-wide text-slate-500"
+                  className="mb-1 text-xs uppercase tracking-wide text-muted-foreground"
                 >
                   Qty
                 </Label>

@@ -172,14 +172,14 @@ export default async function PurchaseRequestDetailPage({
         <div className="space-y-1">
           <Link
             href={backHref}
-            className="text-sm text-slate-500 hover:underline"
+            className="text-sm text-muted-foreground hover:underline"
           >
             {backLabel}
           </Link>
-          <h1 className="text-2xl font-bold text-slate-900">
+          <h1 className="text-2xl font-bold text-foreground">
             Investigation #{pr.id.slice(0, 8)}
           </h1>
-          <p className="text-slate-600">
+          <p className="text-muted-foreground">
             Order for {pr.order.clientName} · created by{" "}
             {pr.order.createdBy.name}
           </p>

@@ -377,37 +377,37 @@ export function PRInvestigationClient({
         <CardContent className="space-y-3">
           <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm md:grid-cols-2">
             <div>
-              <dt className="text-xs uppercase tracking-wide text-slate-500">
+              <dt className="text-xs uppercase tracking-wide text-muted-foreground">
                 Client
               </dt>
-              <dd className="mt-1 text-slate-900">{order.clientName}</dd>
+              <dd className="mt-1 text-foreground">{order.clientName}</dd>
             </div>
             {order.clientEmail && (
               <div>
-                <dt className="text-xs uppercase tracking-wide text-slate-500">
+                <dt className="text-xs uppercase tracking-wide text-muted-foreground">
                   Email
                 </dt>
-                <dd className="mt-1 text-slate-900">{order.clientEmail}</dd>
+                <dd className="mt-1 text-foreground">{order.clientEmail}</dd>
               </div>
             )}
             {order.clientPhone && (
               <div>
-                <dt className="text-xs uppercase tracking-wide text-slate-500">
+                <dt className="text-xs uppercase tracking-wide text-muted-foreground">
                   Phone
                 </dt>
-                <dd className="mt-1 text-slate-900">{order.clientPhone}</dd>
+                <dd className="mt-1 text-foreground">{order.clientPhone}</dd>
               </div>
             )}
             <div>
-              <dt className="text-xs uppercase tracking-wide text-slate-500">
+              <dt className="text-xs uppercase tracking-wide text-muted-foreground">
                 Created by
               </dt>
-              <dd className="mt-1 text-slate-900">{order.createdByName}</dd>
+              <dd className="mt-1 text-foreground">{order.createdByName}</dd>
             </div>
           </dl>
           {order.salesToPurchasingNote && (
             <div className="rounded-md border border-l-4 border-l-indigo-500 bg-indigo-50/40 p-3">
-              <p className="text-xs uppercase tracking-wide text-slate-500">
+              <p className="text-xs uppercase tracking-wide text-muted-foreground">
                 Note from Sales (frozen)
                 {order.pushFrozenAt && (
                   <>
@@ -416,14 +416,14 @@ export function PRInvestigationClient({
                   </>
                 )}
               </p>
-              <p className="mt-1 whitespace-pre-wrap text-sm text-slate-800">
+              <p className="mt-1 whitespace-pre-wrap text-sm text-foreground">
                 {order.salesToPurchasingNote}
               </p>
             </div>
           )}
           {unpushedOrderItems.length > 0 && (
-            <details className="rounded-md border bg-slate-50 p-3 text-sm">
-              <summary className="cursor-pointer text-xs uppercase tracking-wide text-slate-500">
+            <details className="rounded-md border bg-muted p-3 text-sm">
+              <summary className="cursor-pointer text-xs uppercase tracking-wide text-muted-foreground">
                 Other items on the order ({unpushedOrderItems.length} not
                 pushed)
               </summary>
@@ -435,11 +435,11 @@ export function PRInvestigationClient({
                       key={i.id}
                       className="flex flex-wrap items-center gap-2"
                     >
-                      <span className="font-mono text-xs text-slate-600">
+                      <span className="font-mono text-xs text-muted-foreground">
                         {i.productCode}
                       </span>
-                      <span className="text-slate-800">{i.productName}</span>
-                      <span className="text-xs text-slate-500">
+                      <span className="text-foreground">{i.productName}</span>
+                      <span className="text-xs text-muted-foreground">
                         qty {i.quantityRequested}
                       </span>
                       <Badge
@@ -459,7 +459,7 @@ export function PRInvestigationClient({
 
       {/* READ-ONLY BANNER */}
       {readOnly && (
-        <div className="rounded-md border border-slate-300 bg-slate-50 px-4 py-2 text-sm text-slate-700">
+        <div className="rounded-md border bg-muted px-4 py-2 text-sm text-foreground">
           This PR is closed (status: <b>{pr.status}</b>). Read-only.
         </div>
       )}
@@ -490,7 +490,7 @@ export function PRInvestigationClient({
               <CardTitle>Purchasing note about the order</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="whitespace-pre-wrap text-sm text-slate-800">
+              <p className="whitespace-pre-wrap text-sm text-foreground">
                 {purchasingOrderNote}
               </p>
             </CardContent>
@@ -615,12 +615,12 @@ function ItemCard({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <CardTitle className="text-xl font-semibold">
-              <span className="font-mono text-sm text-slate-500">
+              <span className="font-mono text-sm text-muted-foreground">
                 {item.productCode}
               </span>{" "}
               <span>{item.productName}</span>
             </CardTitle>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-muted-foreground">
               Ordered {item.quantityRequested} · To source{" "}
               {item.quantityNeeded}
             </p>
@@ -642,10 +642,10 @@ function ItemCard({
       <CardContent className="space-y-4">
         {item.salesToPurchasingNote && (
           <div className="rounded-md border border-l-4 border-l-indigo-500 bg-indigo-50/40 p-3">
-            <p className="text-xs uppercase tracking-wide text-slate-500">
+            <p className="text-xs uppercase tracking-wide text-muted-foreground">
               Note from Sales (frozen)
             </p>
-            <p className="mt-1 whitespace-pre-wrap text-sm text-slate-800">
+            <p className="mt-1 whitespace-pre-wrap text-sm text-foreground">
               {item.salesToPurchasingNote}
             </p>
           </div>
@@ -656,7 +656,7 @@ function ItemCard({
           draft.purchasingNote && (
             <div className="space-y-1">
               <Label>Note to Sales (per item)</Label>
-              <p className="whitespace-pre-wrap text-sm text-slate-800">
+              <p className="whitespace-pre-wrap text-sm text-foreground">
                 {draft.purchasingNote}
               </p>
             </div>
@@ -679,7 +679,7 @@ function ItemCard({
         {/* Suppliers list */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-slate-800">
+            <h3 className="text-sm font-semibold text-foreground">
               Suppliers ({draft.suppliers.length})
             </h3>
             {!readOnly && (
@@ -692,7 +692,7 @@ function ItemCard({
           </div>
 
           {draft.suppliers.length === 0 ? (
-            <p className="rounded-md border border-dashed bg-slate-50 p-3 text-sm italic text-slate-500">
+            <p className="rounded-md border border-dashed bg-muted p-3 text-sm italic text-muted-foreground">
               No suppliers added.
               {!readOnly && (
                 <> Use &quot;+ Add supplier&quot; to record an offer.</>
@@ -710,7 +710,7 @@ function ItemCard({
                 return (
                 <div
                   key={s.draftKey}
-                  className="rounded-md border bg-slate-50 p-3"
+                  className="rounded-md border bg-muted p-3"
                 >
                   {readOnly ? (
                     <div className="grid grid-cols-2 items-center gap-x-4 gap-y-2 text-sm sm:grid-cols-5 sm:gap-x-6">
@@ -727,7 +727,7 @@ function ItemCard({
                         <p className="text-xs uppercase text-accent-foreground">
                           Unit price (DZD)
                         </p>
-                        <p className="text-slate-800">
+                        <p className="text-foreground">
                           {formatDZD(Number(s.confirmedPrice))}
                         </p>
                       </div>
@@ -735,13 +735,13 @@ function ItemCard({
                         <p className="text-xs uppercase text-accent-foreground">
                           Confirmed qty
                         </p>
-                        <p className="text-slate-800">{s.confirmedQuantity}</p>
+                        <p className="text-foreground">{s.confirmedQuantity}</p>
                       </div>
                       <div className="text-right">
                         <p className="text-xs uppercase text-accent-foreground">
                           Price valid until
                         </p>
-                        <p className="text-slate-800">
+                        <p className="text-foreground">
                           {formatDateISO(s.confirmedPriceValidUntil)}
                         </p>
                       </div>
@@ -749,7 +749,7 @@ function ItemCard({
                         <p className="text-xs uppercase text-accent-foreground">
                           Total (DZD)
                         </p>
-                        <p className="font-semibold text-slate-800">
+                        <p className="font-semibold text-foreground">
                           {formatDZD(rowTotal)}
                         </p>
                       </div>
@@ -829,7 +829,7 @@ function ItemCard({
                       </div>
                       <div className="space-y-1 md:col-span-3">
                         <Label>Total (DZD)</Label>
-                        <div className="flex h-8 items-center justify-end rounded-lg border border-input bg-slate-100 px-2.5 text-sm font-semibold text-slate-800">
+                        <div className="flex h-8 items-center justify-end rounded-lg border border-input bg-muted px-2.5 text-sm font-semibold text-foreground">
                           {formatDZD(rowTotal)}
                         </div>
                       </div>
@@ -841,7 +841,7 @@ function ItemCard({
                     s.supplierNote && (
                       <div className="mt-3 space-y-1">
                         <Label>Note about this supplier</Label>
-                        <p className="whitespace-pre-wrap text-sm text-slate-800">
+                        <p className="whitespace-pre-wrap text-sm text-foreground">
                           {s.supplierNote}
                         </p>
                       </div>
@@ -868,10 +868,10 @@ function ItemCard({
               })}
 
               <div className="flex items-center justify-end gap-2 border-t pt-2 text-sm">
-                <span className="uppercase tracking-wide text-slate-500">
+                <span className="uppercase tracking-wide text-muted-foreground">
                   Item subtotal:
                 </span>
-                <span className="text-lg font-semibold text-slate-900">
+                <span className="text-lg font-semibold text-foreground">
                   {formatDZD(itemSubtotal)}
                 </span>
               </div>
@@ -901,7 +901,7 @@ function SupplierInfoTooltip({
           <button
             type="button"
             aria-label={`Supplier info for ${supplierName}`}
-            className="inline-flex h-6 w-6 items-center justify-center rounded-full text-slate-400 hover:bg-slate-200 hover:text-slate-700"
+            className="inline-flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <InfoIcon className="size-4" />
           </button>

@@ -12,12 +12,12 @@ export default async function NewUserPage() {
       <div className="space-y-1">
         <Link
           href="/dashboard/admin/users"
-          className="text-sm text-slate-500 hover:underline"
+          className="text-sm text-muted-foreground hover:underline"
         >
           ← Back to User Management
         </Link>
-        <h1 className="text-2xl font-bold text-slate-900">New User</h1>
-        <p className="text-sm text-slate-500">
+        <h1 className="text-2xl font-bold text-foreground">New User</h1>
+        <p className="text-sm text-muted-foreground">
           Set the role and an initial password. The user can sign in
           immediately with the credentials you set.
         </p>

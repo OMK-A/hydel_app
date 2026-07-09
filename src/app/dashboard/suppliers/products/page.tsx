@@ -178,8 +178,8 @@ export default async function SupplierProductsCatalogPage({
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <h1 className="text-2xl font-bold text-slate-900">Product Catalog</h1>
-        <p className="text-sm text-slate-500">
+        <h1 className="text-2xl font-bold text-foreground">Product Catalog</h1>
+        <p className="text-sm text-muted-foreground">
           Browse all products across all suppliers. Pick a product code to
           see suppliers ranked for that product, or filter by category,
           sub-category, or supplier.
@@ -189,8 +189,8 @@ export default async function SupplierProductsCatalogPage({
       {/* Product picker — Client Component pushing to ?productCode=…
           while preserving the other filter params. Lives outside the
           GET form below because it navigates on its own. */}
-      <div className="rounded-lg border bg-white p-3">
-        <p className="mb-2 text-xs text-slate-600">Pick a product</p>
+      <div className="rounded-lg border bg-card p-3">
+        <p className="mb-2 text-xs text-muted-foreground">Pick a product</p>
         <CatalogProductPicker
           initialProductCode={productCode || undefined}
         />
@@ -205,7 +205,7 @@ export default async function SupplierProductsCatalogPage({
         initialSupplierName={initialSupplierName}
       />
 
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-muted-foreground">
         Showing <b>{rows.length}</b> product{rows.length === 1 ? "" : "s"} from{" "}
         <b>{distinctSupplierCount}</b> supplier
         {distinctSupplierCount === 1 ? "" : "s"}.
@@ -217,15 +217,15 @@ export default async function SupplierProductsCatalogPage({
       </p>
 
       {rows.length === 0 ? (
-        <div className="rounded-lg border border-dashed bg-white p-12 text-center">
-          <p className="text-slate-600">
+        <div className="rounded-lg border border-dashed bg-card p-12 text-center">
+          <p className="text-muted-foreground">
             {productCode
               ? `No suppliers offer product code ${productCode}.`
               : "No products match these filters. Try clearing them."}
           </p>
         </div>
       ) : (
-        <div className="rounded-lg border bg-white">
+        <div className="rounded-lg border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -247,10 +247,10 @@ export default async function SupplierProductsCatalogPage({
                     {r.productCode}
                   </TableCell>
                   <TableCell className="font-medium">{r.productName}</TableCell>
-                  <TableCell className="text-slate-700">
+                  <TableCell className="text-foreground">
                     {r.supplier.name}
                   </TableCell>
-                  <TableCell className="text-slate-600">
+                  <TableCell className="text-muted-foreground">
                     {r.supplier.wilaya ?? "—"}
                   </TableCell>
                   <TableCell>
@@ -273,7 +273,7 @@ export default async function SupplierProductsCatalogPage({
                   <TableCell className="text-right">
                     {formatDZD(r.unitPrice)}
                   </TableCell>
-                  <TableCell className="text-right text-xs text-slate-500">
+                  <TableCell className="text-right text-xs text-muted-foreground">
                     {formatDateISO(r.priceDate)}
                   </TableCell>
                   <TableCell className="text-right font-mono text-xs">

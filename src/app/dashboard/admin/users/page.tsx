@@ -37,8 +37,8 @@ export default async function AdminUsersPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold text-slate-900">User Management</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-2xl font-bold text-foreground">User Management</h1>
+          <p className="text-sm text-muted-foreground">
             Create, edit, or deactivate Sales, Purchasing, and Admin
             accounts. Roles are set at creation and cannot be changed.
           </p>
@@ -52,11 +52,11 @@ export default async function AdminUsersPage() {
       </div>
 
       {users.length === 0 ? (
-        <div className="rounded-lg border border-dashed bg-white p-12 text-center">
-          <p className="text-slate-600">No users yet.</p>
+        <div className="rounded-lg border border-dashed bg-card p-12 text-center">
+          <p className="text-muted-foreground">No users yet.</p>
         </div>
       ) : (
-        <div className="rounded-lg border bg-white">
+        <div className="rounded-lg border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -77,12 +77,12 @@ export default async function AdminUsersPage() {
                     <TableCell className="font-medium">
                       {u.name}
                       {isSelf && (
-                        <span className="ml-2 text-xs text-slate-500">
+                        <span className="ml-2 text-xs text-muted-foreground">
                           (you)
                         </span>
                       )}
                     </TableCell>
-                    <TableCell className="text-slate-700">{u.email}</TableCell>
+                    <TableCell className="text-foreground">{u.email}</TableCell>
                     <TableCell>
                       <Badge variant={role.variant} className={role.className}>
                         {role.label}
@@ -105,7 +105,7 @@ export default async function AdminUsersPage() {
                         </Badge>
                       )}
                     </TableCell>
-                    <TableCell className="text-slate-600">
+                    <TableCell className="text-muted-foreground">
                       {u.createdAt.toLocaleDateString()}
                     </TableCell>
                     <TableCell className="text-right">

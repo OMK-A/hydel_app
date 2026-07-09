@@ -147,7 +147,7 @@ export function UserForm(props: Props) {
                   </option>
                 ))}
               </select>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted-foreground">
                 Roles cannot be changed after the account is created.
               </p>
             </div>
@@ -162,7 +162,7 @@ export function UserForm(props: Props) {
                 minLength={8}
                 maxLength={200}
               />
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted-foreground">
                 Minimum 8 characters. The user will use this to sign in.
               </p>
             </div>
@@ -195,7 +195,7 @@ export function UserForm(props: Props) {
                 maxLength={200}
                 placeholder="Leave blank to keep current password"
               />
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted-foreground">
                 Minimum 8 characters if changing.
               </p>
             </div>

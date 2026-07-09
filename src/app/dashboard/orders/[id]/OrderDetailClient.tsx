@@ -235,11 +235,11 @@ function InlineNoteEditor({
   if (!editing) {
     return (
       <div className="flex items-start justify-between gap-2">
-        <p className="whitespace-pre-wrap text-sm text-slate-700">
+        <p className="whitespace-pre-wrap text-sm text-foreground">
           {value && value.length > 0 ? (
             value
           ) : (
-            <span className="italic text-slate-400">No note</span>
+            <span className="italic text-muted-foreground">No note</span>
           )}
         </p>
         {editable && (
@@ -597,20 +597,20 @@ function DecisionSection({
         <p className="text-xs font-medium uppercase tracking-wide text-accent-foreground">
           Decision
         </p>
-        <div className="flex items-center gap-2 text-xs text-slate-700">
-          <span className="text-slate-500">Selling price:</span>
+        <div className="flex items-center gap-2 text-xs text-foreground">
+          <span className="text-muted-foreground">Selling price:</span>
           <strong>{formatDZD(item.sellingPrice)}</strong>
         </div>
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
-              <TableHead className="text-left text-xs uppercase tracking-wide text-slate-500">
+              <TableHead className="text-left text-xs uppercase tracking-wide text-muted-foreground">
                 Source
               </TableHead>
-              <TableHead className="w-20 text-right text-xs uppercase tracking-wide text-slate-500">
+              <TableHead className="w-20 text-right text-xs uppercase tracking-wide text-muted-foreground">
                 Quantity
               </TableHead>
-              <TableHead className="w-32 text-right text-xs uppercase tracking-wide text-slate-500">
+              <TableHead className="w-32 text-right text-xs uppercase tracking-wide text-muted-foreground">
                 Unit Price
               </TableHead>
               <TableHead className="w-8"></TableHead>
@@ -621,7 +621,7 @@ function DecisionSection({
               <TableRow className="hover:bg-transparent">
                 <TableCell
                   colSpan={4}
-                  className="py-2 text-xs italic text-slate-400"
+                  className="py-2 text-xs italic text-muted-foreground"
                 >
                   No sources allocated.
                 </TableCell>
@@ -637,13 +637,13 @@ function DecisionSection({
                     key={a.id}
                     className="border-b border-muted/30 hover:bg-transparent"
                   >
-                    <TableCell className="py-2 text-xs font-medium text-slate-700">
+                    <TableCell className="py-2 text-xs font-medium text-foreground">
                       {label}
                     </TableCell>
-                    <TableCell className="w-20 py-2 text-right text-xs text-slate-700">
+                    <TableCell className="w-20 py-2 text-right text-xs text-foreground">
                       {a.quantity}
                     </TableCell>
-                    <TableCell className="w-32 py-2 text-right text-xs font-semibold tabular-nums text-slate-700">
+                    <TableCell className="w-32 py-2 text-right text-xs font-semibold tabular-nums text-foreground">
                       {formatDZD(a.unitPrice)}
                     </TableCell>
                     <TableCell className="w-8 py-2"></TableCell>
@@ -655,7 +655,7 @@ function DecisionSection({
         </Table>
         {item.allocations.length > 0 && (
           <>
-            <div className="flex gap-6 border-t pt-1 text-xs text-slate-600">
+            <div className="flex gap-6 border-t pt-1 text-xs text-muted-foreground">
               <span>
                 Weighted per-unit:{" "}
                 <strong>{formatDZD(roPerUnit)}</strong>
@@ -681,7 +681,7 @@ function DecisionSection({
                 </span>
               </div>
             ) : (
-              <div className="flex gap-6 border-t pt-1 text-xs text-slate-400">
+              <div className="flex gap-6 border-t pt-1 text-xs text-muted-foreground">
                 <span>Profit / unit: <strong>—</strong></span>
                 <span>Margin: <strong>—</strong></span>
               </div>
@@ -703,7 +703,7 @@ function DecisionSection({
 
       {/* Selling price — autosave on blur; Enter key blurs to trigger save */}
       <div className="flex flex-wrap items-center gap-2">
-        <label className="whitespace-nowrap text-xs text-slate-600">
+        <label className="whitespace-nowrap text-xs text-muted-foreground">
           Selling price (per unit)
         </label>
         <input
@@ -719,7 +719,7 @@ function DecisionSection({
           onKeyDown={(e) => {
             if (e.key === "Enter") e.currentTarget.blur();
           }}
-          className="w-28 rounded border border-slate-200 px-2 py-1 text-right text-xs focus:outline-none focus:ring-1 focus:ring-slate-400 [appearance:textfield] [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none"
+          className="w-28 rounded border px-2 py-1 text-right text-xs focus:outline-none focus:ring-1 focus:ring-slate-400 [appearance:textfield] [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none"
           aria-label="Selling price per unit"
           placeholder="0.00"
         />
@@ -729,13 +729,13 @@ function DecisionSection({
       <Table>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
-            <TableHead className="text-left text-xs uppercase tracking-wide text-slate-500">
+            <TableHead className="text-left text-xs uppercase tracking-wide text-muted-foreground">
               Source
             </TableHead>
-            <TableHead className="w-20 text-right text-xs uppercase tracking-wide text-slate-500">
+            <TableHead className="w-20 text-right text-xs uppercase tracking-wide text-muted-foreground">
               Quantity
             </TableHead>
-            <TableHead className="w-32 text-right text-xs uppercase tracking-wide text-slate-500">
+            <TableHead className="w-32 text-right text-xs uppercase tracking-wide text-muted-foreground">
               Unit Price
             </TableHead>
             <TableHead className="w-8"></TableHead>
@@ -753,7 +753,7 @@ function DecisionSection({
                   onChange={(e) =>
                     handleSourceChange(d._localId, e.target.value)
                   }
-                  className="min-w-[160px] rounded border border-slate-200 bg-white px-2 py-1 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-slate-400"
+                  className="min-w-[160px] rounded border bg-card px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-slate-400"
                 >
                   <option value="">— select source —</option>
                   {sourceOptions.map((o) => (
@@ -770,13 +770,13 @@ function DecisionSection({
                   step={1}
                   value={d.quantity}
                   onChange={(e) => handleQtyChange(d._localId, e.target.value)}
-                  className="w-16 rounded border border-slate-200 px-2 py-1 text-right text-xs focus:outline-none focus:ring-1 focus:ring-slate-400"
+                  className="w-16 rounded border px-2 py-1 text-right text-xs focus:outline-none focus:ring-1 focus:ring-slate-400"
                   aria-label="Quantity"
                 />
               </TableCell>
               <TableCell className="w-32 py-2 text-right">
                 {/* Cost price — read-only, set by source picker */}
-                <span className="text-right text-xs font-semibold tabular-nums text-slate-700">
+                <span className="text-right text-xs font-semibold tabular-nums text-foreground">
                   {d.sourceKey ? formatDZD(d.unitPrice || null) : "—"}
                 </span>
               </TableCell>
@@ -784,7 +784,7 @@ function DecisionSection({
                 <button
                   type="button"
                   onClick={() => removeDraft(d._localId)}
-                  className="px-1 text-slate-400 hover:text-red-500"
+                  className="px-1 text-muted-foreground hover:text-red-500"
                   aria-label="Remove allocation row"
                 >
                   ×
@@ -822,7 +822,7 @@ function DecisionSection({
       {/* Footer: cost numbers, then profit/margin after divider */}
       {drafts.length > 0 && (
         <div className="space-y-1 border-t pt-1 text-xs">
-          <div className="flex gap-6 text-slate-600">
+          <div className="flex gap-6 text-muted-foreground">
             <span>
               Weighted per-unit:{" "}
               <strong>{formatDZD(totals.perUnit)}</strong>
@@ -848,7 +848,7 @@ function DecisionSection({
               </span>
             </div>
           ) : (
-            <div className="flex gap-6 border-t pt-1 text-slate-400">
+            <div className="flex gap-6 border-t pt-1 text-muted-foreground">
               <span>
                 Profit / unit: <strong>—</strong>
               </span>
@@ -1168,7 +1168,7 @@ export function OrderDetailClient({
       <div className="mx-auto max-w-[1600px] space-y-6 px-6 lg:px-12">
         {/* IMMUTABILITY HEADER */}
         {!isWorking && (
-          <div className="rounded-md border border-slate-300 bg-slate-50 px-4 py-2 text-sm text-slate-700">
+          <div className="rounded-md border bg-muted px-4 py-2 text-sm text-foreground">
             This order has been{" "}
             <b>{order.confirmationStatus}</b>
             {order.confirmedAt && (
@@ -1193,38 +1193,38 @@ export function OrderDetailClient({
           <CardContent>
             <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm md:grid-cols-2">
               <div>
-                <dt className="text-xs uppercase tracking-wide text-slate-500">
+                <dt className="text-xs uppercase tracking-wide text-muted-foreground">
                   Name
                 </dt>
-                <dd className="mt-1 text-slate-900">{order.clientName}</dd>
+                <dd className="mt-1 text-foreground">{order.clientName}</dd>
               </div>
               {order.clientEmail && (
                 <div>
-                  <dt className="text-xs uppercase tracking-wide text-slate-500">
+                  <dt className="text-xs uppercase tracking-wide text-muted-foreground">
                     Email
                   </dt>
-                  <dd className="mt-1 text-slate-900">{order.clientEmail}</dd>
+                  <dd className="mt-1 text-foreground">{order.clientEmail}</dd>
                 </div>
               )}
               {order.clientPhone && (
                 <div>
-                  <dt className="text-xs uppercase tracking-wide text-slate-500">
+                  <dt className="text-xs uppercase tracking-wide text-muted-foreground">
                     Phone
                   </dt>
-                  <dd className="mt-1 text-slate-900">{order.clientPhone}</dd>
+                  <dd className="mt-1 text-foreground">{order.clientPhone}</dd>
                 </div>
               )}
               <div>
-                <dt className="text-xs uppercase tracking-wide text-slate-500">
+                <dt className="text-xs uppercase tracking-wide text-muted-foreground">
                   Created by
                 </dt>
-                <dd className="mt-1 text-slate-900">{order.createdByName}</dd>
+                <dd className="mt-1 text-foreground">{order.createdByName}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wide text-slate-500">
+                <dt className="text-xs uppercase tracking-wide text-muted-foreground">
                   Created at
                 </dt>
-                <dd className="mt-1 text-slate-900">
+                <dd className="mt-1 text-foreground">
                   {new Date(order.createdAt).toLocaleString()}
                 </dd>
               </div>
@@ -1252,13 +1252,13 @@ export function OrderDetailClient({
             <CardHeader>
               <CardTitle>Note to Purchasing</CardTitle>
               {order.pushFrozenAt && (
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-muted-foreground">
                   Frozen on {new Date(order.pushFrozenAt).toLocaleString()}
                 </p>
               )}
             </CardHeader>
             <CardContent>
-              <p className="whitespace-pre-wrap text-sm text-slate-800">
+              <p className="whitespace-pre-wrap text-sm text-foreground">
                 {order.salesToPurchasingNote}
               </p>
             </CardContent>
@@ -1313,10 +1313,10 @@ export function OrderDetailClient({
               return (
                 <div
                   key={item.id}
-                  className="overflow-hidden rounded-[12px] border-[0.5px] border-slate-200 bg-white"
+                  className="overflow-hidden rounded-[12px] border-[0.5px] bg-card"
                 >
                   {/* HEADER ZONE */}
-                  <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 bg-white px-4 py-3">
+                  <div className="flex flex-wrap items-start justify-between gap-4 border-b bg-card px-4 py-3">
                     <div className="flex items-start gap-3">
                       {canMutate && (
                         <div className="pt-0.5">
@@ -1354,7 +1354,7 @@ export function OrderDetailClient({
                               }
                             />
                           ) : (
-                            <span className="text-slate-300">—</span>
+                            <span className="text-muted-foreground">—</span>
                           )}
                         </div>
                       )}
@@ -1363,7 +1363,7 @@ export function OrderDetailClient({
                           <span className="font-mono text-xs font-semibold text-primary">
                             {item.productCode}
                           </span>
-                          <span className="font-medium text-slate-900">
+                          <span className="font-medium text-foreground">
                             {item.productName}
                           </span>
                           {stockNotChecked ? (
@@ -1390,7 +1390,7 @@ export function OrderDetailClient({
                             </Badge>
                           )}
                         </div>
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-1 text-xs text-muted-foreground">
                           Requested {item.quantityRequested} · Available{" "}
                           {stockNotChecked ? "—" : item.quantityAvailable} ·
                           catalog price {formatDZD(item.unitPrice)}
@@ -1402,7 +1402,7 @@ export function OrderDetailClient({
                     </div>
                     {canSeeInternalNotes && (
                       <div className="w-full max-w-xs sm:w-64">
-                        <p className="mb-1 text-[10px] font-medium uppercase tracking-wide text-slate-400">
+                        <p className="mb-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
                           Internal note
                         </p>
                         <InlineNoteEditor
@@ -1430,14 +1430,14 @@ export function OrderDetailClient({
                             </Badge>
                           )
                         ) : (
-                          <span className="text-xs italic text-slate-500">
+                          <span className="text-xs italic text-muted-foreground">
                             Pushed · awaiting investigation
                           </span>
                         )}
                       </div>
                       {inv?.item.purchasingNote && (
-                        <p className="mt-2 text-xs text-slate-700">
-                          <span className="font-medium text-slate-500">
+                        <p className="mt-2 text-xs text-foreground">
+                          <span className="font-medium text-muted-foreground">
                             Purchasing note:
                           </span>{" "}
                           {inv.item.purchasingNote}
@@ -1452,34 +1452,34 @@ export function OrderDetailClient({
                             {inv.item.suppliers.map((s) => (
                               <div
                                 key={s.id}
-                                className="rounded border border-slate-200 bg-white px-3 py-2"
+                                className="rounded border bg-card px-3 py-2"
                               >
                                 <div className="flex flex-wrap items-center justify-between gap-4">
-                                  <span className="font-medium text-slate-800">
+                                  <span className="font-medium text-foreground">
                                     {s.supplierName}
                                   </span>
                                   <div className="grid grid-cols-3 gap-6">
                                     <div className="flex flex-col items-end">
-                                      <span className="text-xs uppercase tracking-wide text-slate-500">
+                                      <span className="text-xs uppercase tracking-wide text-muted-foreground">
                                         Price
                                       </span>
-                                      <span className="text-sm font-semibold text-slate-900">
+                                      <span className="text-sm font-semibold text-foreground">
                                         {formatDZD(s.confirmedPrice)}
                                       </span>
                                     </div>
                                     <div className="flex flex-col items-end">
-                                      <span className="text-xs uppercase tracking-wide text-slate-500">
+                                      <span className="text-xs uppercase tracking-wide text-muted-foreground">
                                         Qty
                                       </span>
-                                      <span className="text-sm font-semibold text-slate-900">
+                                      <span className="text-sm font-semibold text-foreground">
                                         {s.confirmedQuantity} units
                                       </span>
                                     </div>
                                     <div className="flex flex-col items-end">
-                                      <span className="text-xs uppercase tracking-wide text-slate-500">
+                                      <span className="text-xs uppercase tracking-wide text-muted-foreground">
                                         Valid until
                                       </span>
-                                      <span className="text-sm font-semibold text-slate-900">
+                                      <span className="text-sm font-semibold text-foreground">
                                         {formatDateISO(
                                           s.confirmedPriceValidUntil
                                         )}
@@ -1488,7 +1488,7 @@ export function OrderDetailClient({
                                   </div>
                                 </div>
                                 {s.supplierNote && (
-                                  <p className="mt-1 whitespace-pre-wrap text-xs text-slate-600">
+                                  <p className="mt-1 whitespace-pre-wrap text-xs text-muted-foreground">
                                     {s.supplierNote}
                                   </p>
                                 )}
@@ -1496,12 +1496,12 @@ export function OrderDetailClient({
                             ))}
                           </div>
                         ) : (
-                          <p className="mt-2 text-xs italic text-slate-400">
+                          <p className="mt-2 text-xs italic text-muted-foreground">
                             No supplier recorded for this item.
                           </p>
                         )
                       ) : (
-                        <p className="mt-2 text-xs italic text-slate-400">
+                        <p className="mt-2 text-xs italic text-muted-foreground">
                           —
                         </p>
                       )}
@@ -1509,7 +1509,7 @@ export function OrderDetailClient({
                   )}
 
                   {/* DECISION ZONE */}
-                  <div className="border-l-4 border-l-primary bg-white px-4 py-3">
+                  <div className="border-l-4 border-l-primary bg-card px-4 py-3">
                     <DecisionSection
                       orderId={order.id}
                       item={item}
@@ -1531,20 +1531,20 @@ export function OrderDetailClient({
                 updates instantly as Sales edits allocations / selling prices. */}
             <div className="flex flex-col items-end gap-1 pb-2 pt-4 text-xs">
               <div className="flex items-center gap-6">
-                <span className="uppercase tracking-wide text-slate-500">
+                <span className="uppercase tracking-wide text-muted-foreground">
                   Total Cost
                 </span>
-                <span className="font-semibold tabular-nums text-slate-900">
+                <span className="font-semibold tabular-nums text-foreground">
                   {liveTotals.totalCost !== null
                     ? formatDZD(liveTotals.totalCost)
                     : "—"}
                 </span>
               </div>
               <div className="flex items-center gap-6">
-                <span className="uppercase tracking-wide text-slate-500">
+                <span className="uppercase tracking-wide text-muted-foreground">
                   Total Selling
                 </span>
-                <span className="font-semibold tabular-nums text-slate-900">
+                <span className="font-semibold tabular-nums text-foreground">
                   {liveTotals.totalSelling !== null
                     ? formatDZD(liveTotals.totalSelling)
                     : "—"}
@@ -1552,12 +1552,12 @@ export function OrderDetailClient({
               </div>
               <div
                 className={cn(
-                  "flex items-center gap-6 border-t border-slate-200 pt-1",
+                  "flex items-center gap-6 border-t pt-1",
                   liveTotals.totalMarginPercent !== null
                     ? liveTotals.totalMarginPercent < 10
                       ? "text-red-600"
                       : "text-green-700"
-                    : "text-slate-400"
+                    : "text-muted-foreground"
                 )}
               >
                 <span className="uppercase tracking-wide">Total Margin</span>
@@ -1567,7 +1567,7 @@ export function OrderDetailClient({
                     : "—"}
                 </span>
               </div>
-              <span className="text-slate-400">
+              <span className="text-muted-foreground">
                 ({liveTotals.itemsContributing} of {liveTotals.itemsTotal} items)
               </span>
             </div>
@@ -1584,7 +1584,7 @@ export function OrderDetailClient({
             >
               Push Selected Items to Purchasing
             </Button>
-            <span className="text-sm text-slate-600">
+            <span className="text-sm text-muted-foreground">
               {selectedCount} item{selectedCount === 1 ? "" : "s"} selected
             </span>
             <Button
@@ -1645,11 +1645,11 @@ export function OrderDetailClient({
 
         {/* PURCHASING ORDER NOTE — per-PR general note from Purchasing, shown once submitted */}
         {investigationDonePR?.purchasingOrderNote && (
-          <div className="rounded-md border bg-slate-50 p-3 text-sm">
-            <p className="text-xs uppercase tracking-wide text-slate-500">
+          <div className="rounded-md border bg-muted p-3 text-sm">
+            <p className="text-xs uppercase tracking-wide text-muted-foreground">
               Purchasing&apos;s general note
             </p>
-            <p className="mt-1 whitespace-pre-wrap text-slate-800">
+            <p className="mt-1 whitespace-pre-wrap text-foreground">
               {investigationDonePR.purchasingOrderNote}
             </p>
           </div>

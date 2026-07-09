@@ -125,14 +125,14 @@ export default async function PurchaseRequestDetailPage({
         <div className="space-y-1">
           <Link
             href={backHref}
-            className="text-sm text-slate-500 hover:underline"
+            className="text-sm text-muted-foreground hover:underline"
           >
             {backLabel}
           </Link>
-          <h1 className="text-2xl font-bold text-slate-900">
+          <h1 className="text-2xl font-bold text-foreground">
             Purchase Request
           </h1>
-          <p className="text-slate-600">
+          <p className="text-muted-foreground">
             Order #{po.order.id.slice(-8).toUpperCase()} —{" "}
             {po.order.clientName}
           </p>
@@ -155,22 +155,22 @@ export default async function PurchaseRequestDetailPage({
         </CardHeader>
         <CardContent className="grid grid-cols-2 gap-4 text-sm">
           <div>
-            <p className="text-slate-500">Client</p>
+            <p className="text-muted-foreground">Client</p>
             <p className="font-medium">{po.order.clientName}</p>
           </div>
           <div>
-            <p className="text-slate-500">Confirmed</p>
+            <p className="text-muted-foreground">Confirmed</p>
             <p className="font-medium">{formatDateISO(po.order.confirmedAt)}</p>
           </div>
           {po.order.clientEmail && (
             <div>
-              <p className="text-slate-500">Email</p>
+              <p className="text-muted-foreground">Email</p>
               <p className="font-medium">{po.order.clientEmail}</p>
             </div>
           )}
           {po.order.clientPhone && (
             <div>
-              <p className="text-slate-500">Phone</p>
+              <p className="text-muted-foreground">Phone</p>
               <p className="font-medium">{po.order.clientPhone}</p>
             </div>
           )}
@@ -187,7 +187,7 @@ export default async function PurchaseRequestDetailPage({
                 Informational
               </Badge>
             </CardTitle>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-muted-foreground">
               Items drawn from existing inventory — no procurement action
               needed.
             </p>
@@ -222,7 +222,7 @@ export default async function PurchaseRequestDetailPage({
                 <TableRow>
                   <TableCell
                     colSpan={4}
-                    className="text-right font-medium text-slate-600"
+                    className="text-right font-medium text-muted-foreground"
                   >
                     Stock subtotal:
                   </TableCell>
@@ -239,10 +239,10 @@ export default async function PurchaseRequestDetailPage({
       {/* Supplier sections */}
       {supplierGroupArr.length > 0 && (
         <div className="space-y-1">
-          <h2 className="text-xl font-semibold text-slate-900">
+          <h2 className="text-xl font-semibold text-foreground">
             Suppliers to contact
           </h2>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted-foreground">
             Items to procure, grouped by supplier.
           </p>
         </div>
@@ -263,7 +263,7 @@ export default async function PurchaseRequestDetailPage({
                 )}
               </CardTitle>
               {group.supplier && (
-                <div className="flex flex-wrap gap-4 text-sm text-slate-500">
+                <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
                   {group.supplier.contactPhone && (
                     <span>{group.supplier.contactPhone}</span>
                   )}
@@ -305,7 +305,7 @@ export default async function PurchaseRequestDetailPage({
                   <TableRow>
                     <TableCell
                       colSpan={4}
-                      className="text-right font-medium text-slate-600"
+                      className="text-right font-medium text-muted-foreground"
                     >
                       Subtotal:
                     </TableCell>
@@ -323,7 +323,7 @@ export default async function PurchaseRequestDetailPage({
       {/* Grand total */}
       <Card>
         <CardContent className="flex items-center justify-between py-4">
-          <span className="text-lg font-semibold text-slate-900">
+          <span className="text-lg font-semibold text-foreground">
             Grand total
           </span>
           <span className="text-2xl font-bold">

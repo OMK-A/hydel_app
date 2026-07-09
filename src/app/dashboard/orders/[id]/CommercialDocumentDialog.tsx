@@ -312,7 +312,7 @@ export function CommercialDocumentDialog({
         <div className="max-h-[70vh] space-y-6 overflow-y-auto pr-1">
           {/* CLIENT */}
           <section className="space-y-3 rounded-md border p-3">
-            <h3 className="text-sm font-semibold text-slate-800">
+            <h3 className="text-sm font-semibold text-foreground">
               Client
             </h3>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
@@ -345,7 +345,7 @@ export function CommercialDocumentDialog({
 
           {/* COMPANY */}
           <section className="space-y-3 rounded-md border p-3">
-            <h3 className="text-sm font-semibold text-slate-800">
+            <h3 className="text-sm font-semibold text-foreground">
               Company (HYDEL)
             </h3>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -403,7 +403,7 @@ export function CommercialDocumentDialog({
 
           {/* LINES */}
           <section className="space-y-3 rounded-md border p-3">
-            <h3 className="text-sm font-semibold text-slate-800">
+            <h3 className="text-sm font-semibold text-foreground">
               Document Lines
             </h3>
             <div className="space-y-2">
@@ -422,7 +422,7 @@ export function CommercialDocumentDialog({
                 return (
                   <div
                     key={l.id}
-                    className="grid grid-cols-12 gap-2 rounded-md border bg-slate-50 p-2"
+                    className="grid grid-cols-12 gap-2 rounded-md border bg-muted p-2"
                   >
                     <div className="col-span-12 md:col-span-5">
                       <Label className="text-xs">Description</Label>
@@ -459,7 +459,7 @@ export function CommercialDocumentDialog({
                     </div>
                     <div className="col-span-4 md:col-span-2">
                       <Label className="text-xs">Line Total (HT)</Label>
-                      <div className="flex h-8 items-center rounded-lg border border-input bg-slate-100 px-2.5 text-sm font-semibold text-slate-800">
+                      <div className="flex h-8 items-center rounded-lg border border-input bg-muted px-2.5 text-sm font-semibold text-foreground">
                         {lineTotal === null ? "—" : formatDZD(lineTotal)}
                       </div>
                     </div>
@@ -499,7 +499,7 @@ export function CommercialDocumentDialog({
               commitment, not a time-bound offer, so it has no expiry. */}
           {documentType === "proforma" && (
             <section className="space-y-3 rounded-md border p-3">
-              <h3 className="text-sm font-semibold text-slate-800">
+              <h3 className="text-sm font-semibold text-foreground">
                 Validity
               </h3>
               <div className="flex flex-wrap items-end gap-3">
@@ -524,7 +524,7 @@ export function CommercialDocumentDialog({
 
           {/* NOTES */}
           <section className="space-y-3 rounded-md border p-3">
-            <h3 className="text-sm font-semibold text-slate-800">
+            <h3 className="text-sm font-semibold text-foreground">
               Notes (optional)
             </h3>
             <Textarea

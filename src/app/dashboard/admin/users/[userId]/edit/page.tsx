@@ -25,12 +25,12 @@ export default async function EditUserPage({ params }: PageProps) {
       <div className="space-y-1">
         <Link
           href="/dashboard/admin/users"
-          className="text-sm text-slate-500 hover:underline"
+          className="text-sm text-muted-foreground hover:underline"
         >
           ← Back to User Management
         </Link>
-        <h1 className="text-2xl font-bold text-slate-900">Edit User</h1>
-        <p className="text-sm text-slate-500">
+        <h1 className="text-2xl font-bold text-foreground">Edit User</h1>
+        <p className="text-sm text-muted-foreground">
           Update name, email, role, or password. Leave the password field
           blank to keep the current password.
         </p>

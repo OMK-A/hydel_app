@@ -215,17 +215,17 @@ export function SupplierProductsManager({ supplierId, initialProducts }: Props) 
     <section className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">
+          <h2 className="text-lg font-semibold text-foreground">
             Products this supplier offers
           </h2>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted-foreground">
             These are products the supplier sells — independent of HYDEL&apos;s
             current stock catalog.
           </p>
         </div>
       </div>
 
-      <div className="rounded-lg border bg-white">
+      <div className="rounded-lg border bg-card">
         <Table>
           <TableHeader>
             <TableRow>
@@ -241,7 +241,7 @@ export function SupplierProductsManager({ supplierId, initialProducts }: Props) 
               <TableRow>
                 <TableCell
                   colSpan={5}
-                  className="py-6 text-center italic text-slate-500"
+                  className="py-6 text-center italic text-muted-foreground"
                 >
                   No products yet.
                 </TableCell>
@@ -254,7 +254,7 @@ export function SupplierProductsManager({ supplierId, initialProducts }: Props) 
               if (!isEditing) {
                 return (
                   <TableRow key={row.id}>
-                    <TableCell className="font-mono text-xs text-slate-700">
+                    <TableCell className="font-mono text-xs text-foreground">
                       {row.productCode}
                     </TableCell>
                     <TableCell className="font-medium">
@@ -263,7 +263,7 @@ export function SupplierProductsManager({ supplierId, initialProducts }: Props) 
                     <TableCell className="text-right">
                       {formatDZD(row.unitPrice)}
                     </TableCell>
-                    <TableCell className="text-right text-xs text-slate-500">
+                    <TableCell className="text-right text-xs text-muted-foreground">
                       {row.priceDate ? row.priceDate.slice(0, 10) : "—"}
                     </TableCell>
                     <TableCell className="text-right">
@@ -295,7 +295,7 @@ export function SupplierProductsManager({ supplierId, initialProducts }: Props) 
               }
 
               return (
-                <TableRow key={row.id} className="bg-slate-50">
+                <TableRow key={row.id} className="bg-muted">
                   <TableCell colSpan={5} className="py-3">
                     <DraftFields
                       draft={editDraft}
@@ -333,7 +333,7 @@ export function SupplierProductsManager({ supplierId, initialProducts }: Props) 
             })}
 
             {adding && (
-              <TableRow className="bg-slate-50">
+              <TableRow className="bg-muted">
                 <TableCell colSpan={5} className="py-3">
                   <DraftFields
                     draft={addDraft}

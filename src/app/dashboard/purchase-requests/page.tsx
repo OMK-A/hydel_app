@@ -51,10 +51,10 @@ export default async function PurchaseRequestsListPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">
+          <h1 className="text-2xl font-bold text-foreground">
             Purchase Requests
           </h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted-foreground">
             Procurement execution queue — auto-generated from confirmed orders.
           </p>
         </div>
@@ -72,7 +72,7 @@ export default async function PurchaseRequestsListPage() {
         </CardHeader>
         <CardContent>
           {orders.length === 0 ? (
-            <p className="py-8 text-center text-slate-500">
+            <p className="py-8 text-center text-muted-foreground">
               No active purchase requests. New requests are generated
               automatically when Sales confirms an order with a finalized
               sourcing decision.

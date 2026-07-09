@@ -70,10 +70,10 @@ export function Sidebar({ role, unreadNotificationCount = 0 }: SidebarProps) {
   const items = NAV_BY_ROLE[role];
 
   return (
-    <aside className="w-64 border-r bg-white p-4">
+    <aside className="w-64 border-r bg-card p-4">
       <div className="mb-6 px-2">
-        <h2 className="text-lg font-bold text-slate-900">HYDEL</h2>
-        <p className="text-xs text-slate-500">Sales & Purchasing</p>
+        <h2 className="text-lg font-bold text-foreground">HYDEL</h2>
+        <p className="text-xs text-muted-foreground">Sales & Purchasing</p>
       </div>
       <nav className="space-y-1">
         {items.map((item) => {
@@ -83,7 +83,7 @@ export function Sidebar({ role, unreadNotificationCount = 0 }: SidebarProps) {
             <Link
               key={item.href}
               href={item.href}
-              className="flex items-center justify-between rounded px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
+              className="flex items-center justify-between rounded px-3 py-2 text-sm text-foreground hover:bg-muted"
             >
               <span>{item.label}</span>
               {showBadge && (
