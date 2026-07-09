@@ -202,6 +202,8 @@ function InlineNoteEditor({
   rows?: number;
 }) {
   const router = useRouter();
+  const t = useTranslations("common");
+  const tOrders = useTranslations("orders");
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value ?? "");
   const [saving, setSaving] = useState(false);
@@ -223,7 +225,7 @@ function InlineNoteEditor({
       router.refresh();
       return;
     }
-    let message = "Failed to save note.";
+    let message = tOrders("saveNoteFailed");
     try {
       const data = (await res.json()) as { error?: string };
       if (data.error) message = data.error;
@@ -241,7 +243,7 @@ function InlineNoteEditor({
           {value && value.length > 0 ? (
             value
           ) : (
-            <span className="italic text-muted-foreground">No note</span>
+            <span className="italic text-muted-foreground">{t("noNote")}</span>
           )}
         </p>
         {editable && (
@@ -254,7 +256,7 @@ function InlineNoteEditor({
               setEditing(true);
             }}
           >
-            Edit
+            {t("edit")}
           </Button>
         )}
       </div>
@@ -287,10 +289,10 @@ function InlineNoteEditor({
           }}
           disabled={saving}
         >
-          Cancel
+          {t("cancel")}
         </Button>
         <Button size="xs" onClick={handleSave} disabled={saving}>
-          {saving ? "Saving…" : "Save"}
+          {saving ? tOrders("saving") : t("save")}
         </Button>
       </div>
     </div>
@@ -300,7 +302,8 @@ function InlineNoteEditor({
 function buildSourceOptions(
   item: DetailItem,
   stockByCode: Record<string, StockSummary>,
-  prInvestigationByCode: Map<string, { item: DetailPRItem; investigationDone: boolean }>
+  prInvestigationByCode: Map<string, { item: DetailPRItem; investigationDone: boolean }>,
+  stockOptionLabel: (qty: number) => string
 ): SourceOption[] {
   const options: SourceOption[] = [];
 
@@ -308,7 +311,7 @@ function buildSourceOptions(
   if (stock && stock.quantityInStock > 0) {
     options.push({
       value: "STOCK",
-      label: `Stock (${stock.quantityInStock} available)`,
+      label: stockOptionLabel(stock.quantityInStock),
       priceHint: stock.unitPrice,
     });
   }
@@ -346,6 +349,7 @@ function DecisionSection({
   sourceOptions: SourceOption[];
   onStateChange: (itemId: string, state: ItemLiveSnapshot) => void;
 }) {
+  const t = useTranslations("orders");
   // ── Allocation drafts ──────────────────────────────────────────────
   const toDraft = (a: DetailAllocation): AllocationDraft => ({
     _localId: Math.random().toString(36).slice(2, 11),
@@ -597,23 +601,23 @@ function DecisionSection({
     return (
       <div className="space-y-1 pt-1">
         <p className="text-xs font-medium uppercase tracking-wide text-accent-foreground">
-          Decision
+          {t("decision")}
         </p>
         <div className="flex items-center gap-2 text-xs text-foreground">
-          <span className="text-muted-foreground">Selling price:</span>
+          <span className="text-muted-foreground">{t("sellingPriceLabel")}</span>
           <strong>{formatDZD(item.sellingPrice)}</strong>
         </div>
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <TableHead className="text-left text-xs uppercase tracking-wide text-muted-foreground">
-                Source
+                {t("source")}
               </TableHead>
               <TableHead className="w-20 text-right text-xs uppercase tracking-wide text-muted-foreground">
-                Quantity
+                {t("quantity")}
               </TableHead>
               <TableHead className="w-32 text-right text-xs uppercase tracking-wide text-muted-foreground">
-                Unit Price
+                {t("unitPrice")}
               </TableHead>
               <TableHead className="w-8"></TableHead>
             </TableRow>
@@ -625,15 +629,15 @@ function DecisionSection({
                   colSpan={4}
                   className="py-2 text-xs italic text-muted-foreground"
                 >
-                  No sources allocated.
+                  {t("noSourcesAllocated")}
                 </TableCell>
               </TableRow>
             ) : (
               item.allocations.map((a) => {
                 const label =
                   a.sourceKind === "STOCK"
-                    ? "Stock"
-                    : (a.supplierName ?? "Supplier");
+                    ? t("stockSourceLabel")
+                    : (a.supplierName ?? t("supplierFallbackLabel"));
                 return (
                   <TableRow
                     key={a.id}
@@ -659,11 +663,11 @@ function DecisionSection({
           <>
             <div className="flex gap-6 border-t pt-1 text-xs text-muted-foreground">
               <span>
-                Weighted per-unit:{" "}
+                {t("weightedPerUnit")}{" "}
                 <strong>{formatDZD(roPerUnit)}</strong>
               </span>
               <span>
-                Total: <strong>{formatDZD(roTotalPrice)}</strong>
+                {t("total")} <strong>{formatDZD(roTotalPrice)}</strong>
               </span>
             </div>
             {roProfit !== null ? (
@@ -674,18 +678,18 @@ function DecisionSection({
                 )}
               >
                 <span>
-                  Profit / unit:{" "}
+                  {t("profitPerUnit")}{" "}
                   <strong>{formatDZD(roProfit.profitPerUnit)}</strong>
                 </span>
                 <span>
-                  Margin:{" "}
+                  {t("margin")}{" "}
                   <strong>{roProfit.margin.toFixed(1)}%</strong>
                 </span>
               </div>
             ) : (
               <div className="flex gap-6 border-t pt-1 text-xs text-muted-foreground">
-                <span>Profit / unit: <strong>—</strong></span>
-                <span>Margin: <strong>—</strong></span>
+                <span>{t("profitPerUnit")} <strong>—</strong></span>
+                <span>{t("margin")} <strong>—</strong></span>
               </div>
             )}
           </>
@@ -700,13 +704,13 @@ function DecisionSection({
   return (
     <div className="space-y-2 pt-1">
       <p className="text-xs font-medium uppercase tracking-wide text-accent-foreground">
-        Decision
+        {t("decision")}
       </p>
 
       {/* Selling price — autosave on blur; Enter key blurs to trigger save */}
       <div className="flex flex-wrap items-center gap-2">
         <label className="whitespace-nowrap text-xs text-muted-foreground">
-          Selling price (per unit)
+          {t("sellingPricePerUnit")}
         </label>
         <input
           type="number"
@@ -732,13 +736,13 @@ function DecisionSection({
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead className="text-left text-xs uppercase tracking-wide text-muted-foreground">
-              Source
+              {t("source")}
             </TableHead>
             <TableHead className="w-20 text-right text-xs uppercase tracking-wide text-muted-foreground">
-              Quantity
+              {t("quantity")}
             </TableHead>
             <TableHead className="w-32 text-right text-xs uppercase tracking-wide text-muted-foreground">
-              Unit Price
+              {t("unitPrice")}
             </TableHead>
             <TableHead className="w-8"></TableHead>
           </TableRow>
@@ -757,7 +761,7 @@ function DecisionSection({
                   }
                   className="min-w-[160px] rounded border bg-card px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-slate-400"
                 >
-                  <option value="">— select source —</option>
+                  <option value="">{t("selectSourcePlaceholder")}</option>
                   {sourceOptions.map((o) => (
                     <option key={o.value} value={o.value}>
                       {o.label}
@@ -805,18 +809,18 @@ function DecisionSection({
               render={
                 <span className="inline-flex">
                   <Button variant="outline" size="xs" disabled>
-                    + Add source
+                    {t("addSource")}
                   </Button>
                 </span>
               }
             />
             <TooltipContent>
-              No sources available — push to Purchasing or wait for stock data.
+              {t("noSourcesAvailableTooltip")}
             </TooltipContent>
           </Tooltip>
         ) : (
           <Button variant="outline" size="xs" onClick={addDraft}>
-            + Add source
+            {t("addSource")}
           </Button>
         )}
       </div>
@@ -826,11 +830,11 @@ function DecisionSection({
         <div className="space-y-1 border-t pt-1 text-xs">
           <div className="flex gap-6 text-muted-foreground">
             <span>
-              Weighted per-unit:{" "}
+              {t("weightedPerUnit")}{" "}
               <strong>{formatDZD(totals.perUnit)}</strong>
             </span>
             <span>
-              Total: <strong>{formatDZD(totals.totalPrice)}</strong>
+              {t("total")} <strong>{formatDZD(totals.totalPrice)}</strong>
             </span>
           </div>
           {profitDisplay !== null ? (
@@ -841,21 +845,21 @@ function DecisionSection({
               )}
             >
               <span>
-                Profit / unit:{" "}
+                {t("profitPerUnit")}{" "}
                 <strong>{formatDZD(profitDisplay.profitPerUnit)}</strong>
               </span>
               <span>
-                Margin:{" "}
+                {t("margin")}{" "}
                 <strong>{profitDisplay.margin.toFixed(1)}%</strong>
               </span>
             </div>
           ) : (
             <div className="flex gap-6 border-t pt-1 text-muted-foreground">
               <span>
-                Profit / unit: <strong>—</strong>
+                {t("profitPerUnit")} <strong>—</strong>
               </span>
               <span>
-                Margin: <strong>—</strong>
+                {t("margin")} <strong>—</strong>
               </span>
             </div>
           )}
@@ -937,6 +941,7 @@ export function OrderDetailClient({
   totals,
 }: Props) {
   const t = useTranslations("common");
+  const tOrders = useTranslations("orders");
   const isWorking = order.confirmationStatus === "WORKING";
   // stockByCode used by DecisionSection — forwarded per-item below.
   const isAdmin = currentUserRole === "ADMIN";
@@ -1087,7 +1092,7 @@ export function OrderDetailClient({
         method: "POST",
       });
       if (!res.ok) {
-        let message = "Re-check failed.";
+        let message = tOrders("recheckFailed");
         try {
           const data = (await res.json()) as { error?: string };
           if (data.error) message = data.error;
@@ -1102,7 +1107,7 @@ export function OrderDetailClient({
       setRechecking(false);
     } catch (err) {
       console.error("Re-check failed:", err);
-      setRecheckError("Network error. Try again.");
+      setRecheckError(tOrders("networkErrorTryAgain"));
       setRechecking(false);
     }
   }
@@ -1172,39 +1177,49 @@ export function OrderDetailClient({
         {/* IMMUTABILITY HEADER */}
         {!isWorking && (
           <div className="rounded-md border bg-muted px-4 py-2 text-sm text-foreground">
-            This order has been{" "}
+            {tOrders("orderHasBeen")}{" "}
             <b>{order.confirmationStatus}</b>
             {order.confirmedAt && (
-              <> on {new Date(order.confirmedAt).toLocaleString()}</>
+              <>
+                {" "}
+                {tOrders("onDatePrefix")}{" "}
+                {new Date(order.confirmedAt).toLocaleString()}
+              </>
             )}
-            {order.confirmedByName && <> by {order.confirmedByName}</>}.
+            {order.confirmedByName && (
+              <>
+                {" "}
+                {tOrders("byName")} {order.confirmedByName}
+              </>
+            )}
+            .
           </div>
         )}
 
         {/* INVESTIGATION-COMPLETE BANNER */}
         {showInvestigationCompleteBanner && (
           <div className="rounded-md border border-violet-300 bg-violet-50 px-4 py-2 text-sm text-violet-900">
-            Investigation complete. Confirm the order or Dismiss it to proceed.
+            {tOrders("investigationCompleteBanner")}
           </div>
         )}
 
         {/* SECTION 2 — CLIENT INFO CARD */}
         <Card>
           <CardHeader>
-            <CardTitle>Client</CardTitle>
+            <CardTitle>{tOrders("client")}</CardTitle>
           </CardHeader>
           <CardContent>
             <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm md:grid-cols-2">
               <div>
                 <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-                  Name
+                  {tOrders("name")}
                 </dt>
                 <dd className="mt-1 text-foreground">{order.clientName}</dd>
               </div>
               {order.clientEmail && (
                 <div>
                   <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-                    Email
+                    {tOrders("email")}
                   </dt>
                   <dd className="mt-1 text-foreground">{order.clientEmail}</dd>
                 </div>
@@ -1212,20 +1227,20 @@ export function OrderDetailClient({
               {order.clientPhone && (
                 <div>
                   <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-                    Phone
+                    {tOrders("phone")}
                   </dt>
                   <dd className="mt-1 text-foreground">{order.clientPhone}</dd>
                 </div>
               )}
               <div>
                 <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-                  Created by
+                  {tOrders("createdBy")}
                 </dt>
                 <dd className="mt-1 text-foreground">{order.createdByName}</dd>
               </div>
               <div>
                 <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-                  Created at
+                  {tOrders("createdAt")}
                 </dt>
                 <dd className="mt-1 text-foreground">
                   {new Date(order.createdAt).toLocaleString()}
@@ -1236,7 +1251,7 @@ export function OrderDetailClient({
             {canSeeInternalNotes && (
               <div className="mt-6 space-y-2 border-t pt-4">
                 <Label>
-                  Internal note (Sales-only — not visible to Purchasing)
+                  {tOrders("internalNoteLabel")}
                 </Label>
                 <InlineNoteEditor
                   value={order.salesInternalNote}
@@ -1253,10 +1268,12 @@ export function OrderDetailClient({
         {order.salesToPurchasingNote !== null && (
           <Card className="border-l-4 border-l-indigo-500 bg-indigo-50/40">
             <CardHeader>
-              <CardTitle>Note to Purchasing</CardTitle>
+              <CardTitle>{tOrders("noteToPurchasing")}</CardTitle>
               {order.pushFrozenAt && (
                 <p className="text-xs text-muted-foreground">
-                  Frozen on {new Date(order.pushFrozenAt).toLocaleString()}
+                  {tOrders("frozenOn", {
+                    date: new Date(order.pushFrozenAt).toLocaleString(),
+                  })}
                 </p>
               )}
             </CardHeader>
@@ -1272,16 +1289,17 @@ export function OrderDetailClient({
         {changedItems.length > 0 && !bannerDismissed && (
           <div className="flex items-start justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
             <div>
-              <b>Stock has changed since the last check:</b>{" "}
-              {changedItems.length} item(s) have new availability. Review the
-              items marked &quot;Changed&quot;.
+              <b>{tOrders("stockChangedNotice")}</b>{" "}
+              {tOrders("itemsHaveNewAvailability", {
+                count: changedItems.length,
+              })}
             </div>
             <Button
               variant="ghost"
               size="xs"
               onClick={() => setBannerDismissed(true)}
             >
-              Dismiss
+              {tOrders("dismissBanner")}
             </Button>
           </div>
         )}
@@ -1289,7 +1307,7 @@ export function OrderDetailClient({
         {/* SECTION 3 — ITEMS TABLE */}
         <Card>
           <CardHeader>
-            <CardTitle>Items ({items.length})</CardTitle>
+            <CardTitle>{tOrders("itemsCount", { count: items.length })}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 px-4">
             {items.map((item) => {
@@ -1332,15 +1350,15 @@ export function OrderDetailClient({
                                       variant="secondary"
                                       className="bg-slate-100 text-slate-600"
                                     >
-                                      Pushed
+                                      {tOrders("pushed")}
                                     </Badge>
                                   </span>
                                 }
                               >
-                                Pushed
+                                {tOrders("pushed")}
                               </TooltipTrigger>
                               <TooltipContent>
-                                Pushed{" "}
+                                {tOrders("pushed")}{" "}
                                 {new Date(
                                   item.pushedToPurchasingAt!
                                 ).toLocaleString()}
@@ -1374,7 +1392,7 @@ export function OrderDetailClient({
                               variant="secondary"
                               className="bg-slate-100 text-slate-600"
                             >
-                              Pending
+                              {tOrders("pending")}
                             </Badge>
                           ) : (
                             <Badge
@@ -1389,16 +1407,28 @@ export function OrderDetailClient({
                               variant="secondary"
                               className="bg-yellow-100 text-yellow-800"
                             >
-                              Changed from {item.previousStatus}
+                              {tOrders("changedFrom", {
+                                status: item.previousStatus ?? "",
+                              })}
                             </Badge>
                           )}
                         </div>
                         <p className="mt-1 text-xs text-muted-foreground">
-                          Requested {item.quantityRequested} · Available{" "}
-                          {stockNotChecked ? "—" : item.quantityAvailable} ·
-                          catalog price {formatDZD(item.unitPrice)}
+                          {tOrders("itemMeta", {
+                            requested: item.quantityRequested,
+                            available: stockNotChecked
+                              ? "—"
+                              : item.quantityAvailable,
+                            catalogPrice: formatDZD(item.unitPrice),
+                          })}
                           {lineTotal !== null && (
-                            <> · Line total {formatDZD(lineTotal)}</>
+                            <>
+                              {" "}
+                              ·{" "}
+                              {tOrders("itemMetaLineTotal", {
+                                lineTotal: formatDZD(lineTotal),
+                              })}
+                            </>
                           )}
                         </p>
                       </div>
@@ -1406,7 +1436,7 @@ export function OrderDetailClient({
                     {canSeeInternalNotes && (
                       <div className="w-full max-w-xs sm:w-64">
                         <p className="mb-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-                          Internal note
+                          {tOrders("internalNote")}
                         </p>
                         <InlineNoteEditor
                           value={item.salesInternalNote}
@@ -1434,20 +1464,20 @@ export function OrderDetailClient({
                           )
                         ) : (
                           <span className="text-xs italic text-muted-foreground">
-                            Pushed · awaiting investigation
+                            {tOrders("pushedAwaitingInvestigation")}
                           </span>
                         )}
                       </div>
                       {inv?.item.purchasingNote && (
                         <p className="mt-2 text-xs text-foreground">
                           <span className="font-medium text-muted-foreground">
-                            Purchasing note:
+                            {tOrders("purchasingNoteLabel")}
                           </span>{" "}
                           {inv.item.purchasingNote}
                         </p>
                       )}
                       <p className="mt-3 text-[10px] font-semibold uppercase tracking-wide text-accent-foreground">
-                        Supplier offers
+                        {tOrders("supplierOffers")}
                       </p>
                       {inv?.investigationDone ? (
                         inv.item.suppliers.length > 0 ? (
@@ -1464,7 +1494,7 @@ export function OrderDetailClient({
                                   <div className="grid grid-cols-3 gap-6">
                                     <div className="flex flex-col items-end">
                                       <span className="text-xs uppercase tracking-wide text-muted-foreground">
-                                        Price
+                                        {tOrders("price")}
                                       </span>
                                       <span className="text-sm font-semibold text-foreground">
                                         {formatDZD(s.confirmedPrice)}
@@ -1472,15 +1502,15 @@ export function OrderDetailClient({
                                     </div>
                                     <div className="flex flex-col items-end">
                                       <span className="text-xs uppercase tracking-wide text-muted-foreground">
-                                        Qty
+                                        {tOrders("qty")}
                                       </span>
                                       <span className="text-sm font-semibold text-foreground">
-                                        {s.confirmedQuantity} units
+                                        {tOrders("units", { qty: s.confirmedQuantity })}
                                       </span>
                                     </div>
                                     <div className="flex flex-col items-end">
                                       <span className="text-xs uppercase tracking-wide text-muted-foreground">
-                                        Valid until
+                                        {tOrders("validUntil")}
                                       </span>
                                       <span className="text-sm font-semibold text-foreground">
                                         {formatDateISO(
@@ -1500,7 +1530,7 @@ export function OrderDetailClient({
                           </div>
                         ) : (
                           <p className="mt-2 text-xs italic text-muted-foreground">
-                            No supplier recorded for this item.
+                            {tOrders("noSupplierRecorded")}
                           </p>
                         )
                       ) : (
@@ -1520,7 +1550,8 @@ export function OrderDetailClient({
                       sourceOptions={buildSourceOptions(
                         item,
                         stockByCode,
-                        prInvestigationByCode
+                        prInvestigationByCode,
+                        (qty) => tOrders("stockAvailable", { qty })
                       )}
                       onStateChange={handleDecisionStateChange}
                     />
@@ -1535,7 +1566,7 @@ export function OrderDetailClient({
             <div className="flex flex-col items-end gap-1 pb-2 pt-4 text-xs">
               <div className="flex items-center gap-6">
                 <span className="uppercase tracking-wide text-muted-foreground">
-                  Total Cost
+                  {tOrders("totalCost")}
                 </span>
                 <span className="font-semibold tabular-nums text-foreground">
                   {liveTotals.totalCost !== null
@@ -1545,7 +1576,7 @@ export function OrderDetailClient({
               </div>
               <div className="flex items-center gap-6">
                 <span className="uppercase tracking-wide text-muted-foreground">
-                  Total Selling
+                  {tOrders("totalSelling")}
                 </span>
                 <span className="font-semibold tabular-nums text-foreground">
                   {liveTotals.totalSelling !== null
@@ -1563,7 +1594,7 @@ export function OrderDetailClient({
                     : "text-muted-foreground"
                 )}
               >
-                <span className="uppercase tracking-wide">Total Margin</span>
+                <span className="uppercase tracking-wide">{tOrders("totalMargin")}</span>
                 <span className="font-semibold tabular-nums">
                   {liveTotals.totalMarginPercent !== null
                     ? `${liveTotals.totalMarginPercent.toFixed(1)}%`
@@ -1571,7 +1602,10 @@ export function OrderDetailClient({
                 </span>
               </div>
               <span className="text-muted-foreground">
-                ({liveTotals.itemsContributing} of {liveTotals.itemsTotal} items)
+                {tOrders("itemsContributingOf", {
+                  contributing: liveTotals.itemsContributing,
+                  total: liveTotals.itemsTotal,
+                })}
               </span>
             </div>
 
@@ -1585,17 +1619,17 @@ export function OrderDetailClient({
               onClick={() => setPushOpen(true)}
               disabled={selectedCount === 0}
             >
-              Push Selected Items to Purchasing
+              {tOrders("pushSelectedItems")}
             </Button>
             <span className="text-sm text-muted-foreground">
-              {selectedCount} item{selectedCount === 1 ? "" : "s"} selected
+              {tOrders("itemsSelected", { count: selectedCount })}
             </span>
             <Button
               variant="outline"
               onClick={handleRecheck}
               disabled={rechecking}
             >
-              {rechecking ? "Rechecking…" : "Re-check Stock"}
+              {rechecking ? tOrders("rechecking") : tOrders("recheckStock")}
             </Button>
             {recheckError && (
               <p className="text-xs text-red-600" role="alert">
@@ -1603,7 +1637,7 @@ export function OrderDetailClient({
               </p>
             )}
             <Button variant="outline" onClick={() => setEditOpen(true)}>
-              Edit Order
+              {tOrders("editOrder")}
             </Button>
           </div>
         )}
@@ -1616,14 +1650,14 @@ export function OrderDetailClient({
               disabled={loadingLines}
               onClick={() => openDocumentDialog("proposal")}
             >
-              {loadingLines ? "Loading…" : "Generate Purchase Voucher"}
+              {loadingLines ? t("loading") : tOrders("generatePurchaseVoucher")}
             </Button>
             <Button
               variant="outline"
               disabled={loadingLines}
               onClick={() => openDocumentDialog("proforma")}
             >
-              {loadingLines ? "Loading…" : "Generate Proforma Invoice"}
+              {loadingLines ? t("loading") : tOrders("generateProformaInvoice")}
             </Button>
           </div>
         )}
@@ -1635,13 +1669,13 @@ export function OrderDetailClient({
               className="bg-emerald-600 text-white hover:bg-emerald-700"
               onClick={() => setConfirmModal("CONFIRM")}
             >
-              Mark as Confirmed by Client
+              {tOrders("markConfirmedByClient")}
             </Button>
             <Button
               variant="destructive"
               onClick={() => setConfirmModal("DISMISS")}
             >
-              Dismiss Order
+              {tOrders("dismissOrder")}
             </Button>
           </div>
         )}
@@ -1650,7 +1684,7 @@ export function OrderDetailClient({
         {investigationDonePR?.purchasingOrderNote && (
           <div className="rounded-md border bg-muted p-3 text-sm">
             <p className="text-xs uppercase tracking-wide text-muted-foreground">
-              Purchasing&apos;s general note
+              {tOrders("purchasingGeneralNote")}
             </p>
             <p className="mt-1 whitespace-pre-wrap text-foreground">
               {investigationDonePR.purchasingOrderNote}
