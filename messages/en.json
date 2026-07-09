@@ -1,5 +1,19 @@
 {
   "common": {
     "signOut": "Sign out"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "orders": "Orders",
+    "orderHistory": "Order History",
+    "marketInvestigation": "Market Investigation",
+    "investigationHistory": "Investigation History",
+    "purchaseRequests": "Purchase Requests",
+    "prHistory": "PR History",
+    "suppliers": "Suppliers",
+    "productCatalog": "Product Catalog",
+    "notifications": "Notifications",
+    "users": "Users",
+    "subtitle": "Sales & Purchasing"
   }
 }

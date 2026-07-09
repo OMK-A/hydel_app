@@ -1,5 +1,19 @@
 {
   "common": {
     "signOut": "Se déconnecter"
+  },
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "orders": "Commandes",
+    "orderHistory": "Historique des commandes",
+    "marketInvestigation": "Étude de marché",
+    "investigationHistory": "Historique des études",
+    "purchaseRequests": "Demandes d'achat",
+    "prHistory": "Historique des demandes",
+    "suppliers": "Fournisseurs",
+    "productCatalog": "Catalogue produits",
+    "notifications": "Notifications",
+    "users": "Utilisateurs",
+    "subtitle": "Ventes & Achats"
   }
 }
