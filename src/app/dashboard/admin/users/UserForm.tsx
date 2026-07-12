@@ -4,16 +4,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import type { Role } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-
-const ROLE_OPTIONS: { value: Role; label: string }[] = [
-  { value: "SALES", label: "Sales" },
-  { value: "PURCHASING_TEAM", label: "Purchasing" },
-  { value: "ADMIN", label: "Admin" },
-];
 
 export type UserFormInitialValues = {
   id: string;
@@ -28,6 +23,13 @@ type Props =
 
 export function UserForm(props: Props) {
   const router = useRouter();
+  const t = useTranslations("userForm");
+  const tCommon = useTranslations("common");
+  const ROLE_OPTIONS: { value: Role; label: string }[] = [
+    { value: "SALES", label: t("roleSales") },
+    { value: "PURCHASING_TEAM", label: t("rolePurchasing") },
+    { value: "ADMIN", label: t("roleAdmin") },
+  ];
   const [name, setName] = useState(props.initialUser?.name ?? "");
   const [email, setEmail] = useState(props.initialUser?.email ?? "");
   const [role, setRole] = useState<Role>(
@@ -44,19 +46,19 @@ export function UserForm(props: Props) {
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
     if (!trimmedName) {
-      setError("Name is required.");
+      setError(t("nameRequired"));
       return;
     }
     if (!trimmedEmail) {
-      setError("Email is required.");
+      setError(t("emailRequired"));
       return;
     }
     if (props.mode === "create" && password.length < 8) {
-      setError("Password must be at least 8 characters.");
+      setError(t("passwordMinLength"));
       return;
     }
     if (props.mode === "edit" && password && password.length < 8) {
-      setError("New password must be at least 8 characters.");
+      setError(t("newPasswordMinLength"));
       return;
     }
 
@@ -90,7 +92,7 @@ export function UserForm(props: Props) {
         return;
       }
 
-      let message = "Save failed.";
+      let message = t("saveFailed");
       try {
         const data = (await res.json()) as { error?: string };
         if (data.error) message = data.error;
@@ -101,7 +103,7 @@ export function UserForm(props: Props) {
       setSubmitting(false);
     } catch (err) {
       console.error("UserForm submit failed:", err);
-      setError("Network error.");
+      setError(t("networkError"));
       setSubmitting(false);
     }
   }
@@ -110,7 +112,7 @@ export function UserForm(props: Props) {
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-2 md:col-span-2">
-          <Label htmlFor="user-name">Name *</Label>
+          <Label htmlFor="user-name">{t("name")}</Label>
           <Input
             id="user-name"
             value={name}
@@ -120,7 +122,7 @@ export function UserForm(props: Props) {
           />
         </div>
         <div className="space-y-2 md:col-span-2">
-          <Label htmlFor="user-email">Email *</Label>
+          <Label htmlFor="user-email">{t("email")}</Label>
           <Input
             id="user-email"
             type="email"
@@ -134,7 +136,7 @@ export function UserForm(props: Props) {
         {props.mode === "create" ? (
           <>
             <div className="space-y-2">
-              <Label htmlFor="user-role">Role *</Label>
+              <Label htmlFor="user-role">{t("role")}</Label>
               <select
                 id="user-role"
                 value={role}
@@ -148,11 +150,11 @@ export function UserForm(props: Props) {
                 ))}
               </select>
               <p className="text-xs text-muted-foreground">
-                Roles cannot be changed after the account is created.
+                {t("roleLockedHelper")}
               </p>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="user-password">Password *</Label>
+              <Label htmlFor="user-password">{t("password")}</Label>
               <Input
                 id="user-password"
                 type="password"
@@ -163,14 +165,14 @@ export function UserForm(props: Props) {
                 maxLength={200}
               />
               <p className="text-xs text-muted-foreground">
-                Minimum 8 characters. The user will use this to sign in.
+                {t("passwordHelperCreate")}
               </p>
             </div>
           </>
         ) : (
           <>
             <div className="space-y-2">
-              <Label htmlFor="user-role">Role *</Label>
+              <Label htmlFor="user-role">{t("role")}</Label>
               <select
                 id="user-role"
                 value={role}
@@ -185,7 +187,7 @@ export function UserForm(props: Props) {
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="user-password">New Password</Label>
+              <Label htmlFor="user-password">{t("newPassword")}</Label>
               <Input
                 id="user-password"
                 type="password"
@@ -193,10 +195,10 @@ export function UserForm(props: Props) {
                 onChange={(e) => setPassword(e.target.value)}
                 minLength={8}
                 maxLength={200}
-                placeholder="Leave blank to keep current password"
+                placeholder={t("newPasswordPlaceholder")}
               />
               <p className="text-xs text-muted-foreground">
-                Minimum 8 characters if changing.
+                {t("passwordHelperEdit")}
               </p>
             </div>
           </>
@@ -216,14 +218,14 @@ export function UserForm(props: Props) {
           onClick={() => router.push("/dashboard/admin/users")}
           disabled={submitting}
         >
-          Cancel
+          {tCommon("cancel")}
         </Button>
         <Button type="submit" disabled={submitting}>
           {submitting
-            ? "Saving…"
+            ? t("saving")
             : props.mode === "edit"
-              ? "Save changes"
-              : "Create user"}
+              ? t("saveChanges")
+              : t("createUser")}
         </Button>
       </div>
     </form>

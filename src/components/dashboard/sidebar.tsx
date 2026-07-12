@@ -2,6 +2,7 @@
 // list (NAV_BY_ROLE). Renders a small red unread-count badge next to
 // the Notifications link when unreadNotificationCount > 0.
 import Link from "next/link";
+import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import type { Role } from "@prisma/client";
 
@@ -14,13 +15,13 @@ type NavItem = { labelKey: string; href: string };
  */
 const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   SALES: [
-    { labelKey: "dashboard", href: "/dashboard" },
+    { labelKey: "welcome", href: "/dashboard" },
     { labelKey: "orders", href: "/dashboard/orders" },
     { labelKey: "orderHistory", href: "/dashboard/orders/history" },
     { labelKey: "notifications", href: "/dashboard/notifications" },
   ],
   PURCHASING_TEAM: [
-    { labelKey: "dashboard", href: "/dashboard" },
+    { labelKey: "welcome", href: "/dashboard" },
     {
       labelKey: "marketInvestigation",
       href: "/dashboard/market-investigation",
@@ -39,7 +40,7 @@ const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { labelKey: "notifications", href: "/dashboard/notifications" },
   ],
   ADMIN: [
-    { labelKey: "dashboard", href: "/dashboard" },
+    { labelKey: "welcome", href: "/dashboard" },
     { labelKey: "orders", href: "/dashboard/orders" },
     { labelKey: "orderHistory", href: "/dashboard/orders/history" },
     {
@@ -83,9 +84,13 @@ export async function Sidebar({
 
   return (
     <aside className="w-64 border-r bg-card p-4">
-      <div className="mb-6 px-2">
-        <h2 className="text-lg font-bold text-foreground">HYDEL</h2>
-        <p className="text-xs text-muted-foreground">{t("subtitle")}</p>
+      <div className="mb-6 px-2 flex flex-col items-center">
+        <Image
+          src="/hydel-connect-logo.png"
+          alt="HYDEL-CONNECT"
+          width={128}
+          height={140}
+        />
       </div>
       <nav className="space-y-1">
         {items.map((item) => {

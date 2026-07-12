@@ -2,6 +2,7 @@
 // grouped by source (STOCK first, then one card per supplier).
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,6 +31,9 @@ export default async function PurchaseRequestDetailPage({
 
   const { poId } = await params;
   const { from } = await searchParams;
+  const tCommon = await getTranslations("common");
+  const tNav = await getTranslations("nav");
+  const tPrHistory = await getTranslations("prHistory");
 
   const po = await prisma.procurementOrder.findUnique({
     where: { id: poId },
@@ -116,8 +120,10 @@ export default async function PurchaseRequestDetailPage({
     from === "history"
       ? "/dashboard/purchase-requests/history"
       : "/dashboard/purchase-requests";
-  const backLabel =
-    from === "history" ? "← Back to History" : "← Back to Purchase Requests";
+  const backLabel = tCommon("backTo", {
+    destination:
+      from === "history" ? tPrHistory("title") : tNav("purchaseRequests"),
+  });
 
   return (
     <div className="space-y-6">

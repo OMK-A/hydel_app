@@ -6,6 +6,7 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -38,6 +39,7 @@ export function CatalogFiltersForm({
 }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const t = useTranslations("catalog");
 
   const [category, setCategory] = useState(initialCategory);
   const [subCategory, setSubCategory] = useState(initialSubCategory);
@@ -90,14 +92,14 @@ export function CatalogFiltersForm({
   return (
     <div className="flex flex-wrap items-end gap-3 rounded-lg border bg-card p-3">
       <div className="flex flex-col gap-1">
-        <Label htmlFor="f-cat">Category</Label>
+        <Label htmlFor="f-cat">{t("categoryLabel")}</Label>
         <select
           id="f-cat"
           value={category}
           onChange={(e) => setCategory(e.target.value)}
           className={SELECT_CLASS}
         >
-          <option value="">All categories</option>
+          <option value="">{t("allCategories")}</option>
           {PRODUCT_CATEGORIES.map((c) => (
             <option key={c} value={c}>
               {c}
@@ -107,14 +109,14 @@ export function CatalogFiltersForm({
       </div>
 
       <div className="flex flex-col gap-1">
-        <Label htmlFor="f-sub">Sub-category</Label>
+        <Label htmlFor="f-sub">{t("subCategoryLabel")}</Label>
         <select
           id="f-sub"
           value={subCategory}
           onChange={(e) => setSubCategory(e.target.value)}
           className={SELECT_CLASS}
         >
-          <option value="">All sub-categories</option>
+          <option value="">{t("allSubCategories")}</option>
           {ALL_SUBCATEGORIES.map((sc) => (
             <option key={sc} value={sc}>
               {sc}
@@ -124,7 +126,7 @@ export function CatalogFiltersForm({
       </div>
 
       <div className="flex min-w-52 flex-col gap-1">
-        <Label>Supplier</Label>
+        <Label>{t("supplier")}</Label>
         <SupplierNameCombobox
           value={supplierId}
           displayName={supplierName}
@@ -134,7 +136,7 @@ export function CatalogFiltersForm({
 
       <div className="flex items-end gap-2">
         <Button type="button" size="sm" onClick={handleApply}>
-          Apply filters
+          {t("applyFilters")}
         </Button>
         {hasFilters && (
           <Button
@@ -143,7 +145,7 @@ export function CatalogFiltersForm({
             variant="outline"
             onClick={handleClear}
           >
-            Clear filters
+            {t("clearFilters")}
           </Button>
         )}
       </div>

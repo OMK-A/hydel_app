@@ -11,6 +11,7 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
   SupplierProductCombobox,
@@ -27,6 +28,7 @@ const ROUTE = "/dashboard/suppliers/products";
 export function CatalogProductPicker({ initialProductCode }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const t = useTranslations("catalog");
   const [value, setValue] = useState<SupplierProductComboboxValue>({
     productCode: initialProductCode ?? "",
     productName: "",
@@ -73,13 +75,13 @@ export function CatalogProductPicker({ initialProductCode }: Props) {
             size="sm"
             onClick={handleClear}
           >
-            × Clear
+            {t("clearButton")}
           </Button>
         )}
       </div>
       {initialProductCode && (
         <p className="text-xs text-muted-foreground">
-          Currently viewing:{" "}
+          {t("currentlyViewing")}{" "}
           <span className="font-mono">{initialProductCode}</span>
         </p>
       )}

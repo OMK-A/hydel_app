@@ -351,6 +351,7 @@ function DecisionSection({
   onStateChange: (itemId: string, state: ItemLiveSnapshot) => void;
 }) {
   const t = useTranslations("orders");
+  const tA11y = useTranslations("a11y");
   // ── Allocation drafts ──────────────────────────────────────────────
   const toDraft = (a: DetailAllocation): AllocationDraft => ({
     _localId: Math.random().toString(36).slice(2, 11),
@@ -727,7 +728,7 @@ function DecisionSection({
             if (e.key === "Enter") e.currentTarget.blur();
           }}
           className="w-28 rounded border px-2 py-1 text-right text-xs focus:outline-none focus:ring-1 focus:ring-slate-400 [appearance:textfield] [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none"
-          aria-label="Selling price per unit"
+          aria-label={tA11y("sellingPricePerUnit")}
           placeholder="0.00"
         />
       </div>
@@ -778,7 +779,7 @@ function DecisionSection({
                   value={d.quantity}
                   onChange={(e) => handleQtyChange(d._localId, e.target.value)}
                   className="w-16 rounded border px-2 py-1 text-right text-xs focus:outline-none focus:ring-1 focus:ring-slate-400"
-                  aria-label="Quantity"
+                  aria-label={tA11y("quantity")}
                 />
               </TableCell>
               <TableCell className="w-32 py-2 text-right">
@@ -792,7 +793,7 @@ function DecisionSection({
                   type="button"
                   onClick={() => removeDraft(d._localId)}
                   className="px-1 text-muted-foreground hover:text-red-500"
-                  aria-label="Remove allocation row"
+                  aria-label={tA11y("removeAllocationRow")}
                 >
                   ×
                 </button>
@@ -943,6 +944,7 @@ export function OrderDetailClient({
 }: Props) {
   const t = useTranslations("common");
   const tOrders = useTranslations("orders");
+  const tA11y = useTranslations("a11y");
   const isWorking = order.confirmationStatus === "WORKING";
   // stockByCode used by DecisionSection — forwarded per-item below.
   const isAdmin = currentUserRole === "ADMIN";
@@ -1257,7 +1259,7 @@ export function OrderDetailClient({
                 <InlineNoteEditor
                   value={order.salesInternalNote}
                   editable={canEditInternalNotes}
-                  ariaLabel="Order sales internal note"
+                  ariaLabel={tA11y("orderSalesInternalNote")}
                   endpoint={`/api/orders/${order.id}/sales-note`}
                 />
               </div>
@@ -1442,7 +1444,7 @@ export function OrderDetailClient({
                         <InlineNoteEditor
                           value={item.salesInternalNote}
                           editable={canEditInternalNotes}
-                          ariaLabel={`Internal note for ${item.productCode}`}
+                          ariaLabel={tA11y("internalNoteForProduct", { productCode: item.productCode })}
                           endpoint={`/api/orders/${order.id}/items/${item.id}/sales-note`}
                           rows={2}
                         />

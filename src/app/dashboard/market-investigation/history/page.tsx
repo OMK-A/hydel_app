@@ -2,6 +2,7 @@
 // only; the detail page renders read-only mode for these
 // statuses via TERMINAL_STATUSES guard.
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
 import {
@@ -20,6 +21,8 @@ import {
 
 export default async function PurchaseRequestsHistoryPage() {
   await requireRole(["PURCHASING_TEAM", "ADMIN"]);
+  const t = await getTranslations("investigationHistory");
+  const tList = await getTranslations("listCommon");
 
   // Only PRs auto-closed by Sales actions. RESOLVED means Purchasing finished
   // investigating but the order is still active — those stay in the main PR
@@ -48,28 +51,28 @@ export default async function PurchaseRequestsHistoryPage() {
     <div className="space-y-6">
       <div className="space-y-1">
         <h1 className="text-2xl font-bold text-foreground">
-          Market Investigation History
+          {t("title")}
         </h1>
         <p className="text-sm text-muted-foreground">
-          Investigations closed by Sales — confirmed or dismissed orders. Read-only.
+          {t("description")}
         </p>
       </div>
 
       {prs.length === 0 ? (
         <div className="rounded-lg border border-dashed bg-card p-12 text-center">
-          <p className="text-muted-foreground">No investigations in history yet.</p>
+          <p className="text-muted-foreground">{t("noInvestigations")}</p>
         </div>
       ) : (
         <div className="rounded-lg border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Order Client</TableHead>
-                <TableHead>Created By (Sales)</TableHead>
-                <TableHead className="text-right">Items</TableHead>
-                <TableHead>PR Status</TableHead>
-                <TableHead>Investigation Done At</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead>{tList("orderClient")}</TableHead>
+                <TableHead>{tList("createdBySales")}</TableHead>
+                <TableHead className="text-right">{tList("items")}</TableHead>
+                <TableHead>{t("prStatus")}</TableHead>
+                <TableHead>{t("investigationDoneAt")}</TableHead>
+                <TableHead className="text-right">{tList("actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -117,7 +120,7 @@ export default async function PurchaseRequestsHistoryPage() {
                         href={`/dashboard/market-investigation/${pr.id}?from=history`}
                         className="text-sm font-medium text-indigo-600 hover:underline"
                       >
-                        View
+                        {tList("view")}
                       </Link>
                     </TableCell>
                   </TableRow>

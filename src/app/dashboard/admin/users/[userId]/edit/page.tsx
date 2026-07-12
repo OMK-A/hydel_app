@@ -2,6 +2,7 @@
 // and optionally password (blank = keep current).
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
 import { UserForm } from "../../UserForm";
@@ -12,6 +13,8 @@ type PageProps = {
 
 export default async function EditUserPage({ params }: PageProps) {
   await requireRole(["ADMIN"]);
+  const t = await getTranslations("usersList");
+  const tCommon = await getTranslations("common");
   const { userId } = await params;
 
   const user = await prisma.user.findUnique({
@@ -27,12 +30,11 @@ export default async function EditUserPage({ params }: PageProps) {
           href="/dashboard/admin/users"
           className="text-sm text-muted-foreground hover:underline"
         >
-          ← Back to User Management
+          {tCommon("backTo", { destination: t("title") })}
         </Link>
-        <h1 className="text-2xl font-bold text-foreground">Edit User</h1>
+        <h1 className="text-2xl font-bold text-foreground">{t("editUserTitle")}</h1>
         <p className="text-sm text-muted-foreground">
-          Update name, email, role, or password. Leave the password field
-          blank to keep the current password.
+          {t("editUserDescription")}
         </p>
       </div>
 

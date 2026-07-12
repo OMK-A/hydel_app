@@ -8,6 +8,7 @@ import type {
   SupplierStatut,
   SupplierTypeKind,
 } from "@prisma/client";
+import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
 import { Badge } from "@/components/ui/badge";
@@ -76,6 +77,11 @@ type PageProps = {
 
 export default async function SuppliersListPage({ searchParams }: PageProps) {
   await requireRole(["PURCHASING_TEAM", "ADMIN"]);
+  const t = await getTranslations("suppliersList");
+  const tNav = await getTranslations("nav");
+  const tCommon = await getTranslations("common");
+  const tOrders = await getTranslations("orders");
+  const tList = await getTranslations("listCommon");
   const sp = await searchParams;
 
   const ALL_SUBCATEGORIES = Array.from(
@@ -146,12 +152,12 @@ export default async function SuppliersListPage({ searchParams }: PageProps) {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-foreground">Suppliers</h1>
+        <h1 className="text-2xl font-bold text-foreground">{tNav("suppliers")}</h1>
         <Link
           href="/dashboard/suppliers/new"
           className={buttonVariants()}
         >
-          + New Supplier
+          {t("newSupplier")}
         </Link>
       </div>
 
@@ -172,15 +178,15 @@ export default async function SuppliersListPage({ searchParams }: PageProps) {
         <div className="rounded-lg border border-dashed bg-card p-12 text-center">
           <p className="text-muted-foreground">
             {hasFilters
-              ? "No suppliers match the selected filters."
-              : "No suppliers yet."}
+              ? t("noMatchFilters")
+              : t("noSuppliersYet")}
           </p>
           {!hasFilters && (
             <Link
               href="/dashboard/suppliers/new"
               className={buttonVariants({ className: "mt-4" })}
             >
-              + New Supplier
+              {t("newSupplier")}
             </Link>
           )}
         </div>
@@ -189,13 +195,13 @@ export default async function SuppliersListPage({ searchParams }: PageProps) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Wilaya</TableHead>
-                <TableHead>Types</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Scores (P / A / C)</TableHead>
-                <TableHead>Worked?</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead>{tOrders("name")}</TableHead>
+                <TableHead>{t("wilaya")}</TableHead>
+                <TableHead>{t("types")}</TableHead>
+                <TableHead>{tList("status")}</TableHead>
+                <TableHead className="text-right">{t("scoresPAC")}</TableHead>
+                <TableHead>{t("worked")}</TableHead>
+                <TableHead className="text-right">{tList("actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -254,14 +260,14 @@ export default async function SuppliersListPage({ searchParams }: PageProps) {
                         variant="secondary"
                         className="bg-emerald-100 text-emerald-800"
                       >
-                        Yes
+                        {t("yes")}
                       </Badge>
                     ) : (
                       <Badge
                         variant="secondary"
                         className="bg-slate-200 text-slate-700"
                       >
-                        No
+                        {t("no")}
                       </Badge>
                     )}
                   </TableCell>
@@ -271,7 +277,7 @@ export default async function SuppliersListPage({ searchParams }: PageProps) {
                         href={`/dashboard/suppliers/${s.id}/edit`}
                         className="text-sm font-medium text-indigo-600 hover:underline"
                       >
-                        Edit
+                        {tCommon("edit")}
                       </Link>
                       <DeleteSupplierButton
                         supplierId={s.id}

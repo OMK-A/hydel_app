@@ -7,6 +7,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import type { NotificationType, Role } from "@prisma/client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -49,41 +50,52 @@ type Props = {
 type BadgeStyle = {
   variant: "default" | "secondary" | "destructive" | "outline";
   className: string;
-  label: string;
 };
 
+// Style only — no label. Display text translated at the call site via
+// typeLabelKey() below.
 function typeBadgeStyle(type: NotificationType): BadgeStyle {
   switch (type) {
     case "MISSING_ITEMS":
       return {
         variant: "secondary",
         className: "bg-amber-100 text-amber-800",
-        label: "Investigation Required",
       };
     case "STOCK_CONFIRMED":
       return {
         variant: "secondary",
         className: "bg-emerald-100 text-emerald-800",
-        label: "Stock confirmed",
       };
     case "NEW_ASSIGNMENT":
       return {
         variant: "secondary",
         className: "bg-blue-100 text-blue-800",
-        label: "New assignment",
       };
     case "GENERIC":
       return {
         variant: "secondary",
         className: "bg-slate-200 text-slate-700",
-        label: "Notification",
       };
     case "NEW_PROCUREMENT_ORDER":
       return {
         variant: "secondary",
         className: "bg-violet-100 text-violet-800",
-        label: "Procurement order",
       };
+  }
+}
+
+function typeLabelKey(type: NotificationType): string {
+  switch (type) {
+    case "MISSING_ITEMS":
+      return "typeMissingItems";
+    case "STOCK_CONFIRMED":
+      return "typeStockConfirmed";
+    case "NEW_ASSIGNMENT":
+      return "typeNewAssignment";
+    case "GENERIC":
+      return "typeGeneric";
+    case "NEW_PROCUREMENT_ORDER":
+      return "typeNewProcurementOrder";
   }
 }
 
@@ -106,6 +118,8 @@ export function NotificationsClient({
   selectedRecipientId,
 }: Props) {
   const router = useRouter();
+  const t = useTranslations("notificationsPage");
+  const tList = useTranslations("listCommon");
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   // Per-card spinner state — keyed by notification id; "ALL" is reserved
@@ -138,7 +152,7 @@ export function NotificationsClient({
         method: "POST",
       });
       if (!res.ok) {
-        let message = "Failed.";
+        let message = t("failed");
         try {
           const data = (await res.json()) as { error?: string };
           if (data.error) message = data.error;
@@ -153,7 +167,7 @@ export function NotificationsClient({
       startTransition(() => router.refresh());
     } catch (err) {
       console.error("Mark notification read failed:", err);
-      setError("Network error.");
+      setError(t("networkError"));
       setBusyId(null);
     }
   }
@@ -166,7 +180,7 @@ export function NotificationsClient({
         method: "POST",
       });
       if (!res.ok) {
-        let message = "Failed.";
+        let message = t("failed");
         try {
           const data = (await res.json()) as { error?: string };
           if (data.error) message = data.error;
@@ -181,7 +195,7 @@ export function NotificationsClient({
       startTransition(() => router.refresh());
     } catch (err) {
       console.error("Mark all read failed:", err);
-      setError("Network error.");
+      setError(t("networkError"));
       setBusyId(null);
     }
   }
@@ -192,7 +206,7 @@ export function NotificationsClient({
         htmlFor="recipient-filter"
         className="text-sm text-muted-foreground"
       >
-        Filter by recipient:
+        {t("filterByRecipient")}
       </label>
       <select
         id="recipient-filter"
@@ -200,7 +214,7 @@ export function NotificationsClient({
         onChange={(e) => handleRecipientFilterChange(e.target.value)}
         className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        <option value="">All users</option>
+        <option value="">{t("allUsers")}</option>
         {users.map((u) => (
           <option key={u.id} value={u.id}>
             {u.name} ({u.email}) — {u.role}
@@ -215,7 +229,7 @@ export function NotificationsClient({
       <div className="space-y-6">
         {filterControl}
         <div className="rounded-lg border border-dashed bg-card p-12 text-center">
-          <p className="text-muted-foreground">No notifications.</p>
+          <p className="text-muted-foreground">{t("noNotifications")}</p>
         </div>
       </div>
     );
@@ -233,7 +247,7 @@ export function NotificationsClient({
               onClick={markAll}
               disabled={busyId !== null || pending}
             >
-              {busyId === "ALL" ? "Marking…" : "Mark all as read"}
+              {busyId === "ALL" ? t("marking") : t("markAllAsRead")}
             </Button>
           )}
         </div>
@@ -248,7 +262,7 @@ export function NotificationsClient({
       {unread.length > 0 && (
         <section className="space-y-3">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            Unread ({unread.length})
+            {t("unreadSection", { count: unread.length })}
           </h2>
           <div className="space-y-2">
             {unread.map((n) => (
@@ -269,7 +283,7 @@ export function NotificationsClient({
       {read.length > 0 && (
         <section className="space-y-3">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            Read
+            {t("readSection")}
           </h2>
           <div className="space-y-2">
             {read.map((n) => (
@@ -305,6 +319,8 @@ function NotificationCard({
   canMarkAsRead: boolean;
   showRecipient: boolean;
 }) {
+  const t = useTranslations("notificationsPage");
+  const tList = useTranslations("listCommon");
   const style = typeBadgeStyle(n.type);
   return (
     <div
@@ -316,7 +332,7 @@ function NotificationCard({
     >
       {showRecipient && n.recipient && (
         <p className="mb-1 text-xs text-muted-foreground">
-          To: <span className="font-medium">{n.recipient.name}</span>{" "}
+          {t("toPrefix")} <span className="font-medium">{n.recipient.name}</span>{" "}
           ({n.recipient.email}) —{" "}
           <span className="uppercase">{n.recipient.role}</span>
         </p>
@@ -324,7 +340,7 @@ function NotificationCard({
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant={style.variant} className={style.className}>
-            {style.label}
+            {t(typeLabelKey(n.type))}
           </Badge>
           <span className="text-xs text-muted-foreground">
             {formatDateTime(n.createdAt)}
@@ -336,7 +352,7 @@ function NotificationCard({
               href={withFromNotifications(n.linkUrl)}
               className="text-sm font-medium text-indigo-600 hover:underline"
             >
-              View
+              {tList("view")}
             </Link>
           )}
           {canMarkAsRead && !n.isRead && (
@@ -346,7 +362,7 @@ function NotificationCard({
               onClick={onMarkRead}
               disabled={disabled}
             >
-              {busy ? "…" : "Mark as read"}
+              {busy ? "…" : t("markAsRead")}
             </Button>
           )}
         </div>

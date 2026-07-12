@@ -7,6 +7,7 @@
 // query without N round-trips.
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
+import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
 import { Badge } from "@/components/ui/badge";
@@ -71,6 +72,7 @@ export default async function SupplierProductsCatalogPage({
   searchParams,
 }: PageProps) {
   await requireRole(["PURCHASING_TEAM", "ADMIN"]);
+  const t = await getTranslations("catalog");
   const sp = await searchParams;
 
   const productCode = sp.productCode?.trim() ?? "";
@@ -178,11 +180,9 @@ export default async function SupplierProductsCatalogPage({
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <h1 className="text-2xl font-bold text-foreground">Product Catalog</h1>
+        <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">
-          Browse all products across all suppliers. Pick a product code to
-          see suppliers ranked for that product, or filter by category,
-          sub-category, or supplier.
+          {t("description")}
         </p>
       </div>
 
@@ -190,7 +190,7 @@ export default async function SupplierProductsCatalogPage({
           while preserving the other filter params. Lives outside the
           GET form below because it navigates on its own. */}
       <div className="rounded-lg border bg-card p-3">
-        <p className="mb-2 text-xs text-muted-foreground">Pick a product</p>
+        <p className="mb-2 text-xs text-muted-foreground">{t("pickAProduct")}</p>
         <CatalogProductPicker
           initialProductCode={productCode || undefined}
         />
@@ -206,12 +206,13 @@ export default async function SupplierProductsCatalogPage({
       />
 
       <p className="text-sm text-muted-foreground">
-        Showing <b>{rows.length}</b> product{rows.length === 1 ? "" : "s"} from{" "}
-        <b>{distinctSupplierCount}</b> supplier
-        {distinctSupplierCount === 1 ? "" : "s"}.
+        {t("showingPrefix")} <b>{rows.length}</b>{" "}
+        {t("productWord", { count: rows.length })} {t("fromWord")}{" "}
+        <b>{distinctSupplierCount}</b>{" "}
+        {t("supplierWord", { count: distinctSupplierCount })}.
         {rows.length === 500 && (
           <span className="ml-1 text-amber-700">
-            (capped at 500 — narrow your filters to see more)
+            {t("cappedAt500")}
           </span>
         )}
       </p>
@@ -220,8 +221,8 @@ export default async function SupplierProductsCatalogPage({
         <div className="rounded-lg border border-dashed bg-card p-12 text-center">
           <p className="text-muted-foreground">
             {productCode
-              ? `No suppliers offer product code ${productCode}.`
-              : "No products match these filters. Try clearing them."}
+              ? t("noSuppliersForCode", { productCode })
+              : t("noProductsMatchFilters")}
           </p>
         </div>
       ) : (
@@ -229,15 +230,15 @@ export default async function SupplierProductsCatalogPage({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Product code</TableHead>
-                <TableHead>Product name</TableHead>
-                <TableHead>Supplier</TableHead>
-                <TableHead>Wilaya</TableHead>
-                <TableHead>Worked?</TableHead>
-                <TableHead className="text-right">Unit price</TableHead>
-                <TableHead className="text-right">Price date</TableHead>
-                <TableHead className="text-right">Score</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead>{t("productCode")}</TableHead>
+                <TableHead>{t("productName")}</TableHead>
+                <TableHead>{t("supplier")}</TableHead>
+                <TableHead>{t("wilaya")}</TableHead>
+                <TableHead>{t("worked")}</TableHead>
+                <TableHead className="text-right">{t("unitPrice")}</TableHead>
+                <TableHead className="text-right">{t("priceDate")}</TableHead>
+                <TableHead className="text-right">{t("score")}</TableHead>
+                <TableHead className="text-right">{t("actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -259,14 +260,14 @@ export default async function SupplierProductsCatalogPage({
                         variant="secondary"
                         className="bg-emerald-100 text-emerald-800"
                       >
-                        Yes
+                        {t("yes")}
                       </Badge>
                     ) : (
                       <Badge
                         variant="secondary"
                         className="bg-slate-200 text-slate-700"
                       >
-                        No
+                        {t("no")}
                       </Badge>
                     )}
                   </TableCell>
@@ -286,7 +287,7 @@ export default async function SupplierProductsCatalogPage({
                       rel="noopener noreferrer"
                       className="text-sm font-medium text-indigo-600 hover:underline"
                     >
-                      Open supplier
+                      {t("openSupplier")}
                     </Link>
                   </TableCell>
                 </TableRow>

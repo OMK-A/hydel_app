@@ -3,6 +3,7 @@
 // short-term reference. Cascade-closed ones (CONFIRMED_BY_SALES /
 // DISMISSED_BY_SALES) live on the History page instead.
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
 import { prStatusBadgeVariant } from "@/lib/order-status";
@@ -19,6 +20,8 @@ import {
 
 export default async function PurchaseRequestsListPage() {
   await requireRole(["PURCHASING_TEAM", "ADMIN"]);
+  const t = await getTranslations("investigationList");
+  const tList = await getTranslations("listCommon");
 
   // Working board: PENDING / IN_PROGRESS still need work; RESOLVED stays
   // visible (read-only) until the parent order closes — Purchasing wants
@@ -63,26 +66,24 @@ export default async function PurchaseRequestsListPage() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-foreground">
-            Market Investigation
+            {t("title")}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Open investigations (top), plus recently submitted investigations
-            (read-only).
+            {t("description")}
           </p>
         </div>
         <Link
           href="/dashboard/market-investigation/history"
           className={buttonVariants({ variant: "outline", size: "sm" })}
         >
-          Voir l&apos;historique →
+          {tList("viewHistoryArrow")}
         </Link>
       </div>
 
       {sortedPRs.length === 0 ? (
         <div className="rounded-lg border border-dashed bg-card p-12 text-center">
           <p className="text-muted-foreground">
-            No investigations on the board. New ones appear here when Sales
-            pushes items.
+            {t("noInvestigations")}
           </p>
         </div>
       ) : (
@@ -90,12 +91,12 @@ export default async function PurchaseRequestsListPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Order Client</TableHead>
-                <TableHead>Created By (Sales)</TableHead>
-                <TableHead className="text-right">Items</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Created At</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead>{tList("orderClient")}</TableHead>
+                <TableHead>{tList("createdBySales")}</TableHead>
+                <TableHead className="text-right">{tList("items")}</TableHead>
+                <TableHead>{tList("status")}</TableHead>
+                <TableHead>{tList("createdAt")}</TableHead>
+                <TableHead className="text-right">{tList("actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -128,7 +129,7 @@ export default async function PurchaseRequestsListPage() {
                         href={`/dashboard/market-investigation/${pr.id}`}
                         className="text-sm font-medium text-indigo-600 hover:underline"
                       >
-                        View
+                        {tList("view")}
                       </Link>
                     </TableCell>
                   </TableRow>

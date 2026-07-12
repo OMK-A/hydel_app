@@ -12,6 +12,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import type { SupplierStatut, SupplierTypeKind } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -108,6 +109,8 @@ const defaults: SupplierFormValues = {
 
 export function SupplierForm(props: Props) {
   const router = useRouter();
+  const t = useTranslations("supplierForm");
+  const tCommon = useTranslations("common");
   const [values, setValues] = useState<SupplierFormValues>(
     props.initialValues ?? defaults
   );
@@ -221,7 +224,7 @@ export function SupplierForm(props: Props) {
 
     const name = values.name.trim();
     if (!name) {
-      setError("Name is required.");
+      setError(t("nameRequired"));
       return;
     }
 
@@ -232,7 +235,7 @@ export function SupplierForm(props: Props) {
     ].map((s) => Number(s));
     for (const s of scores) {
       if (!Number.isFinite(s) || s < 0 || s > 5) {
-        setError("Scores must be numbers between 0 and 5.");
+        setError(t("scoresInvalid"));
         return;
       }
     }
@@ -297,7 +300,7 @@ export function SupplierForm(props: Props) {
         return;
       }
 
-      let message = "Save failed.";
+      let message = t("saveFailed");
       try {
         const data = (await res.json()) as { error?: string };
         if (data.error) message = data.error;
@@ -308,7 +311,7 @@ export function SupplierForm(props: Props) {
       setSubmitting(false);
     } catch (err) {
       console.error("SupplierForm submit failed:", err);
-      setError("Network error.");
+      setError(t("networkError"));
       setSubmitting(false);
     }
   }
@@ -318,12 +321,12 @@ export function SupplierForm(props: Props) {
       {/* ── Identity & scoring ───────────────────────────────────── */}
       <Card>
         <CardHeader>
-          <CardTitle>Identity & scoring</CardTitle>
+          <CardTitle>{t("identity.title")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2 md:col-span-2">
-              <Label htmlFor="name">Name *</Label>
+              <Label htmlFor="name">{t("identity.name")}</Label>
               <Input
                 id="name"
                 value={values.name}
@@ -332,7 +335,7 @@ export function SupplierForm(props: Props) {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="contactEmail">Contact email</Label>
+              <Label htmlFor="contactEmail">{t("identity.contactEmail")}</Label>
               <Input
                 id="contactEmail"
                 type="email"
@@ -341,7 +344,7 @@ export function SupplierForm(props: Props) {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="contactPhone">Contact phone</Label>
+              <Label htmlFor="contactPhone">{t("identity.contactPhone")}</Label>
               <Input
                 id="contactPhone"
                 value={values.contactPhone}
@@ -350,13 +353,12 @@ export function SupplierForm(props: Props) {
             </div>
           </div>
           <p className="text-sm text-muted-foreground">
-            Each score is on a 0–5 scale (0.1 step). Defaults are 2.5
-            (neutral).
+            {t("identity.scoreHelperText")}
           </p>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div className="space-y-2">
               <Label htmlFor="paymentFlexibilityScore">
-                Payment flexibility (w₁ = 0.40)
+                {t("identity.paymentFlexibility")}
               </Label>
               <Input
                 id="paymentFlexibilityScore"
@@ -373,7 +375,7 @@ export function SupplierForm(props: Props) {
             </div>
             <div className="space-y-2">
               <Label htmlFor="availabilityScore">
-                Product availability (w₂ = 0.30)
+                {t("identity.availability")}
               </Label>
               <Input
                 id="availabilityScore"
@@ -388,7 +390,7 @@ export function SupplierForm(props: Props) {
             </div>
             <div className="space-y-2">
               <Label htmlFor="customerServiceScore">
-                Customer service (w₄ = 0.10)
+                {t("identity.customerService")}
               </Label>
               <Input
                 id="customerServiceScore"
@@ -410,18 +412,18 @@ export function SupplierForm(props: Props) {
       {/* ── Location ─────────────────────────────────────────────── */}
       <Card>
         <CardHeader>
-          <CardTitle>Location</CardTitle>
+          <CardTitle>{t("location.title")}</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="wilaya">Wilaya</Label>
+            <Label htmlFor="wilaya">{t("location.wilaya")}</Label>
             <select
               id="wilaya"
               value={values.wilaya}
               onChange={(e) => update("wilaya", e.target.value)}
               className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             >
-              <option value="">— Select wilaya —</option>
+              <option value="">{t("location.selectWilayaPlaceholder")}</option>
               {WILAYAS.map((w) => (
                 <option key={w} value={w}>
                   {w}
@@ -430,7 +432,7 @@ export function SupplierForm(props: Props) {
             </select>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="responsable">Contact person</Label>
+            <Label htmlFor="responsable">{t("location.contactPerson")}</Label>
             <Input
               id="responsable"
               value={values.responsable}
@@ -438,7 +440,7 @@ export function SupplierForm(props: Props) {
             />
           </div>
           <div className="space-y-2 md:col-span-2">
-            <Label htmlFor="address">Address</Label>
+            <Label htmlFor="address">{t("location.address")}</Label>
             <Textarea
               id="address"
               rows={2}
@@ -452,7 +454,7 @@ export function SupplierForm(props: Props) {
       {/* ── Types ──────────────────────────────────────────────── */}
       <Card>
         <CardHeader>
-          <CardTitle>Supplier types</CardTitle>
+          <CardTitle>{t("types.title")}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex flex-wrap gap-4">
@@ -478,12 +480,12 @@ export function SupplierForm(props: Props) {
       {/* ── Extended contact info ────────────────────────────────── */}
       <Card>
         <CardHeader>
-          <CardTitle>Extended contact info</CardTitle>
+          <CardTitle>{t("contact.title")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="fax">Fax</Label>
+              <Label htmlFor="fax">{t("contact.fax")}</Label>
               <Input
                 id="fax"
                 value={values.fax}
@@ -491,7 +493,7 @@ export function SupplierForm(props: Props) {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="website">Website</Label>
+              <Label htmlFor="website">{t("contact.website")}</Label>
               <Input
                 id="website"
                 value={values.website}
@@ -500,7 +502,7 @@ export function SupplierForm(props: Props) {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="facebook">Facebook</Label>
+              <Label htmlFor="facebook">{t("contact.facebook")}</Label>
               <Input
                 id="facebook"
                 value={values.facebook}
@@ -508,7 +510,7 @@ export function SupplierForm(props: Props) {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="ouedkniss">Ouedkniss</Label>
+              <Label htmlFor="ouedkniss">{t("contact.ouedkniss")}</Label>
               <Input
                 id="ouedkniss"
                 value={values.ouedkniss}
@@ -518,11 +520,11 @@ export function SupplierForm(props: Props) {
           </div>
 
           <div className="space-y-2">
-            <Label>Additional phones</Label>
+            <Label>{t("contact.additionalPhones")}</Label>
             <div className="space-y-2">
               {values.phones.length === 0 && (
                 <p className="text-xs text-muted-foreground">
-                  No additional phones. Use the button below to add one.
+                  {t("contact.noAdditionalPhones")}
                 </p>
               )}
               {values.phones.map((p, idx) => (
@@ -531,17 +533,17 @@ export function SupplierForm(props: Props) {
                   className="grid grid-cols-12 gap-2 rounded-md border bg-muted p-2"
                 >
                   <div className="col-span-4">
-                    <Label className="text-xs">Label</Label>
+                    <Label className="text-xs">{t("contact.phoneLabel")}</Label>
                     <Input
                       value={p.label}
                       onChange={(e) =>
                         updatePhone(idx, { label: e.target.value })
                       }
-                      placeholder="Mob-1, Landline…"
+                      placeholder={t("contact.phoneLabelPlaceholder")}
                     />
                   </div>
                   <div className="col-span-7">
-                    <Label className="text-xs">Number</Label>
+                    <Label className="text-xs">{t("contact.phoneNumber")}</Label>
                     <Input
                       value={p.number}
                       onChange={(e) =>
@@ -555,7 +557,7 @@ export function SupplierForm(props: Props) {
                       variant="ghost"
                       size="icon-sm"
                       onClick={() => removePhone(idx)}
-                      aria-label="Remove phone"
+                      aria-label={t("contact.removePhoneAriaLabel")}
                     >
                       <Trash2Icon className="h-4 w-4" />
                     </Button>
@@ -570,7 +572,7 @@ export function SupplierForm(props: Props) {
               onClick={addPhone}
             >
               <PlusIcon className="mr-1 h-4 w-4" />
-              Add phone
+              {t("contact.addPhone")}
             </Button>
           </div>
         </CardContent>
@@ -579,12 +581,12 @@ export function SupplierForm(props: Props) {
       {/* ── Commercial tracking ──────────────────────────────────── */}
       <Card>
         <CardHeader>
-          <CardTitle>Commercial tracking</CardTitle>
+          <CardTitle>{t("commercial.title")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="dateAppel">Date of call</Label>
+              <Label htmlFor="dateAppel">{t("commercial.dateOfCall")}</Label>
               <Input
                 id="dateAppel"
                 type="date"
@@ -593,7 +595,7 @@ export function SupplierForm(props: Props) {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="dateMission">Date of meeting</Label>
+              <Label htmlFor="dateMission">{t("commercial.dateOfMeeting")}</Label>
               <Input
                 id="dateMission"
                 type="date"
@@ -604,7 +606,7 @@ export function SupplierForm(props: Props) {
           </div>
 
           <div className="space-y-2">
-            <Label>Status flags</Label>
+            <Label>{t("commercial.statusFlags")}</Label>
             <div className="flex flex-wrap gap-4">
               {SUPPLIER_STATUT_OPTIONS.map((opt) => {
                 const checked = values.statuts.includes(opt.value);
@@ -627,7 +629,7 @@ export function SupplierForm(props: Props) {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="lastComment">Last comment</Label>
+            <Label htmlFor="lastComment">{t("commercial.lastComment")}</Label>
             <Textarea
               id="lastComment"
               rows={3}
@@ -636,7 +638,7 @@ export function SupplierForm(props: Props) {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="commentHistory">Comment history</Label>
+            <Label htmlFor="commentHistory">{t("commercial.commentHistory")}</Label>
             <Textarea
               id="commentHistory"
               rows={6}
@@ -653,10 +655,9 @@ export function SupplierForm(props: Props) {
               }
             />
             <span>
-              Worked with before
+              {t("commercial.workedWithBefore")}
               <p className="text-xs text-muted-foreground">
-                If unchecked, scoring fields default to 2.5 — neutral
-                baseline for never-worked-with suppliers.
+                {t("commercial.workedWithBeforeHelper")}
               </p>
             </span>
           </label>
@@ -666,12 +667,11 @@ export function SupplierForm(props: Props) {
       {/* ── Brand coverage ──────────────────────────────────────── */}
       <Card>
         <CardHeader>
-          <CardTitle>Brand coverage</CardTitle>
+          <CardTitle>{t("brand.title")}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="mb-3 text-sm text-muted-foreground">
-            For each family, list brand names you carry (comma-separated).
-            Leave empty to skip the family.
+            {t("brand.helperText")}
           </p>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {SUPPLIER_BRAND_FAMILIES.map((family) => (
@@ -691,7 +691,7 @@ export function SupplierForm(props: Props) {
                       },
                     }))
                   }
-                  placeholder="GRUNDFOS, WILO…"
+                  placeholder={t("brand.placeholderExample")}
                 />
               </div>
             ))}
@@ -702,17 +702,16 @@ export function SupplierForm(props: Props) {
       {/* ── Category coverage ───────────────────────────────────── */}
       <Card>
         <CardHeader>
-          <CardTitle>Category coverage</CardTitle>
+          <CardTitle>{t("category.title")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            Pick a category, then a sub-category, then add. Each sub-category
-            can only appear once per supplier.
+            {t("category.helperText")}
           </p>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
             <div className="space-y-1 md:col-span-5">
               <Label htmlFor="picker-cat" className="text-xs">
-                Category
+                {t("category.categoryLabel")}
               </Label>
               <select
                 id="picker-cat"
@@ -723,7 +722,7 @@ export function SupplierForm(props: Props) {
                 }}
                 className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
               >
-                <option value="">— Select category —</option>
+                <option value="">{t("category.selectCategoryPlaceholder")}</option>
                 {PRODUCT_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
                     {c}
@@ -733,7 +732,7 @@ export function SupplierForm(props: Props) {
             </div>
             <div className="space-y-1 md:col-span-5">
               <Label htmlFor="picker-sub" className="text-xs">
-                Sub-category
+                {t("category.subCategoryLabel")}
               </Label>
               <select
                 id="picker-sub"
@@ -742,7 +741,7 @@ export function SupplierForm(props: Props) {
                 disabled={!pickerCategory}
                 className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
               >
-                <option value="">— Select sub-category —</option>
+                <option value="">{t("category.selectSubCategoryPlaceholder")}</option>
                 {subCatOptions.map((sc) => (
                   <option key={sc} value={sc}>
                     {sc}
@@ -759,13 +758,13 @@ export function SupplierForm(props: Props) {
                 disabled={!pickerCategory || !pickerSubCategory}
               >
                 <PlusIcon className="mr-1 h-4 w-4" />
-                Add coverage
+                {t("category.addCoverage")}
               </Button>
             </div>
           </div>
 
           {groupedCoverage.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No coverage added yet.</p>
+            <p className="text-sm text-muted-foreground">{t("category.noCoverageYet")}</p>
           ) : (
             <div className="space-y-2">
               {groupedCoverage.map(([category, subs]) => (
@@ -787,7 +786,10 @@ export function SupplierForm(props: Props) {
                         <button
                           type="button"
                           onClick={() => removeCategoryCoverage(category, sc)}
-                          aria-label={`Remove ${category} / ${sc}`}
+                          aria-label={t("category.removeCoverageAriaLabel", {
+                            category,
+                            subCategory: sc,
+                          })}
                           className="ml-1 text-muted-foreground hover:text-red-600"
                         >
                           ×
@@ -815,14 +817,14 @@ export function SupplierForm(props: Props) {
           onClick={() => router.push("/dashboard/suppliers")}
           disabled={submitting}
         >
-          Cancel
+          {tCommon("cancel")}
         </Button>
         <Button type="submit" disabled={submitting}>
           {submitting
-            ? "Saving…"
+            ? t("saving")
             : props.mode === "edit"
-              ? "Save changes"
-              : "Create supplier"}
+              ? t("saveChanges")
+              : t("createSupplier")}
         </Button>
       </div>
     </form>

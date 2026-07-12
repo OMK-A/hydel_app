@@ -1,5 +1,6 @@
 // /dashboard/purchase-requests/history — completed POs. Read-only.
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,6 +17,9 @@ import { formatDateISO } from "@/lib/format";
 
 export default async function PurchaseRequestsHistoryPage() {
   await requireRole(["PURCHASING_TEAM", "ADMIN"]);
+  const t = await getTranslations("prHistory");
+  const tOrders = await getTranslations("orders");
+  const tList = await getTranslations("listCommon");
 
   const orders = await prisma.procurementOrder.findMany({
     where: { isCompleted: true },
@@ -38,38 +42,38 @@ export default async function PurchaseRequestsHistoryPage() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold text-foreground">
-            Purchase Request History
+            {t("title")}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Completed procurement requests.
+            {t("description")}
           </p>
         </div>
         <Link
           href="/dashboard/purchase-requests"
           className={buttonVariants({ variant: "outline", size: "sm" })}
         >
-          ← Back to Active
+          {t("backToActive")}
         </Link>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Completed</CardTitle>
+          <CardTitle>{t("completed")}</CardTitle>
         </CardHeader>
         <CardContent>
           {orders.length === 0 ? (
             <p className="py-8 text-center text-muted-foreground">
-              No completed purchase requests yet.
+              {t("noCompletedRequests")}
             </p>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Client</TableHead>
-                  <TableHead>Completed</TableHead>
-                  <TableHead>Completed by</TableHead>
-                  <TableHead className="text-center">Lines</TableHead>
-                  <TableHead className="text-right">Action</TableHead>
+                  <TableHead>{tOrders("client")}</TableHead>
+                  <TableHead>{t("completed")}</TableHead>
+                  <TableHead>{t("completedBy")}</TableHead>
+                  <TableHead className="text-center">{t("lines")}</TableHead>
+                  <TableHead className="text-right">{tList("action")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -91,7 +95,7 @@ export default async function PurchaseRequestsHistoryPage() {
                           size: "sm",
                         })}
                       >
-                        View
+                        {tList("view")}
                       </Link>
                     </TableCell>
                   </TableRow>

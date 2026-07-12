@@ -13,7 +13,8 @@ import { Button } from "@/components/ui/button";
 import type { Role } from "@prisma/client";
 import { LOCALE_COOKIE, type Locale } from "@/i18n/locales";
 
-function ThemeToggle() {
+export function ThemeToggle() {
+  const t = useTranslations("a11y");
   const { resolvedTheme, setTheme } = useTheme();
   const isDark = resolvedTheme === "dark";
 
@@ -21,7 +22,7 @@ function ThemeToggle() {
     <Button
       variant="outline"
       size="sm"
-      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      aria-label={isDark ? t("switchToLightMode") : t("switchToDarkMode")}
       onClick={() => setTheme(isDark ? "light" : "dark")}
     >
       {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
@@ -29,7 +30,8 @@ function ThemeToggle() {
   );
 }
 
-function LanguageToggle() {
+export function LanguageToggle() {
+  const t = useTranslations("a11y");
   const router = useRouter();
   const locale = useLocale() as Locale;
   const nextLocale: Locale = locale === "en" ? "fr" : "en";
@@ -43,10 +45,10 @@ function LanguageToggle() {
     <Button
       variant="outline"
       size="sm"
-      aria-label={`Switch to ${nextLocale === "en" ? "English" : "French"}`}
+      aria-label={nextLocale === "en" ? t("switchToEnglish") : t("switchToFrench")}
       onClick={switchLocale}
     >
-      {locale.toUpperCase()}
+      {nextLocale.toUpperCase()}
     </Button>
   );
 }

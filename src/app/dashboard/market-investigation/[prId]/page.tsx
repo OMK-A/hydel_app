@@ -5,6 +5,7 @@
 // TERMINAL_STATUSES guard. Back-link is context-aware via ?from=.
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
 import { prStatusBadgeVariant } from "@/lib/order-status";
@@ -36,18 +37,23 @@ export default async function PurchaseRequestDetailPage({
   await requireRole(["PURCHASING_TEAM", "ADMIN"]);
   const { prId } = await params;
   const { from } = await searchParams;
+  const tCommon = await getTranslations("common");
+  const tNav = await getTranslations("nav");
+  const tInvestigationHistory = await getTranslations("investigationHistory");
   const backHref =
     from === "history"
       ? "/dashboard/market-investigation/history"
       : from === "notifications"
         ? "/dashboard/notifications"
         : "/dashboard/market-investigation";
-  const backLabel =
-    from === "history"
-      ? "← Back to Investigation History"
-      : from === "notifications"
-        ? "← Back to Notifications"
-        : "← Back to Market Investigation";
+  const backLabel = tCommon("backTo", {
+    destination:
+      from === "history"
+        ? tInvestigationHistory("title")
+        : from === "notifications"
+          ? tNav("notifications")
+          : tNav("marketInvestigation"),
+  });
 
   const pr = await prisma.purchaseRequest.findUnique({
     where: { id: prId },

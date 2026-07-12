@@ -14,10 +14,11 @@
     "statusUnknown": "Unknown",
     "foundFound": "Found",
     "foundNotFound": "Not found",
-    "foundPartial": "Partial"
+    "foundPartial": "Partial",
+    "backTo": "← Back to {destination}"
   },
   "nav": {
-    "dashboard": "Dashboard",
+    "welcome": "Welcome",
     "orders": "Orders",
     "orderHistory": "Order History",
     "marketInvestigation": "Market Investigation",
@@ -214,6 +215,7 @@
     "scoreLabel": "score {value}"
   },
   "newOrder": {
+    "pageTitle": "New Client Order",
     "clientName": "Client name *",
     "clientEmailOptional": "Email (optional)",
     "clientPhone": "Phone *",
@@ -225,5 +227,365 @@
     "somethingWentWrong": "Something went wrong. Please try again.",
     "creating": "Creating...",
     "createOrder": "Create order"
+  },
+  "productCombobox": {
+    "selectProduct": "Select a product…",
+    "searchPlaceholder": "Search by code or name…",
+    "typeAtLeast2": "Type at least 2 characters.",
+    "searching": "Searching…",
+    "qtyInline": "qty: {n}",
+    "useAsNewProduct": "Use \"{trimmed}\" as new product",
+    "searchSupplierCatalogPlaceholder": "Search supplier catalog by code or name…",
+    "noSupplierProductsYet": "No supplier products yet.",
+    "useAsCode": "Use \"{trimmed}\" as code"
+  },
+  "supplierCombobox": {
+    "supplierSelected": "Supplier selected",
+    "searchSuppliers": "Search suppliers…",
+    "searchByNamePlaceholder": "Search by name…",
+    "clearSelection": "× Clear selection"
+  },
+  "supplierForm": {
+    "identity": {
+      "title": "Identity & scoring",
+      "name": "Name *",
+      "contactEmail": "Contact email",
+      "contactPhone": "Contact phone",
+      "scoreHelperText": "Each score is on a 0–5 scale (0.1 step). Defaults are 2.5 (neutral).",
+      "paymentFlexibility": "Payment flexibility (w₁ = 0.40)",
+      "availability": "Product availability (w₂ = 0.30)",
+      "customerService": "Customer service (w₄ = 0.10)"
+    },
+    "location": {
+      "title": "Location",
+      "wilaya": "Wilaya",
+      "selectWilayaPlaceholder": "— Select wilaya —",
+      "contactPerson": "Contact person",
+      "address": "Address"
+    },
+    "types": {
+      "title": "Supplier types"
+    },
+    "contact": {
+      "title": "Extended contact info",
+      "fax": "Fax",
+      "website": "Website",
+      "facebook": "Facebook",
+      "ouedkniss": "Ouedkniss",
+      "additionalPhones": "Additional phones",
+      "noAdditionalPhones": "No additional phones. Use the button below to add one.",
+      "phoneLabel": "Label",
+      "phoneLabelPlaceholder": "Mob-1, Landline…",
+      "phoneNumber": "Number",
+      "removePhoneAriaLabel": "Remove phone",
+      "addPhone": "Add phone"
+    },
+    "commercial": {
+      "title": "Commercial tracking",
+      "dateOfCall": "Date of call",
+      "dateOfMeeting": "Date of meeting",
+      "statusFlags": "Status flags",
+      "lastComment": "Last comment",
+      "commentHistory": "Comment history",
+      "workedWithBefore": "Worked with before",
+      "workedWithBeforeHelper": "If unchecked, scoring fields default to 2.5 — neutral baseline for never-worked-with suppliers."
+    },
+    "brand": {
+      "title": "Brand coverage",
+      "helperText": "For each family, list brand names you carry (comma-separated). Leave empty to skip the family.",
+      "placeholderExample": "GRUNDFOS, WILO…"
+    },
+    "category": {
+      "title": "Category coverage",
+      "helperText": "Pick a category, then a sub-category, then add. Each sub-category can only appear once per supplier.",
+      "categoryLabel": "Category",
+      "selectCategoryPlaceholder": "— Select category —",
+      "subCategoryLabel": "Sub-category",
+      "selectSubCategoryPlaceholder": "— Select sub-category —",
+      "addCoverage": "Add coverage",
+      "noCoverageYet": "No coverage added yet.",
+      "removeCoverageAriaLabel": "Remove {category} / {subCategory}"
+    },
+    "nameRequired": "Name is required.",
+    "scoresInvalid": "Scores must be numbers between 0 and 5.",
+    "saveFailed": "Save failed.",
+    "networkError": "Network error.",
+    "saving": "Saving…",
+    "saveChanges": "Save changes",
+    "createSupplier": "Create supplier"
+  },
+  "userForm": {
+    "roleSales": "Sales",
+    "rolePurchasing": "Purchasing",
+    "roleAdmin": "Admin",
+    "nameRequired": "Name is required.",
+    "emailRequired": "Email is required.",
+    "passwordMinLength": "Password must be at least 8 characters.",
+    "newPasswordMinLength": "New password must be at least 8 characters.",
+    "saveFailed": "Save failed.",
+    "networkError": "Network error.",
+    "name": "Name *",
+    "email": "Email *",
+    "role": "Role *",
+    "roleLockedHelper": "Roles cannot be changed after the account is created.",
+    "password": "Password *",
+    "passwordHelperCreate": "Minimum 8 characters. The user will use this to sign in.",
+    "newPassword": "New Password",
+    "newPasswordPlaceholder": "Leave blank to keep current password",
+    "passwordHelperEdit": "Minimum 8 characters if changing.",
+    "saving": "Saving…",
+    "saveChanges": "Save changes",
+    "createUser": "Create user"
+  },
+  "catalog": {
+    "title": "Product Catalog",
+    "description": "Browse all products across all suppliers. Pick a product code to see suppliers ranked for that product, or filter by category, sub-category, or supplier.",
+    "pickAProduct": "Pick a product",
+    "showingPrefix": "Showing",
+    "productWord": "{count, plural, one {product} other {products}}",
+    "fromWord": "from",
+    "supplierWord": "{count, plural, one {supplier} other {suppliers}}",
+    "cappedAt500": "(capped at 500 — narrow your filters to see more)",
+    "noSuppliersForCode": "No suppliers offer product code {productCode}.",
+    "noProductsMatchFilters": "No products match these filters. Try clearing them.",
+    "productCode": "Product code",
+    "productName": "Product name",
+    "supplier": "Supplier",
+    "wilaya": "Wilaya",
+    "worked": "Worked?",
+    "unitPrice": "Unit price",
+    "priceDate": "Price date",
+    "score": "Score",
+    "actions": "Actions",
+    "yes": "Yes",
+    "no": "No",
+    "openSupplier": "Open supplier",
+    "categoryLabel": "Category",
+    "allCategories": "All categories",
+    "subCategoryLabel": "Sub-category",
+    "allSubCategories": "All sub-categories",
+    "applyFilters": "Apply filters",
+    "clearFilters": "Clear filters",
+    "clearButton": "× Clear",
+    "currentlyViewing": "Currently viewing:"
+  },
+  "listCommon": {
+    "status": "Status",
+    "actions": "Actions",
+    "action": "Action",
+    "view": "View",
+    "viewHistoryArrow": "View History →",
+    "createdAt": "Created At",
+    "orderClient": "Order Client",
+    "createdBySales": "Created By (Sales)",
+    "items": "Items"
+  },
+  "ordersList": {
+    "title": "Client Orders",
+    "newOrder": "+ New Order",
+    "noOrdersYet": "No client orders yet.",
+    "created": "Created"
+  },
+  "orderHistory": {
+    "title": "Order History",
+    "description": "Confirmed and dismissed orders. Read-only.",
+    "noOrdersYet": "No closed orders yet.",
+    "workflowStatus": "Workflow Status",
+    "confirmationStatus": "Confirmation Status",
+    "confirmedAt": "Confirmed At"
+  },
+  "investigationList": {
+    "title": "Market Investigation",
+    "description": "Open investigations (top), plus recently submitted investigations (read-only).",
+    "noInvestigations": "No investigations on the board. New ones appear here when Sales pushes items."
+  },
+  "investigationHistory": {
+    "title": "Market Investigation History",
+    "description": "Investigations closed by Sales — confirmed or dismissed orders. Read-only.",
+    "noInvestigations": "No investigations in history yet.",
+    "prStatus": "PR Status",
+    "investigationDoneAt": "Investigation Done At"
+  },
+  "purchaseRequestsList": {
+    "title": "Purchase Requests",
+    "description": "Procurement execution queue — auto-generated from confirmed orders.",
+    "activeTitle": "Active Purchase Requests",
+    "noActiveRequests": "No active purchase requests. New requests are generated automatically when Sales confirms an order with a finalized sourcing decision.",
+    "orderConfirmed": "Order confirmed",
+    "lineItems": "Line items",
+    "suppliers": "Suppliers"
+  },
+  "prHistory": {
+    "title": "Purchase Request History",
+    "description": "Completed procurement requests.",
+    "backToActive": "← Back to Active",
+    "completed": "Completed",
+    "noCompletedRequests": "No completed purchase requests yet.",
+    "completedBy": "Completed by",
+    "lines": "Lines"
+  },
+  "suppliersList": {
+    "newSupplier": "+ New Supplier",
+    "noMatchFilters": "No suppliers match the selected filters.",
+    "noSuppliersYet": "No suppliers yet.",
+    "wilaya": "Wilaya",
+    "types": "Types",
+    "scoresPAC": "Scores (P / A / C)",
+    "worked": "Worked?",
+    "yes": "Yes",
+    "no": "No",
+    "filterTitle": "Filter Suppliers",
+    "supplierNameLabel": "Supplier Name",
+    "allWilayas": "All wilayas",
+    "typeLabel": "Type",
+    "allTypes": "All types",
+    "workedWithLabel": "Worked with",
+    "all": "All",
+    "statusLabel": "Status"
+  },
+  "login": {
+    "description": "Sign in to access the system",
+    "password": "Password",
+    "invalidCredentials": "Invalid email or password.",
+    "signingIn": "Signing in...",
+    "signIn": "Sign in",
+    "tagline": "Sales & Purchasing Coordination Platform",
+    "welcomeHeadline": "Welcome to HYDEL-CONNECT",
+    "welcomeSubline": "One place for Sales and Purchasing to work together — no more scattered calls and spreadsheets, just a clear, shared view of every order."
+  },
+  "usersList": {
+    "title": "User Management",
+    "description": "Create, edit, or deactivate Sales, Purchasing, and Admin accounts. Roles are set at creation and cannot be changed.",
+    "newUser": "+ New User",
+    "noUsersYet": "No users yet.",
+    "role": "Role",
+    "active": "Active",
+    "you": "(you)",
+    "deactivated": "Deactivated",
+    "newUserTitle": "New User",
+    "newUserDescription": "Set the role and an initial password. The user can sign in immediately with the credentials you set.",
+    "editUserTitle": "Edit User",
+    "editUserDescription": "Update name, email, role, or password. Leave the password field blank to keep the current password."
+  },
+  "notificationsPage": {
+    "unreadCount": "({count} unread)",
+    "subtitleAdminFiltered": "All notifications for the selected recipient (admin view).",
+    "subtitleAdminAll": "All notifications across users (admin view, 200 most recent).",
+    "subtitleOwn": "Your 100 most recent notifications.",
+    "typeMissingItems": "Investigation Required",
+    "typeStockConfirmed": "Stock confirmed",
+    "typeNewAssignment": "New assignment",
+    "typeGeneric": "Notification",
+    "typeNewProcurementOrder": "Procurement order",
+    "filterByRecipient": "Filter by recipient:",
+    "allUsers": "All users",
+    "noNotifications": "No notifications.",
+    "marking": "Marking…",
+    "markAllAsRead": "Mark all as read",
+    "unreadSection": "Unread ({count})",
+    "readSection": "Read",
+    "toPrefix": "To:",
+    "markAsRead": "Mark as read",
+    "failed": "Failed.",
+    "networkError": "Network error."
+  },
+  "welcomePage": {
+    "greeting": "Welcome, {name}",
+    "sections": {
+      "overview": "Overview",
+      "processFlow": "Process Flow"
+    },
+    "stats": {
+      "activeOrders": "Active orders",
+      "openRequests": "Open purchase requests",
+      "activeUsers": "Active users",
+      "suppliers": "Suppliers"
+    },
+    "sales": {
+      "intro": "Create client orders and coordinate with Purchasing to source what's missing from stock.",
+      "jobTitle": "Sales",
+      "steps": {
+        "createOrder": {
+          "title": "Create order",
+          "body": "Start a new client order with the customer's details and the products they need. As you add each line, it's checked against Djawahir's live stock the moment you save. You'll see straight away which items are on the shelf and which need sourcing."
+        },
+        "checkStock": {
+          "title": "Check stock",
+          "body": "Every line is classified as Available, Partial, Missing, or Unknown. Missing means we carry it but it's out; Unknown means the code isn't in the catalog at all. Re-run the check whenever you like — a banner flags any line whose availability has changed since you last looked."
+        },
+        "pushItems": {
+          "title": "Push missing items",
+          "body": "Select the non-available lines and push them to Purchasing in one step, with a note if there's context they'll need. Purchasing picks it up as a market investigation and starts sourcing. The rest of your order stays fully editable while they work."
+        },
+        "issueDocuments": {
+          "title": "Issue documents",
+          "body": "Once prices come back, generate a Bon d'Achat for the client to sign and a Proforma Invoice for the deal. Both pull their line prices automatically, and you can adjust before generating. Confirm the order when the client commits, or dismiss it if they walk away."
+        }
+      },
+      "shortcuts": { "newOrder": "New Order", "viewOrders": "View Orders" }
+    },
+    "purchasing": {
+      "intro": "Investigate open requests, search the supplier directory, and send sourcing results back to Sales.",
+      "jobTitle": "Purchasing",
+      "steps": {
+        "openRequest": {
+          "title": "Open request",
+          "body": "When Sales pushes missing items, a market investigation lands in your queue. Open it to see the client context, the exact quantities needed, and any note Sales left. Everything you need to start sourcing sits on one screen."
+        },
+        "searchSuppliers": {
+          "title": "Search suppliers",
+          "body": "Look up each product code against the supplier directory. The catalog surfaces every supplier that offers it, so you can attach one or several offers per item. Record the confirmed price, quantity, and delivery time for each one."
+        },
+        "rankCompare": {
+          "title": "Rank & compare",
+          "body": "The system scores competing suppliers on payment flexibility, availability, price, and service, then ranks them for you. Compare offers side by side and pick the best fit — or keep a few as fallbacks. The scoring is transparent, so you can defend every choice."
+        },
+        "sendResults": {
+          "title": "Send results to Sales",
+          "body": "Submit the investigation and your findings freeze into a clean record. Sales is notified immediately and can move the deal forward with real prices in hand. Your queue stays clear of anything already resolved."
+        }
+      },
+      "shortcuts": {
+        "purchaseRequests": "Purchase Requests",
+        "productCatalog": "Product Catalog"
+      }
+    },
+    "admin": {
+      "intro": "Full system access across both departments — manage accounts and keep an eye on activity end to end.",
+      "jobTitle": "Admin",
+      "steps": {
+        "ordersIn": {
+          "title": "Orders in",
+          "body": "Sales create and manage client orders from first contact to close. You see every order across the company, in progress or archived, without being tied to any one seller's view."
+        },
+        "sourcingInvestigation": {
+          "title": "Sourcing & investigation",
+          "body": "Purchasing investigates whatever stock can't cover, sourcing offers from the supplier directory and ranking them by score. You have the same visibility into every request and the suppliers behind it."
+        },
+        "documentsFulfillment": {
+          "title": "Documents & fulfillment",
+          "body": "Confirmed orders turn into commercial documents and procurement checklists automatically. Follow any deal from first quote to signed Bon d'Achat across both departments in one place."
+        },
+        "userManagement": {
+          "title": "User management",
+          "body": "Create Sales, Purchasing, and Admin accounts, set each role at creation, and deactivate anyone who leaves. A system-wide notification view lets you keep a pulse on activity everywhere."
+        }
+      },
+      "shortcuts": {
+        "userManagement": "User Management",
+        "notifications": "Notifications"
+      }
+    }
+  },
+  "a11y": {
+    "switchToLightMode": "Switch to light mode",
+    "switchToDarkMode": "Switch to dark mode",
+    "switchToEnglish": "Switch to English",
+    "switchToFrench": "Switch to French",
+    "orderSalesInternalNote": "Order sales internal note",
+    "internalNoteForProduct": "Internal note for {productCode}",
+    "sellingPricePerUnit": "Selling price per unit",
+    "quantity": "Quantity",
+    "removeAllocationRow": "Remove allocation row"
   }
 }

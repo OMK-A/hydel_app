@@ -6,6 +6,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -49,6 +50,8 @@ export function SuppliersFilterForm({
   initialWorked,
   initialStatut,
 }: SuppliersFilterFormProps) {
+  const t = useTranslations("suppliersList");
+  const tCatalog = useTranslations("catalog");
   const router = useRouter();
 
   const [supplierId, setSupplierId] = useState<string | null>(initialSupplierId);
@@ -111,7 +114,7 @@ export function SuppliersFilterForm({
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-base">Filter Suppliers</CardTitle>
+        <CardTitle className="text-base">{t("filterTitle")}</CardTitle>
       </CardHeader>
       <CardContent>
         <form
@@ -120,7 +123,7 @@ export function SuppliersFilterForm({
         >
           {/* Row 1 — supplier name combobox (wide) + wilaya + type */}
           <div className="flex flex-col gap-1 md:col-span-2">
-            <Label htmlFor="f-supplier">Supplier Name</Label>
+            <Label htmlFor="f-supplier">{t("supplierNameLabel")}</Label>
             <SupplierNameCombobox
               value={supplierId}
               displayName={supplierName}
@@ -129,14 +132,14 @@ export function SuppliersFilterForm({
           </div>
 
           <div className="flex flex-col gap-1">
-            <Label htmlFor="f-wilaya">Wilaya</Label>
+            <Label htmlFor="f-wilaya">{t("wilaya")}</Label>
             <select
               id="f-wilaya"
               value={wilaya}
               onChange={(e) => setWilaya(e.target.value)}
               className={SELECT_CLASS}
             >
-              <option value="">All wilayas</option>
+              <option value="">{t("allWilayas")}</option>
               {WILAYAS.map((w) => (
                 <option key={w} value={w}>
                   {w}
@@ -146,14 +149,14 @@ export function SuppliersFilterForm({
           </div>
 
           <div className="flex flex-col gap-1">
-            <Label htmlFor="f-type">Type</Label>
+            <Label htmlFor="f-type">{t("typeLabel")}</Label>
             <select
               id="f-type"
               value={type}
               onChange={(e) => setType(e.target.value)}
               className={SELECT_CLASS}
             >
-              <option value="">All types</option>
+              <option value="">{t("allTypes")}</option>
               {SUPPLIER_TYPE_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
                   {opt.label}
@@ -164,14 +167,14 @@ export function SuppliersFilterForm({
 
           {/* Row 2 — category + sub-category + worked + statut */}
           <div className="flex flex-col gap-1">
-            <Label htmlFor="f-category">Category</Label>
+            <Label htmlFor="f-category">{tCatalog("categoryLabel")}</Label>
             <select
               id="f-category"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               className={SELECT_CLASS}
             >
-              <option value="">All categories</option>
+              <option value="">{tCatalog("allCategories")}</option>
               {PRODUCT_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
                   {c}
@@ -182,14 +185,14 @@ export function SuppliersFilterForm({
 
           {/* Sub-category — flat alphabetical; cascading deferred per CLAUDE.md */}
           <div className="flex flex-col gap-1">
-            <Label htmlFor="f-subCategory">Sub-category</Label>
+            <Label htmlFor="f-subCategory">{tCatalog("subCategoryLabel")}</Label>
             <select
               id="f-subCategory"
               value={subCategory}
               onChange={(e) => setSubCategory(e.target.value)}
               className={SELECT_CLASS}
             >
-              <option value="">All sub-categories</option>
+              <option value="">{tCatalog("allSubCategories")}</option>
               {ALL_SUBCATEGORIES.map((sc) => (
                 <option key={sc} value={sc}>
                   {sc}
@@ -199,28 +202,28 @@ export function SuppliersFilterForm({
           </div>
 
           <div className="flex flex-col gap-1">
-            <Label htmlFor="f-worked">Worked with</Label>
+            <Label htmlFor="f-worked">{t("workedWithLabel")}</Label>
             <select
               id="f-worked"
               value={worked}
               onChange={(e) => setWorked(e.target.value)}
               className={SELECT_CLASS}
             >
-              <option value="">All</option>
-              <option value="yes">Yes</option>
-              <option value="no">No</option>
+              <option value="">{t("all")}</option>
+              <option value="yes">{t("yes")}</option>
+              <option value="no">{t("no")}</option>
             </select>
           </div>
 
           <div className="flex flex-col gap-1">
-            <Label htmlFor="f-statut">Status</Label>
+            <Label htmlFor="f-statut">{t("statusLabel")}</Label>
             <select
               id="f-statut"
               value={statut}
               onChange={(e) => setStatut(e.target.value)}
               className={SELECT_CLASS}
             >
-              <option value="">All</option>
+              <option value="">{t("all")}</option>
               {SUPPLIER_STATUT_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
                   {opt.label}
@@ -231,10 +234,10 @@ export function SuppliersFilterForm({
 
           {/* Action row — spans full grid width */}
           <div className="flex items-end gap-2 md:col-span-3 lg:col-span-4">
-            <Button type="submit">Apply Filters</Button>
+            <Button type="submit">{tCatalog("applyFilters")}</Button>
             {hasFilters && (
               <Button type="button" variant="outline" onClick={handleClear}>
-                Clear All
+                {tCatalog("clearFilters")}
               </Button>
             )}
           </div>

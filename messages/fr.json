@@ -14,10 +14,11 @@
     "statusUnknown": "Inconnu",
     "foundFound": "Trouvé",
     "foundNotFound": "Introuvable",
-    "foundPartial": "Partiel"
+    "foundPartial": "Partiel",
+    "backTo": "← Retour : {destination}"
   },
   "nav": {
-    "dashboard": "Tableau de bord",
+    "welcome": "Bienvenue",
     "orders": "Commandes",
     "orderHistory": "Historique des commandes",
     "marketInvestigation": "Étude de marché",
@@ -214,6 +215,7 @@
     "scoreLabel": "score {value}"
   },
   "newOrder": {
+    "pageTitle": "Nouvelle commande client",
     "clientName": "Nom du client *",
     "clientEmailOptional": "E-mail (facultatif)",
     "clientPhone": "Téléphone *",
@@ -225,5 +227,363 @@
     "somethingWentWrong": "Une erreur s'est produite. Veuillez réessayer.",
     "creating": "Création…",
     "createOrder": "Créer la commande"
+  },
+  "productCombobox": {
+    "selectProduct": "Sélectionner un produit…",
+    "searchPlaceholder": "Rechercher par code ou nom…",
+    "typeAtLeast2": "Saisissez au moins 2 caractères.",
+    "searching": "Recherche…",
+    "qtyInline": "qté : {n}",
+    "useAsNewProduct": "Utiliser « {trimmed} » comme nouveau produit",
+    "searchSupplierCatalogPlaceholder": "Rechercher dans le catalogue fournisseurs par code ou nom…",
+    "noSupplierProductsYet": "Aucun produit fournisseur pour l'instant.",
+    "useAsCode": "Utiliser « {trimmed} » comme code"
+  },
+  "supplierCombobox": {
+    "supplierSelected": "Fournisseur sélectionné",
+    "searchSuppliers": "Rechercher des fournisseurs…",
+    "searchByNamePlaceholder": "Rechercher par nom…",
+    "clearSelection": "× Effacer la sélection"
+  },
+  "supplierForm": {
+    "identity": {
+      "title": "Identité et notation",
+      "name": "Nom *",
+      "contactEmail": "E-mail de contact",
+      "contactPhone": "Téléphone de contact",
+      "scoreHelperText": "Chaque score est sur une échelle de 0 à 5 (pas de 0,1). Par défaut : 2,5 (neutre).",
+      "paymentFlexibility": "Flexibilité de paiement (w₁ = 0,40)",
+      "availability": "Disponibilité produit (w₂ = 0,30)",
+      "customerService": "Service client (w₄ = 0,10)"
+    },
+    "location": {
+      "title": "Localisation",
+      "wilaya": "Wilaya",
+      "selectWilayaPlaceholder": "— Sélectionner une wilaya —",
+      "contactPerson": "Personne à contacter",
+      "address": "Adresse"
+    },
+    "types": { "title": "Types de fournisseur" },
+    "contact": {
+      "title": "Coordonnées étendues",
+      "fax": "Fax",
+      "website": "Site web",
+      "facebook": "Facebook",
+      "ouedkniss": "Ouedkniss",
+      "additionalPhones": "Téléphones supplémentaires",
+      "noAdditionalPhones": "Aucun téléphone supplémentaire. Utilisez le bouton ci-dessous pour en ajouter un.",
+      "phoneLabel": "Libellé",
+      "phoneLabelPlaceholder": "Mob-1, Fixe…",
+      "phoneNumber": "Numéro",
+      "removePhoneAriaLabel": "Supprimer le téléphone",
+      "addPhone": "Ajouter un téléphone"
+    },
+    "commercial": {
+      "title": "Suivi commercial",
+      "dateOfCall": "Date d'appel",
+      "dateOfMeeting": "Date de réunion",
+      "statusFlags": "Statuts",
+      "lastComment": "Dernier commentaire",
+      "commentHistory": "Historique des commentaires",
+      "workedWithBefore": "Déjà travaillé avec",
+      "workedWithBeforeHelper": "Si décoché, les champs de notation utilisent 2,5 par défaut — référence neutre pour les fournisseurs jamais sollicités."
+    },
+    "brand": {
+      "title": "Couverture de marques",
+      "helperText": "Pour chaque famille, indiquez les marques que vous proposez (séparées par des virgules). Laissez vide pour ignorer la famille.",
+      "placeholderExample": "GRUNDFOS, WILO…"
+    },
+    "category": {
+      "title": "Couverture de catégories",
+      "helperText": "Choisissez une catégorie, puis une sous-catégorie, puis ajoutez. Chaque sous-catégorie ne peut apparaître qu'une seule fois par fournisseur.",
+      "categoryLabel": "Catégorie",
+      "selectCategoryPlaceholder": "— Sélectionner une catégorie —",
+      "subCategoryLabel": "Sous-catégorie",
+      "selectSubCategoryPlaceholder": "— Sélectionner une sous-catégorie —",
+      "addCoverage": "Ajouter la couverture",
+      "noCoverageYet": "Aucune couverture ajoutée pour l'instant.",
+      "removeCoverageAriaLabel": "Supprimer {category} / {subCategory}"
+    },
+    "nameRequired": "Le nom est requis.",
+    "scoresInvalid": "Les scores doivent être des nombres entre 0 et 5.",
+    "saveFailed": "Échec de l'enregistrement.",
+    "networkError": "Erreur réseau.",
+    "saving": "Enregistrement…",
+    "saveChanges": "Enregistrer les modifications",
+    "createSupplier": "Créer le fournisseur"
+  },
+  "userForm": {
+    "roleSales": "Ventes",
+    "rolePurchasing": "Achats",
+    "roleAdmin": "Administrateur",
+    "nameRequired": "Le nom est requis.",
+    "emailRequired": "L'e-mail est requis.",
+    "passwordMinLength": "Le mot de passe doit contenir au moins 8 caractères.",
+    "newPasswordMinLength": "Le nouveau mot de passe doit contenir au moins 8 caractères.",
+    "saveFailed": "Échec de l'enregistrement.",
+    "networkError": "Erreur réseau.",
+    "name": "Nom *",
+    "email": "E-mail *",
+    "role": "Rôle *",
+    "roleLockedHelper": "Les rôles ne peuvent pas être modifiés après la création du compte.",
+    "password": "Mot de passe *",
+    "passwordHelperCreate": "8 caractères minimum. L'utilisateur s'en servira pour se connecter.",
+    "newPassword": "Nouveau mot de passe",
+    "newPasswordPlaceholder": "Laisser vide pour conserver le mot de passe actuel",
+    "passwordHelperEdit": "8 caractères minimum en cas de changement.",
+    "saving": "Enregistrement…",
+    "saveChanges": "Enregistrer les modifications",
+    "createUser": "Créer l'utilisateur"
+  },
+  "catalog": {
+    "title": "Catalogue produits",
+    "description": "Parcourez tous les produits de tous les fournisseurs. Choisissez un code produit pour voir les fournisseurs classés pour ce produit, ou filtrez par catégorie, sous-catégorie ou fournisseur.",
+    "pickAProduct": "Choisir un produit",
+    "showingPrefix": "Affichage de",
+    "productWord": "{count, plural, one {produit} other {produits}}",
+    "fromWord": "provenant de",
+    "supplierWord": "{count, plural, one {fournisseur} other {fournisseurs}}",
+    "cappedAt500": "(limité à 500 — affinez vos filtres pour en voir plus)",
+    "noSuppliersForCode": "Aucun fournisseur ne propose le code produit {productCode}.",
+    "noProductsMatchFilters": "Aucun produit ne correspond à ces filtres. Essayez de les réinitialiser.",
+    "productCode": "Code produit",
+    "productName": "Nom du produit",
+    "supplier": "Fournisseur",
+    "wilaya": "Wilaya",
+    "worked": "Déjà travaillé avec",
+    "unitPrice": "Prix unitaire",
+    "priceDate": "Date du prix",
+    "score": "Score",
+    "actions": "Actions",
+    "yes": "Oui",
+    "no": "Non",
+    "openSupplier": "Ouvrir le fournisseur",
+    "categoryLabel": "Catégorie",
+    "allCategories": "Toutes les catégories",
+    "subCategoryLabel": "Sous-catégorie",
+    "allSubCategories": "Toutes les sous-catégories",
+    "applyFilters": "Appliquer les filtres",
+    "clearFilters": "Réinitialiser les filtres",
+    "clearButton": "× Effacer",
+    "currentlyViewing": "Actuellement affiché :"
+  },
+  "listCommon": {
+    "status": "Statut",
+    "actions": "Actions",
+    "action": "Action",
+    "view": "Voir",
+    "viewHistoryArrow": "Voir l'historique →",
+    "createdAt": "Créée le",
+    "orderClient": "Client de la commande",
+    "createdBySales": "Créée par (Ventes)",
+    "items": "Articles"
+  },
+  "ordersList": {
+    "title": "Commandes clients",
+    "newOrder": "+ Nouvelle commande",
+    "noOrdersYet": "Aucune commande client pour l'instant.",
+    "created": "Créée"
+  },
+  "orderHistory": {
+    "title": "Historique des commandes",
+    "description": "Commandes confirmées et annulées. Lecture seule.",
+    "noOrdersYet": "Aucune commande clôturée pour l'instant.",
+    "workflowStatus": "Statut du flux",
+    "confirmationStatus": "Statut de confirmation",
+    "confirmedAt": "Confirmée le"
+  },
+  "investigationList": {
+    "title": "Étude de marché",
+    "description": "Études ouvertes (en haut), plus les études récemment soumises (lecture seule).",
+    "noInvestigations": "Aucune étude en cours. De nouvelles études apparaissent ici lorsque les Ventes transfèrent des articles."
+  },
+  "investigationHistory": {
+    "title": "Historique des études de marché",
+    "description": "Études clôturées par les Ventes — commandes confirmées ou annulées. Lecture seule.",
+    "noInvestigations": "Aucune étude dans l'historique pour l'instant.",
+    "prStatus": "Statut de la demande",
+    "investigationDoneAt": "Étude terminée le"
+  },
+  "purchaseRequestsList": {
+    "title": "Demandes d'achat",
+    "description": "File d'exécution des achats — générée automatiquement à partir des commandes confirmées.",
+    "activeTitle": "Demandes d'achat actives",
+    "noActiveRequests": "Aucune demande d'achat active. De nouvelles demandes sont générées automatiquement lorsque les Ventes confirment une commande avec une décision d'approvisionnement finalisée.",
+    "orderConfirmed": "Commande confirmée",
+    "lineItems": "Lignes de commande",
+    "suppliers": "Fournisseurs"
+  },
+  "prHistory": {
+    "title": "Historique des demandes d'achat",
+    "description": "Demandes d'achat complétées.",
+    "backToActive": "← Retour aux demandes actives",
+    "completed": "Terminées",
+    "noCompletedRequests": "Aucune demande d'achat terminée pour l'instant.",
+    "completedBy": "Terminé par",
+    "lines": "Lignes"
+  },
+  "suppliersList": {
+    "newSupplier": "+ Nouveau fournisseur",
+    "noMatchFilters": "Aucun fournisseur ne correspond aux filtres sélectionnés.",
+    "noSuppliersYet": "Aucun fournisseur pour l'instant.",
+    "wilaya": "Wilaya",
+    "types": "Types",
+    "scoresPAC": "Scores (P / D / SC)",
+    "worked": "Déjà travaillé ?",
+    "yes": "Oui",
+    "no": "Non",
+    "filterTitle": "Filtrer les fournisseurs",
+    "supplierNameLabel": "Nom du fournisseur",
+    "allWilayas": "Toutes les wilayas",
+    "typeLabel": "Type",
+    "allTypes": "Tous les types",
+    "workedWithLabel": "Déjà travaillé avec",
+    "all": "Tous",
+    "statusLabel": "Statut"
+  },
+  "login": {
+    "description": "Connectez-vous pour accéder au système",
+    "password": "Mot de passe",
+    "invalidCredentials": "E-mail ou mot de passe invalide.",
+    "signingIn": "Connexion...",
+    "signIn": "Se connecter",
+    "tagline": "Plateforme de coordination Ventes et Achats",
+    "welcomeHeadline": "Bienvenue sur HYDEL-CONNECT",
+    "welcomeSubline": "Un espace unique où les équipes Ventes et Achats travaillent ensemble — fini les appels épars et les tableurs, place à un suivi clair et partagé de chaque commande."
+  },
+  "usersList": {
+    "title": "Gestion des utilisateurs",
+    "description": "Créez, modifiez ou désactivez les comptes Ventes, Achats et Administrateur. Les rôles sont définis à la création et ne peuvent pas être modifiés.",
+    "newUser": "+ Nouvel utilisateur",
+    "noUsersYet": "Aucun utilisateur pour l'instant.",
+    "role": "Rôle",
+    "active": "Actif",
+    "you": "(vous)",
+    "deactivated": "Désactivé",
+    "newUserTitle": "Nouvel utilisateur",
+    "newUserDescription": "Définissez le rôle et un mot de passe initial. L'utilisateur peut se connecter immédiatement avec les identifiants que vous définissez.",
+    "editUserTitle": "Modifier l'utilisateur",
+    "editUserDescription": "Modifiez le nom, l'e-mail, le rôle ou le mot de passe. Laissez le champ mot de passe vide pour conserver le mot de passe actuel."
+  },
+  "notificationsPage": {
+    "unreadCount": "({count} non lu(s))",
+    "subtitleAdminFiltered": "Toutes les notifications du destinataire sélectionné (vue administrateur).",
+    "subtitleAdminAll": "Toutes les notifications de tous les utilisateurs (vue administrateur, les 200 plus récentes).",
+    "subtitleOwn": "Vos 100 notifications les plus récentes.",
+    "typeMissingItems": "Étude requise",
+    "typeStockConfirmed": "Stock confirmé",
+    "typeNewAssignment": "Nouvelle affectation",
+    "typeGeneric": "Notification",
+    "typeNewProcurementOrder": "Bon de commande",
+    "filterByRecipient": "Filtrer par destinataire :",
+    "allUsers": "Tous les utilisateurs",
+    "noNotifications": "Aucune notification.",
+    "marking": "Marquage…",
+    "markAllAsRead": "Tout marquer comme lu",
+    "unreadSection": "Non lues ({count})",
+    "readSection": "Lues",
+    "toPrefix": "À :",
+    "markAsRead": "Marquer comme lu",
+    "failed": "Échec.",
+    "networkError": "Erreur réseau."
+  },
+  "welcomePage": {
+    "greeting": "Bienvenue, {name}",
+    "sections": {
+      "overview": "Aperçu",
+      "processFlow": "Processus"
+    },
+    "stats": {
+      "activeOrders": "Commandes actives",
+      "openRequests": "Demandes d'achat ouvertes",
+      "activeUsers": "Utilisateurs actifs",
+      "suppliers": "Fournisseurs"
+    },
+    "sales": {
+      "intro": "Créez des commandes clients et coordonnez-vous avec les Achats pour sourcer ce qui manque en stock.",
+      "jobTitle": "Ventes",
+      "steps": {
+        "createOrder": {
+          "title": "Créer une commande",
+          "body": "Créez une nouvelle commande client avec les coordonnées du client et les produits souhaités. Chaque ligne est vérifiée par rapport au stock Djawahir en temps réel dès l'enregistrement. Vous voyez immédiatement ce qui est disponible en rayon et ce qu'il faut sourcer."
+        },
+        "checkStock": {
+          "title": "Vérifier le stock",
+          "body": "Chaque ligne est classée comme Disponible, Partiel, Manquant ou Inconnu. Manquant signifie que nous stockons le produit mais qu'il est épuisé ; Inconnu signifie que le code n'existe pas du tout dans le catalogue. Relancez la vérification à tout moment — une bannière signale toute ligne dont la disponibilité a changé depuis votre dernière consultation."
+        },
+        "pushItems": {
+          "title": "Transférer les articles manquants",
+          "body": "Sélectionnez les lignes non disponibles et transférez-les aux Achats en une seule étape, avec une note si nécessaire. Les Achats la reçoivent comme une étude de marché et démarrent le sourcing. Le reste de votre commande reste entièrement modifiable pendant qu'ils travaillent."
+        },
+        "issueDocuments": {
+          "title": "Émettre les documents",
+          "body": "Une fois les prix reçus, générez un Bon d'Achat à faire signer par le client et une Facture Proforma pour la transaction. Les deux récupèrent automatiquement les prix des lignes, que vous pouvez ajuster avant de générer. Confirmez la commande lorsque le client s'engage, ou annulez-la s'il se désiste."
+        }
+      },
+      "shortcuts": { "newOrder": "Nouvelle commande", "viewOrders": "Voir les commandes" }
+    },
+    "purchasing": {
+      "intro": "Enquêtez sur les demandes ouvertes, parcourez l'annuaire des fournisseurs et renvoyez les résultats de sourcing aux Ventes.",
+      "jobTitle": "Achats",
+      "steps": {
+        "openRequest": {
+          "title": "Ouvrir une demande",
+          "body": "Lorsque les Ventes transfèrent des articles manquants, une étude de marché arrive dans votre file. Ouvrez-la pour voir le contexte client, les quantités exactes nécessaires et toute note laissée par les Ventes. Tout ce dont vous avez besoin pour démarrer le sourcing se trouve sur un seul écran."
+        },
+        "searchSuppliers": {
+          "title": "Rechercher des fournisseurs",
+          "body": "Recherchez chaque code produit dans l'annuaire des fournisseurs. Le catalogue fait remonter tous les fournisseurs qui le proposent, afin que vous puissiez associer une ou plusieurs offres par article. Enregistrez le prix confirmé, la quantité et le délai de livraison pour chacune."
+        },
+        "rankCompare": {
+          "title": "Classer et comparer",
+          "body": "Le système note les fournisseurs concurrents selon la flexibilité de paiement, la disponibilité, le prix et le service, puis les classe pour vous. Comparez les offres côte à côte et choisissez la plus adaptée — ou conservez-en quelques-unes en solution de secours. La notation est transparente, vous pouvez donc justifier chaque choix."
+        },
+        "sendResults": {
+          "title": "Envoyer les résultats aux Ventes",
+          "body": "Soumettez l'étude et vos conclusions se figent en un enregistrement clair. Les Ventes sont notifiées immédiatement et peuvent faire avancer l'affaire avec des prix réels en main. Votre file reste dégagée de tout ce qui est déjà résolu."
+        }
+      },
+      "shortcuts": {
+        "purchaseRequests": "Demandes d'achat",
+        "productCatalog": "Catalogue produits"
+      }
+    },
+    "admin": {
+      "intro": "Accès complet aux deux départements — gérez les comptes et gardez un œil sur l'activité de bout en bout.",
+      "jobTitle": "Administrateur",
+      "steps": {
+        "ordersIn": {
+          "title": "Commandes entrantes",
+          "body": "Les Ventes créent et gèrent les commandes clients du premier contact jusqu'à la clôture. Vous voyez toutes les commandes de l'entreprise, en cours ou archivées, sans être limité à la vue d'un seul vendeur."
+        },
+        "sourcingInvestigation": {
+          "title": "Sourcing et étude",
+          "body": "Les Achats enquêtent sur tout ce que le stock ne peut pas couvrir, en sourçant des offres depuis l'annuaire des fournisseurs et en les classant par score. Vous avez la même visibilité sur chaque demande et les fournisseurs concernés."
+        },
+        "documentsFulfillment": {
+          "title": "Documents et exécution",
+          "body": "Les commandes confirmées se transforment automatiquement en documents commerciaux et listes de contrôle d'approvisionnement. Suivez n'importe quelle affaire du premier devis au Bon d'Achat signé, dans les deux départements, en un seul endroit."
+        },
+        "userManagement": {
+          "title": "Gestion des utilisateurs",
+          "body": "Créez des comptes Ventes, Achats et Administrateur, définissez le rôle à la création, et désactivez toute personne qui quitte l'entreprise. Une vue des notifications à l'échelle du système vous permet de garder le pouls de l'activité partout."
+        }
+      },
+      "shortcuts": {
+        "userManagement": "Gestion des utilisateurs",
+        "notifications": "Notifications"
+      }
+    }
+  },
+  "a11y": {
+    "switchToLightMode": "Passer au mode clair",
+    "switchToDarkMode": "Passer au mode sombre",
+    "switchToEnglish": "Passer en anglais",
+    "switchToFrench": "Passer en français",
+    "orderSalesInternalNote": "Note interne des ventes sur la commande",
+    "internalNoteForProduct": "Note interne pour {productCode}",
+    "sellingPricePerUnit": "Prix de vente par unité",
+    "quantity": "Quantité",
+    "removeAllocationRow": "Supprimer la ligne d'allocation"
   }
 }

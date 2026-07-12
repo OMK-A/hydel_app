@@ -1,6 +1,7 @@
 // /dashboard/purchase-requests — Purchasing's active PO execution queue.
 // POs are auto-generated when Sales confirms an order that has allocations.
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,6 +19,9 @@ import { formatDateISO } from "@/lib/format";
 
 export default async function PurchaseRequestsListPage() {
   await requireRole(["PURCHASING_TEAM", "ADMIN"]);
+  const t = await getTranslations("purchaseRequestsList");
+  const tOrders = await getTranslations("orders");
+  const tList = await getTranslations("listCommon");
 
   const orders = await prisma.procurementOrder.findMany({
     where: { isCompleted: false },
@@ -52,40 +56,38 @@ export default async function PurchaseRequestsListPage() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-foreground">
-            Purchase Requests
+            {t("title")}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Procurement execution queue — auto-generated from confirmed orders.
+            {t("description")}
           </p>
         </div>
         <Link
           href="/dashboard/purchase-requests/history"
           className={buttonVariants({ variant: "outline", size: "sm" })}
         >
-          Voir l&apos;historique →
+          {tList("viewHistoryArrow")}
         </Link>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Active Purchase Requests</CardTitle>
+          <CardTitle>{t("activeTitle")}</CardTitle>
         </CardHeader>
         <CardContent>
           {orders.length === 0 ? (
             <p className="py-8 text-center text-muted-foreground">
-              No active purchase requests. New requests are generated
-              automatically when Sales confirms an order with a finalized
-              sourcing decision.
+              {t("noActiveRequests")}
             </p>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Client</TableHead>
-                  <TableHead>Order confirmed</TableHead>
-                  <TableHead className="text-center">Line items</TableHead>
-                  <TableHead className="text-center">Suppliers</TableHead>
-                  <TableHead className="text-right">Action</TableHead>
+                  <TableHead>{tOrders("client")}</TableHead>
+                  <TableHead>{t("orderConfirmed")}</TableHead>
+                  <TableHead className="text-center">{t("lineItems")}</TableHead>
+                  <TableHead className="text-center">{t("suppliers")}</TableHead>
+                  <TableHead className="text-right">{tList("action")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -111,7 +113,7 @@ export default async function PurchaseRequestsListPage() {
                           size: "sm",
                         })}
                       >
-                        View
+                        {tList("view")}
                       </Link>
                     </TableCell>
                   </TableRow>

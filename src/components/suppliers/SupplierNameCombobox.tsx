@@ -5,6 +5,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { ChevronsUpDownIcon } from "lucide-react";
 import {
   Command,
@@ -34,6 +35,8 @@ type Props = {
 const DEBOUNCE_MS = 200;
 
 export function SupplierNameCombobox({ value, displayName, onSelect }: Props) {
+  const t = useTranslations("supplierCombobox");
+  const tProduct = useTranslations("productCombobox");
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
@@ -91,8 +94,8 @@ export function SupplierNameCombobox({ value, displayName, onSelect }: Props) {
 
   const isSelected = value !== null;
   const triggerText = isSelected
-    ? (displayName || "Supplier selected")
-    : "Search suppliers…";
+    ? (displayName || t("supplierSelected"))
+    : t("searchSuppliers");
   const trimmed = query.trim();
 
   return (
@@ -121,7 +124,7 @@ export function SupplierNameCombobox({ value, displayName, onSelect }: Props) {
       >
         <Command shouldFilter={false}>
           <CommandInput
-            placeholder="Search by name…"
+            placeholder={t("searchByNamePlaceholder")}
             value={query}
             onValueChange={setQuery}
           />
@@ -132,15 +135,15 @@ export function SupplierNameCombobox({ value, displayName, onSelect }: Props) {
                 onSelect={handleClear}
                 className="text-muted-foreground"
               >
-                × Clear selection
+                {t("clearSelection")}
               </CommandItem>
             )}
             {!loading && results.length === 0 && trimmed.length < 2 && (
-              <CommandEmpty>Type at least 2 characters.</CommandEmpty>
+              <CommandEmpty>{tProduct("typeAtLeast2")}</CommandEmpty>
             )}
             {loading && (
               <div className="px-3 py-2 text-xs text-muted-foreground">
-                Searching…
+                {tProduct("searching")}
               </div>
             )}
             {results.map((r) => (

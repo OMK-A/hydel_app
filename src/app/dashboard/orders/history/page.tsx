@@ -2,6 +2,7 @@
 // ADMIN sees all. Read-only; clicking through to the detail page
 // loads it in immutable mode (banner + locked controls).
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { requireAuth } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
 import {
@@ -21,6 +22,9 @@ import {
 
 export default async function OrdersHistoryPage() {
   const user = await requireAuth();
+  const t = await getTranslations("orderHistory");
+  const tOrders = await getTranslations("orders");
+  const tList = await getTranslations("listCommon");
 
   // Closed orders only — CONFIRMED_BY_CLIENT or DISMISSED. SALES sees their
   // own; ADMIN sees all. PURCHASING_TEAM is allowed by middleware but the
@@ -40,27 +44,27 @@ export default async function OrdersHistoryPage() {
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <h1 className="text-2xl font-bold text-foreground">Order History</h1>
+        <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">
-          Confirmed and dismissed orders. Read-only.
+          {t("description")}
         </p>
       </div>
 
       {orders.length === 0 ? (
         <div className="rounded-lg border border-dashed bg-card p-12 text-center">
-          <p className="text-muted-foreground">No closed orders yet.</p>
+          <p className="text-muted-foreground">{t("noOrdersYet")}</p>
         </div>
       ) : (
         <div className="rounded-lg border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Client</TableHead>
-                <TableHead>Workflow Status</TableHead>
-                <TableHead>Confirmation Status</TableHead>
-                <TableHead>Confirmed At</TableHead>
-                <TableHead>Created At</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead>{tOrders("client")}</TableHead>
+                <TableHead>{t("workflowStatus")}</TableHead>
+                <TableHead>{t("confirmationStatus")}</TableHead>
+                <TableHead>{t("confirmedAt")}</TableHead>
+                <TableHead>{tList("createdAt")}</TableHead>
+                <TableHead className="text-right">{tList("actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -107,7 +111,7 @@ export default async function OrdersHistoryPage() {
                           href={`/dashboard/orders/${order.id}?from=history`}
                           className="text-sm font-medium text-indigo-600 hover:underline"
                         >
-                          View
+                          {tList("view")}
                         </Link>
                       </div>
                     </TableCell>

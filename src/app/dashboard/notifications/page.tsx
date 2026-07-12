@@ -3,6 +3,7 @@
 //   - ADMIN gets a god-mode view of every notification, with a
 //     per-user filter dropdown. Admin cannot mark others' read
 //     (the endpoints reject it; the UI hides the buttons).
+import { getTranslations } from "next-intl/server";
 import { requireAuth } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
 import {
@@ -17,6 +18,8 @@ type PageProps = {
 
 export default async function NotificationsPage({ searchParams }: PageProps) {
   const user = await requireAuth();
+  const t = await getTranslations("notificationsPage");
+  const tNav = await getTranslations("nav");
   const { recipientId } = await searchParams;
   const isAdmin = user.role === "ADMIN";
 
@@ -87,18 +90,18 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
 
   const subtitle = isAdmin
     ? recipientId
-      ? "All notifications for the selected recipient (admin view)."
-      : "All notifications across users (admin view, 200 most recent)."
-    : "Your 100 most recent notifications.";
+      ? t("subtitleAdminFiltered")
+      : t("subtitleAdminAll")
+    : t("subtitleOwn");
 
   return (
     <div className="space-y-6">
       <div className="space-y-1">
         <h1 className="text-2xl font-bold text-foreground">
-          Notifications
+          {tNav("notifications")}
           {unreadCount > 0 && (
             <span className="ml-2 text-base font-medium text-indigo-600">
-              ({unreadCount} unread)
+              {t("unreadCount", { count: unreadCount })}
             </span>
           )}
         </h1>

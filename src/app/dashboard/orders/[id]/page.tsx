@@ -5,6 +5,7 @@
 // props. Back-link is context-aware via ?from=history|notifications.
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { requireAuth } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
 import {
@@ -37,18 +38,23 @@ export default async function OrderDetailPage({
 }: PageProps) {
   const { id } = await params;
   const { from } = await searchParams;
+  const tCommon = await getTranslations("common");
+  const tNav = await getTranslations("nav");
+  const tOrderHistory = await getTranslations("orderHistory");
   const backHref =
     from === "history"
       ? "/dashboard/orders/history"
       : from === "notifications"
         ? "/dashboard/notifications"
         : "/dashboard/orders";
-  const backLabel =
-    from === "history"
-      ? "← Back to History"
-      : from === "notifications"
-        ? "← Back to Notifications"
-        : "← Back to Orders";
+  const backLabel = tCommon("backTo", {
+    destination:
+      from === "history"
+        ? tOrderHistory("title")
+        : from === "notifications"
+          ? tNav("notifications")
+          : tNav("orders"),
+  });
   const user = await requireAuth();
 
   const order = await prisma.clientOrder.findFirst({

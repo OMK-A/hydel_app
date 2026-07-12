@@ -3,6 +3,7 @@
 // /dashboard/orders/history). Server Component fetching directly
 // from Prisma; no separate API endpoint exists for the list.
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { requireAuth } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
 import { statusBadgeVariant } from "@/lib/order-status";
@@ -19,6 +20,9 @@ import {
 
 export default async function OrdersListPage() {
   const user = await requireAuth();
+  const t = await getTranslations("ordersList");
+  const tOrders = await getTranslations("orders");
+  const tList = await getTranslations("listCommon");
 
   // SALES sees only their own orders; ADMIN sees all. Soft-deleted rows excluded.
   // PURCHASING_TEAM never reaches here through the sidebar but is allowed by middleware,
@@ -38,23 +42,23 @@ export default async function OrdersListPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-foreground">Client Orders</h1>
+        <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
         {canCreate && (
           <Link href="/dashboard/orders/new" className={buttonVariants()}>
-            + New Order
+            {t("newOrder")}
           </Link>
         )}
       </div>
 
       {orders.length === 0 ? (
         <div className="rounded-lg border border-dashed bg-card p-12 text-center">
-          <p className="text-muted-foreground">No client orders yet.</p>
+          <p className="text-muted-foreground">{t("noOrdersYet")}</p>
           {canCreate && (
             <Link
               href="/dashboard/orders/new"
               className={buttonVariants({ className: "mt-4" })}
             >
-              + New Order
+              {t("newOrder")}
             </Link>
           )}
         </div>
@@ -63,10 +67,10 @@ export default async function OrdersListPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Client</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Created</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead>{tOrders("client")}</TableHead>
+                <TableHead>{tList("status")}</TableHead>
+                <TableHead>{t("created")}</TableHead>
+                <TableHead className="text-right">{tList("actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -88,7 +92,7 @@ export default async function OrdersListPage() {
                         href={`/dashboard/orders/${order.id}`}
                         className="text-sm font-medium text-indigo-600 hover:underline"
                       >
-                        View
+                        {tList("view")}
                       </Link>
                     </TableCell>
                   </TableRow>

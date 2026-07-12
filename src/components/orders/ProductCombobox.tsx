@@ -7,6 +7,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { ChevronsUpDownIcon } from "lucide-react";
 import {
   Command,
@@ -43,7 +44,10 @@ type Props = {
 
 const DEBOUNCE_MS = 250;
 
-function triggerLabel(value: ProductComboboxValue): {
+function triggerLabel(
+  value: ProductComboboxValue,
+  placeholderText: string
+): {
   text: string;
   isPlaceholder: boolean;
 } {
@@ -52,10 +56,11 @@ function triggerLabel(value: ProductComboboxValue): {
   if (code && name) return { text: `${code} — ${name}`, isPlaceholder: false };
   if (name) return { text: name, isPlaceholder: false };
   if (code) return { text: code, isPlaceholder: false };
-  return { text: "Select a product…", isPlaceholder: true };
+  return { text: placeholderText, isPlaceholder: true };
 }
 
 export function ProductCombobox({ value, onChange, autoFocus }: Props) {
+  const t = useTranslations("productCombobox");
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
@@ -116,7 +121,7 @@ export function ProductCombobox({ value, onChange, autoFocus }: Props) {
     setOpen(false);
   }
 
-  const label = triggerLabel(value);
+  const label = triggerLabel(value, t("selectProduct"));
   const trimmed = query.trim();
   // Surface the free-text fallback whenever the user has typed something
   // and either no results came back, or none of the results exactly
@@ -154,17 +159,17 @@ export function ProductCombobox({ value, onChange, autoFocus }: Props) {
       >
         <Command shouldFilter={false}>
           <CommandInput
-            placeholder="Search by code or name…"
+            placeholder={t("searchPlaceholder")}
             value={query}
             onValueChange={setQuery}
           />
           <CommandList>
             {!loading && results.length === 0 && trimmed.length < 2 && (
-              <CommandEmpty>Type at least 2 characters.</CommandEmpty>
+              <CommandEmpty>{t("typeAtLeast2")}</CommandEmpty>
             )}
             {loading && results.length === 0 && (
               <div className="px-3 py-2 text-xs text-muted-foreground">
-                Searching…
+                {t("searching")}
               </div>
             )}
             {results.map((r) => (
@@ -181,7 +186,7 @@ export function ProductCombobox({ value, onChange, autoFocus }: Props) {
                   — <span>{r.productName}</span>
                 </span>
                 <span className="shrink-0 text-xs text-muted-foreground">
-                  qty: {r.quantityInStock}
+                  {t("qtyInline", { n: r.quantityInStock })}
                   {r.unitPrice !== null && (
                     <> · {formatDZD(r.unitPrice)}</>
                   )}
@@ -194,7 +199,7 @@ export function ProductCombobox({ value, onChange, autoFocus }: Props) {
                 onSelect={handleFreeText}
                 className="text-muted-foreground italic"
               >
-                Use &quot;{trimmed}&quot; as new product
+                {t("useAsNewProduct", { trimmed })}
               </CommandItem>
             )}
           </CommandList>
