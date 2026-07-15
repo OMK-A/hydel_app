@@ -6,7 +6,7 @@
 //   1. Immutability/Investigation banners
 //   2. Client info card (with InlineNoteEditor for the Sales note)
 //   3. Sales-to-Purchasing note card (frozen after first push)
-//   4. Items table (per-row checkbox, status badges, change banner)
+//   4. Items table (per-row checkbox, status badges)
 //   5. Push UI + Re-check + Edit Order buttons
 //   5.5 Commercial-document buttons (Bon d'Achat + Pro-forma)
 //   6. Confirm / Dismiss buttons
@@ -1004,16 +1004,6 @@ export function OrderDetailClient({
     return computeOrderTotals(itemsForTotals);
   }, [items, itemLiveState]);
 
-  // Per-page-load banner dismissal (no persistence — comes back on refresh).
-  const [bannerDismissed, setBannerDismissed] = useState(false);
-  const changedItems = useMemo(
-    () =>
-      items.filter(
-        (i) => i.previousStatus !== null && i.previousStatus !== i.status
-      ),
-    [items]
-  );
-
   // Selection state for the push UI. Keyed by item id.
   // Pre-select non-AVAILABLE unpushed items; Sales can manually check AVAILABLE ones too.
   const [selected, setSelected] = useState<Record<string, boolean>>(() =>
@@ -1288,25 +1278,6 @@ export function OrderDetailClient({
           </Card>
         )}
 
-        {/* RE-CHECK STOCK BANNER (above items table) */}
-        {changedItems.length > 0 && !bannerDismissed && (
-          <div className="flex items-start justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-            <div>
-              <b>{tOrders("stockChangedNotice")}</b>{" "}
-              {tOrders("itemsHaveNewAvailability", {
-                count: changedItems.length,
-              })}
-            </div>
-            <Button
-              variant="ghost"
-              size="xs"
-              onClick={() => setBannerDismissed(true)}
-            >
-              {tOrders("dismissBanner")}
-            </Button>
-          </div>
-        )}
-
         {/* SECTION 3 — ITEMS TABLE */}
         <Card>
           <CardHeader>
@@ -1323,9 +1294,6 @@ export function OrderDetailClient({
                 item.unitPrice !== null && item.status === "AVAILABLE"
                   ? item.unitPrice * item.quantityRequested
                   : null;
-              const showChanged =
-                item.previousStatus !== null &&
-                item.previousStatus !== item.status;
               const inv = isPushed
                 ? prInvestigationByCode.get(item.productCode)
                 : undefined;
@@ -1403,16 +1371,6 @@ export function OrderDetailClient({
                               className={itemStyle.className}
                             >
                               {t(itemStatusLabelKey(item.status))}
-                            </Badge>
-                          )}
-                          {showChanged && (
-                            <Badge
-                              variant="secondary"
-                              className="bg-yellow-100 text-yellow-800"
-                            >
-                              {tOrders("changedFrom", {
-                                status: item.previousStatus ?? "",
-                              })}
                             </Badge>
                           )}
                         </div>
