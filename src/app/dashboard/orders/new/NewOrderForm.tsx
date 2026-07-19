@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ProductCombobox } from "@/components/orders/ProductCombobox";
+import { isValidAlgerianPhone, PHONE_HELP } from "@/lib/phone";
 
 type LineItem = {
   productCode: string;
@@ -48,6 +49,7 @@ export function NewOrderForm() {
   const [errors, setErrors] = useState<ErrorMap>({});
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const phoneInvalid = clientPhone.length > 0 && !isValidAlgerianPhone(clientPhone);
 
   function updateItem(index: number, patch: Partial<LineItem>) {
     setItems((prev) =>
@@ -137,10 +139,18 @@ export function NewOrderForm() {
           <Label htmlFor="clientPhone">{tNew("clientPhone")}</Label>
           <Input
             id="clientPhone"
+            type="tel"
+            inputMode="tel"
             value={clientPhone}
             onChange={(e) => setClientPhone(e.target.value)}
             required
           />
+          <p className="text-xs text-muted-foreground">{PHONE_HELP}</p>
+          {phoneInvalid && (
+            <p className="text-sm text-red-600">
+              Enter a valid Algerian phone number
+            </p>
+          )}
           {errors["clientPhone"] && (
             <p className="text-sm text-red-600">{errors["clientPhone"]}</p>
           )}
@@ -234,7 +244,7 @@ export function NewOrderForm() {
       )}
 
       <div className="flex justify-end gap-2">
-        <Button type="submit" disabled={isSubmitting}>
+        <Button type="submit" disabled={isSubmitting || phoneInvalid}>
           {isSubmitting ? tNew("creating") : tNew("createOrder")}
         </Button>
       </div>

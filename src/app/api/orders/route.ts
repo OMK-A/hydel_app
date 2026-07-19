@@ -13,12 +13,15 @@ import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/rbac";
 import { StockSyncService } from "@/domain/services/StockSyncService";
 import { StockCheckService } from "@/domain/services/StockCheckService";
+import { isValidAlgerianPhone } from "@/lib/phone";
 
 // Existing zod schema — keep yours; only showing for context
 const CreateOrderSchema = z.object({
   clientName: z.string().min(1).max(200),
   clientEmail: z.string().email().optional(),
-  clientPhone: z.string().min(1),
+  clientPhone: z.string().min(1).refine(isValidAlgerianPhone, {
+    message: "Enter a valid Algerian phone number",
+  }),
   items: z
     .array(
       z.object({
