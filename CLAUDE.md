@@ -7,7 +7,7 @@ HYDEL Hydraulique currently coordinates Sales and Purchasing via phone calls and
 
 ## Roles (3, exact enum names)
 - **SALES:** create / soft-delete their own client orders (only while WORKING). Edit / add / remove line items — only un-pushed items; pushed items are individually frozen but the rest of the order stays editable. Run stock check (auto on create; manual re-check). Write internal notes. Manually push selected non-AVAILABLE items to Purchasing with optional public notes. Fill commercial documents (Bon d'Achat + Proforma Invoice) after Purchasing returns results, generate PDFs. Mark orders as CONFIRMED_BY_CLIENT or DISMISSED.
-- **PURCHASING_TEAM:** view PRs (one per order), browse the Product Catalog (autocomplete by productCode → table filters to that product, suppliers naturally ranked by inline score), CRUD on suppliers and supplier products with full V2 fields (Wilaya, types, statuts, multi-phone, brand coverage, category coverage, CRM workflow), set supplier scoring inputs, run ranking, fill per-item investigation results — for **one or more suppliers per item** (foundStatus on the item, plus per-supplier confirmedPrice / confirmedQuantity / confirmedDeliveryDays / supplierNote). Submit investigation back to Sales.
+- **PURCHASING_TEAM:** view PRs (one per order), browse the Product Catalog (autocomplete by productCode → table filters to that product, suppliers naturally ranked by inline score), CRUD on suppliers and supplier products with full V2 fields (Wilaya, types, statuts, multi-phone, brand coverage, category coverage, CRM workflow), set supplier scoring inputs, run ranking, fill per-item investigation results — for **one or more suppliers per item** (foundStatus on the item, plus per-supplier confirmedPrice / confirmedQuantity / confirmedPriceValidUntil / supplierNote). Submit investigation back to Sales.
 - **ADMIN:** everything + user management (create, edit, deactivate users — role set at creation only, not editable after). Sees system-wide notification view (god-mode) at `/dashboard/notifications` with per-user filter dropdown; cannot mark others' notifications as read.
 
 **No self-registration exists.** Admin creates all user accounts.
@@ -16,7 +16,7 @@ HYDEL Hydraulique currently coordinates Sales and Purchasing via phone calls and
 
 An order has THREE independent statuses tracked simultaneously:
 
-1. **`OrderStatus`** (workflow position): `DRAFT | STOCK_CHECKED | AWAITING_PURCHASING | PURCHASING_CONFIRMED | PROPOSAL_SENT | PROFORMA_ISSUED | CLOSED`
+1. **`OrderStatus`** (workflow position): `DRAFT | STOCK_CHECKED | AWAITING_PURCHASING | PURCHASING_CONFIRMED | PROPOSAL_SENT | PROFORMA_ISSUED | CLOSED` — **`CLOSED` is reserved/not-yet-implemented.** It's declared in the enum and checked defensively throughout the codebase (e.g. terminal-state array membership checks like `PROFORMA_TERMINAL = [..., "CLOSED"]`), but no code path anywhere currently assigns `status: "CLOSED"`. Don't treat it as a normal reachable state or infer its trigger condition from the enum name alone.
 2. **`OrderConfirmationStatus`** (deal lifecycle): `WORKING | CONFIRMED_BY_CLIENT | DISMISSED`
 3. **Per-item lifecycle**: classification (`AVAILABLE | PARTIAL | MISSING | UNKNOWN`) → optional push to Purchasing (frozen) → investigation by Purchasing (one or more suppliers per item; frozen on submit)
 
@@ -25,6 +25,8 @@ An order has THREE independent statuses tracked simultaneously:
 **Defense-critical bug fix (Day 5):** the original `classifyItem` collapsed "no snapshot row" (null) and "snapshot exists with qty=0" into the same MISSING branch via `=== null || === 0`. Items not in CSV were silently mis-classified as MISSING. Fixed by splitting the null/undefined branch (UNKNOWN) from the `=== 0` branch (MISSING). Call sites no longer default missing snapshot to qty=0; UNKNOWN clears `unitPrice` to null. Five broken rows backfilled. The `OrderItem.quantityAvailable` column stays `Int @default(0)` non-nullable, so UNKNOWN rows show qty=0 — the status enum is the discriminator and `unitPrice=null` distinguishes them in data. Schema cleanup to make the column nullable for cleaner semantics is in study-later.
 
 Once `confirmationStatus` is `CONFIRMED_BY_CLIENT` or `DISMISSED`, the order is IMMUTABLE — no edits, no deletes, no notes, no pushing items, no re-check, no further status transitions. Closed orders are filtered from the main orders list and shown only in `/dashboard/orders/history`. **Commercial document generation IS still allowed when CONFIRMED_BY_CLIENT** so Sales can issue a Proforma after the deal closes; blocked when DISMISSED.
+
+**Exception to IMMUTABLE:** ADMIN can reverse a `CONFIRMED_BY_CLIENT` or `DISMISSED` order back to `WORKING` via the Reopen endpoint — see **Reopen Order** under Confirm / Dismiss Order below. This is a real, working escape hatch, not a theoretical one.
 
 ## Three universes of product data
 
@@ -43,7 +45,7 @@ POST /api/orders coordinates insert + stock check (CLASSIFICATION ONLY — no au
 1. Validate input
 2. Create ClientOrder + OrderItems in a Prisma transaction. Capture optional `salesInternalNote` per order and per item.
 3. `StockSyncService.syncFromDjawahir()` — try/catch; log failure, continue (bulkhead pattern)
-4. `StockCheckService.checkOrder(orderId)` — classifies each item as `AVAILABLE | PARTIAL | MISSING | UNKNOWN`, populates `quantityAvailable` and `unitPrice` from StockSnapshot (UNKNOWN clears `unitPrice` to null), captures `previousStatus` for change detection. **DOES NOT create a PurchaseRequest. DOES NOT send any notification. SKIPS items already pushed to Purchasing** (frozen by contract).
+4. `StockCheckService.checkOrder(orderId)` — classifies each item as `AVAILABLE | PARTIAL | MISSING | UNKNOWN`, populates `quantityAvailable` and `unitPrice` from StockSnapshot (UNKNOWN clears `unitPrice` to null), captures `previousStatus` for change detection. **DOES NOT create a PurchaseRequest. DOES NOT send any notification. SKIPS items already pushed to Purchasing** (frozen by contract). `OrderItem.sellingPrice` is a separate field, untouched by stock check — it's what HYDEL charges the client (distinct from `unitPrice`, the cost), set later by Sales via `PATCH /api/orders/[orderId]/items/[itemId]/selling-price`.
 5. Return `{ id }`
 
 Sync failure must NEVER fail order creation (graceful degradation).
@@ -104,7 +106,7 @@ Purchasing's PR list is grouped by order. PR detail page shows:
     - `supplierId` (chosen via search-by-product against `SupplierProduct`)
     - `confirmedPrice`
     - `confirmedQuantity`
-    - `confirmedDeliveryDays`
+    - `confirmedPriceValidUntil` (DateTime — how long this price quote stays valid, NOT a delivery-time field. Renamed from `confirmedDeliveryDays` (Int, "delivery days") by migration `20260518120000_rename_delivery_days_to_price_valid_until` — the meaning changed, not just the name)
     - `supplierNote` (per-supplier, frozen on submit)
   - Add/remove supplier rows freely while investigating
 - Editable `purchasingOrderNote` (per PR, frozen on submit)
@@ -145,7 +147,7 @@ While `confirmationStatus = WORKING`:
 - Line items (add / modify / remove) — only items with `pushedToPurchasingAt IS NULL`. Pushed items are frozen individually at the order level (their data is part of an active investigation), but their presence does NOT lock the rest of the order.
 - Editing or adding a line item triggers re-classification of UNPUSHED items only.
 
-When `confirmationStatus != WORKING`: NO edits at all. The detail page is read-only. Commercial document generation IS still available when CONFIRMED_BY_CLIENT (issue Proforma after deal closure); blocked when DISMISSED.
+When `confirmationStatus != WORKING`: NO edits at all. The detail page is read-only. Commercial document generation IS still available when CONFIRMED_BY_CLIENT (issue Proforma after deal closure); blocked when DISMISSED. (Exception: ADMIN can revert the order to WORKING via Reopen — see below — after which normal edit rules apply again.)
 
 ## Confirm / Dismiss Order
 Sales clicks "Confirm Order" or "Dismiss Order" button on the detail page. A confirmation modal appears:
@@ -163,9 +165,18 @@ Confirm happens AFTER the proforma is signed and returned by the client. Dismiss
 
 On Confirm specifically, an additional side effect runs inside the same transaction: see **Procurement Orders** below.
 
+### Reopen Order (ADMIN-only escape hatch)
+`POST /api/admin/orders/[orderId]/reopen` — ADMIN only. Reverts a `CONFIRMED_BY_CLIENT` or `DISMISSED` order back to `WORKING`, clearing `confirmedAt` and `confirmedById`. 400 if the order is already `WORKING`.
+
+Cascade is **asymmetric**, not a full undo:
+- Any PR that was cascade-closed to `CONFIRMED_BY_SALES` or `DISMISSED_BY_SALES` reverts to `IN_PROGRESS` (`investigationDoneAt` cleared to null).
+- A PR that reached `RESOLVED` on its own — i.e. Purchasing genuinely finished the investigation before the confirm/dismiss happened — **stays `RESOLVED`**. Only cascade-closed PRs are reverted; naturally-completed investigations are not reopened.
+
+No notification fires. This is a real, working exception to the "immutable once closed" rule stated elsewhere in this document — it exists so Admin can undo an accidental confirm/dismiss, not as a routine workflow step.
+
 ## Procurement Orders (Session 3 — post-confirm execution phase)
 
-Advisor-approved scope expansion. The Decision Section (`OrderItemAllocation`) is Sales' working space for sourcing decisions. When Sales confirms an order, those decisions get **snapshotted** into a Procurement Order — Purchasing's read-only execution checklist of "where to source each item from and at what price."
+Advisor-approved scope expansion. The Decision Section (`OrderItemAllocation`, written via `PUT /api/orders/[orderId]/items/[itemId]/allocations`) is Sales' working space for sourcing decisions. When Sales confirms an order, those decisions get **snapshotted** into a Procurement Order — Purchasing's read-only execution checklist of "where to source each item from and at what price."
 
 ### Naming (UI rename, internal names unchanged)
 - **Old UI:** "Purchase Requests" (the market investigation workflow built around `PurchaseRequest` + `PurchaseRequestItem` + `PurchaseRequestItemSupplier`)
@@ -304,10 +315,17 @@ Sales generates two distinct PDFs from the order detail page:
 - Generation gating: **BOTH buttons available when `confirmationStatus IN (WORKING, CONFIRMED_BY_CLIENT)`**. DISMISSED blocks both.
 - `OrderStatus` transitions to `PROPOSAL_SENT` / `PROFORMA_ISSUED` on generation, kept silently for audit (one-way only, never backwards)
 - Idempotent: regenerating a document for the same order updates the existing `CommercialProposal` / `ProformaInvoice` row
-- Unit-price resolution by `OrderPricingService` — 3-layer fallback per line:
+- Unit-price (cost) resolution by `OrderPricingService` — 3-layer fallback per line:
   1. `OrderItem.unitPrice` (set during stock check from StockSnapshot)
   2. Weighted average of `PurchaseRequestItemSupplier.confirmedPrice × confirmedQuantity` from completed PR investigation
   3. `null` (Sales must enter manually before generation)
+- Selling-price resolution — a separate axis from cost: `OrderItem.sellingPrice` is what HYDEL charges the client, not what HYDEL pays to source. `OrderPricingService.resolveSellingPricesForOrder` (used to pre-fill document generation) falls back in a different order than the cost chain above:
+  1. `OrderItem.sellingPrice` (Sales-decided client price — the real "what we charge")
+  2. `OrderItem.unitPrice` (Djawahir cost, used as a cost-proxy stand-in only if no selling price is set yet)
+  3. `OrderItemAllocation` weighted average (sourcing-cost proxy)
+  4. `PurchaseRequestItemSupplier` weighted average (Purchasing-confirmed cost proxy)
+  5. `null`
+  `OrderPricingService.resolveOrderTotals` computes the order-level cost/selling/margin aggregate: only items with `sellingPrice > 0` AND a resolvable allocation weighted-average contribute; `marginPercent = (totalSelling - totalCost) / totalSelling × 100`, rounded to 1 decimal. Returns an all-null "no contributors" shape (not an error) for orders that haven't reached the allocation/pricing stage yet.
 - HYDEL company info centralized in `src/lib/hydel-company.ts`: name "HYDEL", address "SNTP Est Groupe B N°: 2 El-Hamiz Dar El-Beida, 16033, Alger - Algérie", phone +213 (0) 23 86 98 05, fax +213 (0) 23 85 96 61, mobile +213 550 99 11 27, email commercial@hydel.dz. Stylized "HYDEL" text logo (no image).
 
 ## Supplier Ranking — 4 weighted criteria (locked — overrides the French cahier)
@@ -344,6 +362,8 @@ Two new enums:
 - `SupplierStatutAssignment` (`@@unique([supplierId, statut])`)
 - `SupplierBrandCoverage` (family, brandNames; `@@unique([supplierId, family])`)
 - `SupplierCategoryCoverage` (category, subCategory; `@@unique([supplierId, category, subCategory])`)
+
+Also added by a later migration (`20260522155542_add_supplier_product_price_date`), not part of the original V2 batch above but belongs in this field list: `SupplierProduct.priceDate` (DateTime?) — "when this price was quoted/confirmed by the supplier." Surfaces in the ranking-enrichment route, the Product Catalog page, and the PR investigation supplier picker.
 
 ### Constants (`src/lib/supplier-constants.ts`)
 - `WILAYAS` (58 entries — Algeria's full administrative wilaya list)
@@ -388,10 +408,11 @@ Two new enums:
 
 `/dashboard/notifications` is role-aware:
 
-### Notification types (4)
+### Notification types (5)
 - `MISSING_ITEMS` — sent to all PURCHASING_TEAM when Sales pushes items (links to the Market Investigation detail page)
 - `STOCK_CONFIRMED` — sent to the originating SALES user when Purchasing submits an investigation (links to the order detail page)
 - `NEW_PROCUREMENT_ORDER` — sent to all PURCHASING_TEAM when Sales confirms an order with allocations (links to the new Purchase Request detail page at `/dashboard/purchase-requests/[poId]`)
+- `NEW_ASSIGNMENT` — **reserved/dead in the current build.** Exists in the enum and is referenced in the client-side notification-icon switch statement, but has zero server-side call sites — no service or route ever creates one. Same status as `GENERIC` below; don't assume it's a live workflow.
 - `GENERIC` — reserved for future use; no current call sites
 
 ### SALES / PURCHASING_TEAM
@@ -441,6 +462,19 @@ All English. Notification message content (DB) stays French — those describe F
 
 `unaccent` is enabled (Day 4 migration) so the product-search comboboxes can match `manometre` against `Manomètre`. The search routes use `prisma.$queryRaw` with `unaccent("col") ILIKE unaccent($q)` — Prisma's `mode: 'insensitive'` does not handle diacritics, so the raw query is intentional.
 
+## Internationalization (i18n) and Theming
+
+**i18n (`next-intl`, EN/FR, cookie-based — no `[locale]` URL segment):**
+- `src/i18n/locales.ts` — `SUPPORTED_LOCALES = ["en", "fr"]`, `DEFAULT_LOCALE = "en"`, cookie name `NEXT_LOCALE`. Kept separate from `request.ts` so client components (e.g. the language toggle) don't accidentally pull in `next/headers`.
+- `src/i18n/request.ts` — resolves the active locale from the cookie via `getRequestConfig`, loads `messages/en.json` or `messages/fr.json`. Deliberately does NOT use next-intl's routing/middleware (no `[locale]` URL segment) — `src/middleware.ts` stays auth-only, untouched.
+- Translated surfaces: sidebar, order-detail page, order modals, Market Investigation, New Order form (both EN and FR maintained).
+- UI chrome is translated; domain values (Wilaya names, French statut/type labels, "Bon d'Achat" / "Facture Proforma") stay French per the Style section's rule below.
+
+**Dark mode (`next-themes`):**
+- `src/components/theme-provider.tsx` wraps the app (mounted in `src/app/layout.tsx`) with `next-themes`' `ThemeProvider`, `attribute="class"`, `defaultTheme="light"`, `enableSystem={false}` — an explicit toggle only, deliberately not following the OS theme (more predictable for defense demos).
+- Toggle (`ThemeToggle`, sun/moon icon via `lucide-react`) lives in `src/components/dashboard/header.tsx`.
+- Hardcoded neutral colors were remapped to semantic Tailwind tokens, with HYDEL brand colors given dark-theme variants (this is what fixed the dark-theme `<Select>` rendering issue referenced in recent commit history).
+
 ## Files Claude Code MUST NOT MODIFY (the student writes these by hand)
 - `src/domain/services/StockCheckService.ts`
 - `src/domain/services/SupplierRankingService.ts`
@@ -483,7 +517,7 @@ It does NOT seed:
 ## UI components in use
 shadcn/ui components installed:
 - `Button`, `Input`, `Label`, `Textarea`, `Card`, `Table`, `Badge`, `Tooltip`, `Dialog`, `Checkbox`, `AlertDialog`, `Popover`, `Command` (cmdk-based), `Input-group` (cmdk dependency), `Select`
-- `cmdk` and `xlsx` are the only npm deps added beyond standard shadcn
+- Non-shadcn npm deps added on top of the Next.js/React/Prisma/NextAuth/Tailwind baseline: `cmdk` (Command component dependency), `xlsx` (Annuaire Fournisseurs importer), `next-intl` (i18n — see Internationalization section), `next-themes` (dark mode — see Internationalization section), `sonner` (toast notifications), `@react-pdf/renderer` (commercial document PDFs), `papaparse` (Djawahir CSV parsing), `bcryptjs` (password hashing)
 
 Shared components built on top:
 - `ProductCombobox` (Sales-side; searches `StockSnapshot` via `/api/products/search`)
@@ -519,5 +553,5 @@ Run `npm run build` (or at minimum `tsc --noEmit`) and fix type errors before de
 - JWT staleness: a deactivated user keeps their session valid until JWT expiry. Real-time session invalidation would require a token blacklist or shorter JWT lifetime + DB check on each request. Documented inline in `src/lib/auth.ts`.
 
 ## Ranking enhancements deferred (post-defense)
-- `workedWithBefore` could fold into the rank score (currently shown as UI metadata only). The Strategy pattern in `SupplierRankingService` makes this swap easy.
+- `workedWithBefore` could fold into the rank score (currently shown as UI metadata only). The Strategy pattern in `SupplierRankingService` makes this swap easy.aaaaaa
 - Admin-configurable weights via a `Criteria` object owned by Admin.

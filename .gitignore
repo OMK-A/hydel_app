@@ -50,3 +50,7 @@ next-env.d.ts
 .claude/
 .vercel
 .env*
+
+# database dumps — contain user password hashes and real client contact data
+*.dump
+*.sql.gz
